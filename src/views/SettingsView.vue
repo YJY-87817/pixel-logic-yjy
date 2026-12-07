@@ -40,21 +40,6 @@ const themes: { value: Theme; label: string }[] = [
         <label class="option">
           <input
             type="checkbox"
-            :checked="settings.requireMarkingEmptyCells"
-            @change="
-              updateSettings({
-                requireMarkingEmptyCells: ($event.target as HTMLInputElement).checked,
-              })
-            "
-          />
-          <span>
-            必須標記所有空白格才算完成
-            <small>從下一局開始生效；進行中的關卡維持原本規則。</small>
-          </span>
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
             :checked="settings.showTimer"
             @change="updateSettings({ showTimer: ($event.target as HTMLInputElement).checked })"
           />

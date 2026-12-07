@@ -5,7 +5,7 @@ import type { CellState } from '@/types/game'
 
 const board: CellState[][] = [
   ['unknown', 'filled'],
-  ['marked', 'unknown'],
+  ['unknown', 'unknown'],
 ]
 const clues = { rows: [[1], [0]], columns: [[2], [1, 1]] }
 
@@ -30,19 +30,19 @@ describe('GameBoard', () => {
     const w = mountBoard()
     expect(cell(w, 0, 1).classes()).toContain('filled')
     expect(cell(w, 0, 1).attributes('aria-label')).toContain('填滿')
-    expect(cell(w, 1, 0).text()).toBe('×')
+    expect(cell(w, 1, 0).attributes('aria-label')).toContain('空白')
   })
 
   it('starts a stroke with the current mode on primary press', async () => {
-    const w = mountBoard({ mode: 'mark' })
+    const w = mountBoard({ mode: 'clear' })
     await cell(w, 1, 1).trigger('pointerdown', { button: 0 })
-    expect(w.emitted('strokeStart')).toEqual([[1, 1, 'mark']])
+    expect(w.emitted('strokeStart')).toEqual([[1, 1, 'clear']])
   })
 
-  it('marks on right press and prevents the browser menu', async () => {
+  it('clears on right press and prevents the browser menu', async () => {
     const w = mountBoard({ mode: 'fill' })
     await cell(w, 0, 0).trigger('pointerdown', { button: 2 })
-    expect(w.emitted('strokeStart')).toEqual([[0, 0, 'mark']])
+    expect(w.emitted('strokeStart')).toEqual([[0, 0, 'clear']])
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
     cell(w, 0, 0).element.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
@@ -86,7 +86,7 @@ describe('GameBoard', () => {
     expect(w.emitted('action')).toBeUndefined()
   })
 
-  it('supports keyboard moves, fill, mark and mode toggle', async () => {
+  it('supports keyboard moves, fill, clear and tool toggle', async () => {
     const w = mountBoard({ cursor: { row: 1, col: 1 } })
     const c = cell(w, 1, 1)
     await c.trigger('keydown', { key: 'ArrowUp' })
@@ -98,10 +98,12 @@ describe('GameBoard', () => {
     await c.trigger('keydown', { key: ' ' })
     await c.trigger('keydown', { key: 'Enter' })
     await c.trigger('keydown', { key: 'X' })
+    await c.trigger('keydown', { key: 'Delete' })
     expect(w.emitted('action')).toEqual([
       [1, 1, 'fill'],
       [1, 1, 'fill'],
-      [1, 1, 'mark'],
+      [1, 1, 'clear'],
+      [1, 1, 'clear'],
     ])
     await c.trigger('keydown', { key: 'm' })
     expect(w.emitted('toggleMode')).toHaveLength(1)
@@ -125,6 +127,13 @@ describe('GameBoard', () => {
     expect(cell(w, 0, 0).find('.hint-dot').exists()).toBe(true)
     expect(cell(w, 0, 0).attributes('aria-label')).toContain('提示')
     expect(cell(w, 1, 0).find('.hint-dot').exists()).toBe(false)
+  })
+
+  it('moves the cursor to a cell that receives focus', async () => {
+    const w = mountBoard({ cursor: { row: 0, col: 0 } })
+    await cell(w, 1, 1).trigger('focusin')
+    await cell(w, 0, 0).trigger('focusin')
+    expect(w.emitted('focusCell')).toEqual([[1, 1]])
   })
 
   it('makes only the cursor cell tabbable', () => {

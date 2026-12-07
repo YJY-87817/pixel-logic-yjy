@@ -8,6 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useCustomPuzzles } from '@/composables/useCustomPuzzles'
 import { useEditor } from '@/composables/useEditor'
 import { useUniquenessCheck } from '@/composables/useUniquenessCheck'
+import type { CellAction } from '@/types/game'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -24,6 +25,8 @@ const editor = saved
   : null
 
 const title = ref(saved?.title ?? '')
+/** Drawing tool: "fill" draws, "clear" erases. The right mouse button always erases. */
+const tool = ref<CellAction>('fill')
 const shareUrl = ref('')
 const copied = ref(false)
 
@@ -98,7 +101,7 @@ async function share() {
       </label>
       <p class="muted">
         {{ editor.width }} × {{ editor.height }} ·
-        點擊或拖曳畫出圖案，提示數字會即時更新，自動保存。
+        用「填滿／清除」工具點擊或拖曳（右鍵清除），提示數字會即時更新，自動保存。
       </p>
 
       <GameBoard
@@ -106,19 +109,41 @@ async function share() {
         :hinted="ambiguous"
         :clues="editor.clues.value"
         :cursor="editor.cursor.value"
-        mode="fill"
+        :mode="tool"
         :disabled="false"
         :dim-satisfied="false"
-        @action="(r, c) => editor!.toggleAt(r, c)"
-        @stroke-start="(r, c) => editor!.startStroke(r, c)"
+        @action="editor.applyAt"
+        @stroke-start="editor.startStroke"
         @stroke-move="editor.continueStroke"
         @stroke-end="editor.endStroke"
         @move="editor.moveCursor"
+        @focus-cell="editor.setCursor"
+        @toggle-mode="tool = tool === 'fill' ? 'clear' : 'fill'"
       />
 
       <p class="status" :class="status.tone" role="status">{{ status.text }}</p>
 
       <div class="toolbar">
+        <div class="tools" role="group" aria-label="工具">
+          <button
+            type="button"
+            class="btn"
+            :class="{ 'btn-primary': tool === 'fill' }"
+            :aria-pressed="tool === 'fill'"
+            @click="tool = 'fill'"
+          >
+            <span aria-hidden="true">■</span> 填滿
+          </button>
+          <button
+            type="button"
+            class="btn"
+            :class="{ 'btn-primary': tool === 'clear' }"
+            :aria-pressed="tool === 'clear'"
+            @click="tool = 'clear'"
+          >
+            <span aria-hidden="true">□</span> 清除
+          </button>
+        </div>
         <button
           type="button"
           class="btn icon"
@@ -241,6 +266,11 @@ input[type='text'] {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+}
+
+.tools {
+  display: inline-flex;
+  gap: 0.25rem;
 }
 
 .icon {

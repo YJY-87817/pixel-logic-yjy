@@ -24,7 +24,7 @@ describe('useNonogram', () => {
   it('applies actions and completes exactly once', () => {
     const game = useNonogram(puzzle)
     game.applyAction(0, 0, 'fill')
-    game.applyAction(0, 1, 'mark')
+    game.applyAction(0, 1, 'clear')
     expect(game.completed.value).toBe(false)
     game.applyAction(1, 1, 'fill')
     expect(game.completed.value).toBe(true)
@@ -67,7 +67,7 @@ describe('useNonogram', () => {
     game.applyAction(0, 0, 'fill')
     const before = JSON.stringify(game.board.value)
     game.toggleMode()
-    expect(game.mode.value).toBe('mark')
+    expect(game.mode.value).toBe('clear')
     game.setMode('fill')
     expect(JSON.stringify(game.board.value)).toBe(before)
   })
@@ -78,8 +78,11 @@ describe('useNonogram', () => {
     expect(game.cursor.value).toEqual({ row: 0, col: 0 })
     game.moveCursor(5, 5)
     expect(game.cursor.value).toEqual({ row: 1, col: 1 })
-    game.applyAtCursor('mark')
-    expect(game.board.value[1]![1]).toBe('marked')
+    game.applyAtCursor('fill')
+    game.applyAtCursor('fill')
+    expect(game.board.value[1]![1]).toBe('filled')
+    game.applyAtCursor('clear')
+    expect(game.board.value[1]![1]).toBe('unknown')
     game.setCursor(9, 9)
     expect(game.cursor.value).toEqual({ row: 1, col: 1 })
   })
@@ -97,14 +100,14 @@ describe('useNonogram', () => {
     expect(game.board.value[0]![0]).toBe('filled')
   })
 
-  it('honours requireMarkingEmptyCells', () => {
-    const game = useNonogram(puzzle, { requireMarkingEmptyCells: true })
+  it('never toggles: filling a filled cell keeps it filled', () => {
+    const game = useNonogram(puzzle)
     game.applyAction(0, 0, 'fill')
-    game.applyAction(1, 1, 'fill')
-    expect(game.completed.value).toBe(false)
-    game.applyAction(0, 1, 'mark')
-    game.applyAction(1, 0, 'mark')
-    expect(game.completed.value).toBe(true)
+    game.applyAction(0, 0, 'fill')
+    expect(game.board.value[0]![0]).toBe('filled')
+    game.applyAction(0, 1, 'clear')
+    expect(game.board.value[0]![1]).toBe('unknown')
+    expect(game.canUndo.value).toBe(true)
   })
 
   describe('drag strokes', () => {
@@ -115,7 +118,7 @@ describe('useNonogram', () => {
       rows: ['#####', '.....', '.....'],
     })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
-      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
+      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : '.')).join('')
 
     it('paints every cell passed, including cells skipped by a fast move', () => {
       const game = useNonogram(wide)
@@ -138,27 +141,27 @@ describe('useNonogram', () => {
 
     it('can paint down a column', () => {
       const game = useNonogram(wide)
-      game.startStroke(0, 4, 'mark')
+      game.startStroke(0, 4, 'fill')
       game.continueStroke(2, 4)
       game.endStroke()
-      expect(game.board.value.map((r) => r[4])).toEqual(['marked', 'marked', 'marked'])
+      expect(game.board.value.map((r) => r[4])).toEqual(['filled', 'filled', 'filled'])
     })
 
-    it('does not overwrite cells in another state', () => {
+    it('fills over filled cells instead of toggling them', () => {
       const game = useNonogram(wide)
-      game.applyAction(1, 2, 'mark')
+      game.applyAction(1, 2, 'fill')
       game.startStroke(1, 0, 'fill')
       game.continueStroke(1, 4)
       game.endStroke()
-      expect(row(game, 1)).toBe('##x##')
+      expect(row(game, 1)).toBe('#####')
     })
 
-    it('erases when it starts on a filled cell', () => {
+    it('erases only with the clear tool', () => {
       const game = useNonogram(wide)
       game.startStroke(1, 0, 'fill')
       game.continueStroke(1, 4)
       game.endStroke()
-      game.startStroke(1, 1, 'fill')
+      game.startStroke(1, 1, 'clear')
       game.continueStroke(1, 3)
       game.endStroke()
       expect(row(game, 1)).toBe('#...#')
@@ -216,7 +219,7 @@ describe('useNonogram', () => {
 
     it('does not share the saved board', () => {
       const initialBoard: Board = [
-        ['marked', 'unknown'],
+        ['filled', 'unknown'],
         ['unknown', 'unknown'],
       ]
       const game = useNonogram(puzzle, { initialBoard })
@@ -230,24 +233,28 @@ describe('useNonogram', () => {
       const game = useNonogram(puzzle, { onChange, onComplete })
       game.applyAction(0, 0, 'fill')
       expect(onChange).toHaveBeenCalledTimes(1)
-      game.startStroke(0, 1, 'mark')
+      game.startStroke(0, 1, 'fill')
       game.endStroke()
       expect(onChange).toHaveBeenCalledTimes(2)
-      // A stroke that changes nothing does not report a change.
+      // Strokes that change nothing do not report a change.
+      game.applyAction(0, 1, 'fill')
+      game.applyAction(1, 0, 'clear')
       game.startStroke(5, 5, 'fill')
       game.endStroke()
       expect(onChange).toHaveBeenCalledTimes(2)
+      game.applyAction(0, 1, 'clear')
+      expect(onChange).toHaveBeenCalledTimes(3)
 
       vi.advanceTimersByTime(4000)
       game.applyAction(1, 1, 'fill')
       expect(onComplete).toHaveBeenCalledTimes(1)
       expect(onComplete).toHaveBeenCalledWith({ elapsedSeconds: 4, hintsUsed: 0 })
-      expect(onChange).toHaveBeenCalledTimes(2)
-      game.applyAction(1, 1, 'fill')
+      expect(onChange).toHaveBeenCalledTimes(3)
+      game.applyAction(1, 1, 'clear')
       expect(onComplete).toHaveBeenCalledTimes(1)
 
       game.reset()
-      expect(onChange).toHaveBeenCalledTimes(3)
+      expect(onChange).toHaveBeenCalledTimes(4)
     })
   })
 
@@ -259,7 +266,7 @@ describe('useNonogram', () => {
       rows: ['#####', '.....', '.....'],
     })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
-      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
+      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : '.')).join('')
 
     it('undoes and redoes a whole drag as one step', () => {
       const onChange = vi.fn()
@@ -268,7 +275,7 @@ describe('useNonogram', () => {
       game.startStroke(1, 0, 'fill')
       game.continueStroke(1, 3)
       game.endStroke()
-      game.applyAction(2, 0, 'mark')
+      game.applyAction(2, 0, 'fill')
       expect(row(game, 1)).toBe('####.')
 
       game.undo()
@@ -293,15 +300,15 @@ describe('useNonogram', () => {
       expect(row(game, 1)).toBe('.....')
     })
 
-    it('restores a cell changed several times in one stroke', () => {
+    it('undoes only the cells a stroke changed', () => {
       const game = useNonogram(wide)
-      game.applyAction(1, 1, 'mark')
+      game.applyAction(1, 1, 'fill')
       game.startStroke(1, 0, 'fill')
       game.continueStroke(1, 4)
       game.endStroke()
-      expect(row(game, 1)).toBe('#x###')
+      expect(row(game, 1)).toBe('#####')
       game.undo()
-      expect(row(game, 1)).toBe('.x...')
+      expect(row(game, 1)).toBe('.#...')
     })
 
     it('is disabled during a drag and after completion', () => {
@@ -332,7 +339,7 @@ describe('useNonogram', () => {
   })
 
   describe('hints', () => {
-    it('reveals a wrong cell, marks it and counts the hint', () => {
+    it('reveals a wrong cell, marks it with a dot and counts the hint', () => {
       const onChange = vi.fn()
       const game = useNonogram(puzzle, { onChange })
       game.applyAction(0, 1, 'fill') // wrong
@@ -342,7 +349,7 @@ describe('useNonogram', () => {
       expect(game.hinted.value[0]![0]).toBe(true)
       expect(game.hintsUsed.value).toBe(1)
       expect(game.hint()).toEqual({ row: 0, col: 1 })
-      expect(game.board.value[0]![1]).toBe('marked')
+      expect(game.board.value[0]![1]).toBe('unknown')
       expect(onChange).toHaveBeenCalledTimes(3)
     })
 
@@ -360,7 +367,7 @@ describe('useNonogram', () => {
     it('clears the hint marker when the cell changes', () => {
       const game = useNonogram(puzzle)
       game.hint()
-      game.applyAction(0, 0, 'mark')
+      game.applyAction(0, 0, 'clear')
       expect(game.hinted.value[0]![0]).toBe(false)
     })
 

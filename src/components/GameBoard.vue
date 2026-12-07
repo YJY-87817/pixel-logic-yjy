@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getColumn } from '@/algorithms/clueGenerator'
 import { isLineSatisfied } from '@/algorithms/hints'
-import type { CellAction, CellState, Clues, InputMode } from '@/types/game'
+import type { CellAction, CellState, Clues } from '@/types/game'
 import ColumnClues from './ColumnClues.vue'
 import PuzzleCell from './PuzzleCell.vue'
 import RowClues from './RowClues.vue'
@@ -14,7 +14,7 @@ const props = withDefaults(
     hinted?: readonly (readonly boolean[])[]
     clues: Clues
     cursor: { row: number; col: number }
-    mode: InputMode
+    mode: CellAction
     disabled: boolean
     /** "Move" mode: touches scroll the board instead of painting. */
     panning?: boolean
@@ -33,6 +33,8 @@ const emit = defineEmits<{
   strokeMove: [row: number, col: number]
   strokeEnd: []
   move: [dRow: number, dCol: number]
+  /** A cell received focus (e.g. by a screen reader); keyboard actions follow it. */
+  focusCell: [row: number, col: number]
   toggleMode: []
   /** Whether the board is larger than the screen, so "move" mode is useful. */
   oversized: [value: boolean]
@@ -114,8 +116,8 @@ let activePointer: number | null = null
 const pointerIdOf = (event: PointerEvent) => event.pointerId ?? 0
 
 /**
- * Mouse and touch share one path. Primary button / touch uses the toolbar mode,
- * the right button always marks. Holding and dragging paints along a row or column.
+ * Mouse and touch share one path. Primary button / touch uses the toolbar tool,
+ * the right button always clears. Holding and dragging paints along a row or column.
  */
 function onPointerDown(event: PointerEvent) {
   if (props.disabled || props.panning || activePointer !== null) return
@@ -126,7 +128,7 @@ function onPointerDown(event: PointerEvent) {
   event.preventDefault()
   ;(event.target as HTMLElement).closest<HTMLElement>('[data-row]')?.focus({ preventScroll: true })
   activePointer = pointerIdOf(event)
-  emit('strokeStart', cell.row, cell.col, event.button === 2 ? 'mark' : props.mode)
+  emit('strokeStart', cell.row, cell.col, event.button === 2 ? 'clear' : props.mode)
   window.addEventListener('pointermove', onPointerMove)
   window.addEventListener('pointerup', onPointerEnd)
   window.addEventListener('pointercancel', onPointerEnd)
@@ -155,6 +157,13 @@ function stopListening() {
 
 onBeforeUnmount(stopListening)
 
+function onFocusIn(event: FocusEvent) {
+  const cell = cellFromElement(event.target)
+  if (cell && (cell.row !== props.cursor.row || cell.col !== props.cursor.col)) {
+    emit('focusCell', cell.row, cell.col)
+  }
+}
+
 const moves: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -174,7 +183,7 @@ function onKeydown(event: KeyboardEvent) {
   const key = event.key.toLowerCase()
   let action: CellAction | null = null
   if (event.key === ' ' || event.key === 'Enter') action = 'fill'
-  else if (key === 'x') action = 'mark'
+  else if (key === 'x' || event.key === 'Delete' || event.key === 'Backspace') action = 'clear'
   else if (key === 'm') {
     event.preventDefault()
     emit('toggleMode')
@@ -210,6 +219,7 @@ async function focusCursor() {
         @pointerdown="onPointerDown"
         @contextmenu.prevent
         @keydown="onKeydown"
+        @focusin="onFocusIn"
       >
         <div v-for="(line, r) in board" :key="r" role="row" class="cell-row">
           <PuzzleCell

@@ -1,5 +1,6 @@
 import { computed, readonly, ref, shallowRef } from 'vue'
 import { createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
+import type { CellAction } from '@/types/game'
 import { generateClues } from '@/algorithms/clueGenerator'
 import type { Board, CellState } from '@/types/game'
 
@@ -11,8 +12,8 @@ interface Change {
 }
 
 /**
- * Drawing state for the editor. Uses the same stroke rule as play: the first cell decides
- * whether a drag fills or erases, and a drag stays on one row or column.
+ * Drawing state for the editor. Uses the same tools as play: "fill" draws and "clear" erases,
+ * and a drag stays on one row or column.
  */
 export function useEditor(initialRows: readonly string[], onChange: (rows: string[]) => void) {
   const height = initialRows.length
@@ -48,12 +49,12 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     pending.push({ row, col, before, after })
   }
 
-  /** Any button or mode toggles filled cells; marks have no meaning in a drawing. */
-  function startStroke(row: number, col: number) {
+  /** Begin drawing (`fill`) or erasing (`clear`) from a cell. */
+  function startStroke(row: number, col: number, action: CellAction) {
     if (!inBounds(row, col)) return
     pending = []
     stroke = {
-      ...createStroke(board.value[row]![col]!, 'fill'),
+      ...createStroke(action),
       start: { row, col },
       last: { row, col },
       axis: null,
@@ -96,8 +97,8 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     onChange(rows())
   }
 
-  function toggleAt(row: number, col: number) {
-    startStroke(row, col)
+  function applyAt(row: number, col: number, action: CellAction) {
+    startStroke(row, col, action)
     endStroke()
   }
 
@@ -133,6 +134,10 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     commit(step)
   }
 
+  function setCursor(row: number, col: number) {
+    if (inBounds(row, col)) cursor.value = { row, col }
+  }
+
   function moveCursor(dr: number, dc: number) {
     cursor.value = {
       row: Math.min(Math.max(cursor.value.row + dr, 0), height - 1),
@@ -152,10 +157,11 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     startStroke,
     continueStroke,
     endStroke,
-    toggleAt,
+    applyAt,
     undo,
     redo,
     clear,
     moveCursor,
+    setCursor,
   }
 }

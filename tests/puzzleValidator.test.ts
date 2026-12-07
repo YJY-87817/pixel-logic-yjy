@@ -7,9 +7,7 @@ const solution = [
   [false, true],
 ]
 const board = (...rows: string[]): Board =>
-  rows.map((r) =>
-    [...r].map((ch): CellState => (ch === '#' ? 'filled' : ch === 'x' ? 'marked' : 'unknown')),
-  )
+  rows.map((r) => [...r].map((ch): CellState => (ch === '#' ? 'filled' : 'unknown')))
 
 describe('isSolved', () => {
   it('succeeds when filled cells match the solution exactly', () => {
@@ -22,17 +20,6 @@ describe('isSolved', () => {
 
   it('fails when an empty cell is filled', () => {
     expect(isSolved(board('##', '.#'), solution)).toBe(false)
-  })
-
-  it('treats marked cells as empty, not filled', () => {
-    expect(isSolved(board('#x', 'x#'), solution)).toBe(true)
-    expect(isSolved(board('x.', '.#'), solution)).toBe(false)
-  })
-
-  it('requires empty cells to be marked when the option is on', () => {
-    const options = { requireMarkingEmptyCells: true }
-    expect(isSolved(board('#.', 'x#'), solution, options)).toBe(false)
-    expect(isSolved(board('#x', 'x#'), solution, options)).toBe(true)
   })
 
   it('throws when board and solution sizes differ', () => {

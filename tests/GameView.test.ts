@@ -47,9 +47,13 @@ describe('GameView', () => {
 
   it('switches touch mode via the toolbar and applies it', async () => {
     const w = await mountGame('p01')
-    await w.get('button[aria-pressed="false"]').trigger('click') // 標記
     await tap(w, 0, 0)
-    expect(w.get('[data-row="0"][data-col="0"]').classes()).toContain('marked')
+    expect(w.get('[data-row="0"][data-col="0"]').classes()).toContain('filled')
+    await tap(w, 0, 0) // fill again: stays filled, no toggling
+    expect(w.get('[data-row="0"][data-col="0"]').classes()).toContain('filled')
+    await w.get('button[aria-pressed="false"]').trigger('click') // 清除
+    await tap(w, 0, 0)
+    expect(w.get('[data-row="0"][data-col="0"]').classes()).not.toContain('filled')
   })
 
   it('hides the puzzle title until it is solved', async () => {
@@ -129,14 +133,6 @@ describe('GameView', () => {
     useSettings().updateSettings({ showTimer: false })
     const w = await mountGame('p01')
     expect(w.find('.timer').exists()).toBe(false)
-  })
-
-  it('uses the mark-all rule when it is on', async () => {
-    useSettings().updateSettings({ requireMarkingEmptyCells: true })
-    const w = await mountGame('p01')
-    await solve(w, 'p01')
-    expect(w.find('#result-title').exists()).toBe(false)
-    expect(w.text()).toContain('需標記空白格')
   })
 
   it('undoes and redoes with the toolbar and keyboard shortcuts', async () => {

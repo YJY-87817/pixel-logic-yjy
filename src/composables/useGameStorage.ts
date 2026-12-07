@@ -52,9 +52,6 @@ function parseSettings(raw: unknown): Partial<GameSettings> {
   const settings: Partial<GameSettings> = {}
   if (raw.theme === 'light' || raw.theme === 'dark') settings.theme = raw.theme
   if (typeof raw.showTimer === 'boolean') settings.showTimer = raw.showTimer
-  if (typeof raw.requireMarkingEmptyCells === 'boolean') {
-    settings.requireMarkingEmptyCells = raw.requireMarkingEmptyCells
-  }
   return settings
 }
 

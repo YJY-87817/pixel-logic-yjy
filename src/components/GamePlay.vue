@@ -5,7 +5,7 @@ import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
 import { useProgress } from '@/composables/useProgress'
 import { useSettings } from '@/composables/useSettings'
-import type { PuzzleDefinition } from '@/types/game'
+import type { CellAction, PuzzleDefinition } from '@/types/game'
 import GameBoard from './GameBoard.vue'
 import GameResult from './GameResult.vue'
 import GameToolbar from './GameToolbar.vue'
@@ -45,15 +45,13 @@ function setOversized(value: boolean) {
   if (!value) panning.value = false
 }
 
-function setMode(mode: 'fill' | 'mark') {
+function setMode(mode: CellAction) {
   panning.value = false
   game.setMode(mode)
 }
 
-// The win rule is fixed for this game, so changing the setting never alters a game in play.
 const saved = progress.loadProgress(props.puzzle)
 const game = useNonogram(props.puzzle, {
-  requireMarkingEmptyCells: settings.value.requireMarkingEmptyCells,
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
@@ -142,7 +140,6 @@ const heading = computed(() =>
     <main class="game-main">
       <p class="meta">
         {{ meta }}
-        <template v-if="settings.requireMarkingEmptyCells"> · 需標記空白格</template>
       </p>
 
       <GameBoard
@@ -159,6 +156,7 @@ const heading = computed(() =>
         @stroke-move="game.continueStroke"
         @stroke-end="game.endStroke"
         @move="game.moveCursor"
+        @focus-cell="game.setCursor"
         @toggle-mode="game.toggleMode"
       />
 
@@ -194,9 +192,9 @@ const heading = computed(() =>
       />
 
       <p class="hint">
-        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳；棋盤太大時用「移動」捲動。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
-        重做。進度會自動保存。
+        滑鼠：左鍵使用目前工具、右鍵清除，可按住拖曳。觸控：用「填滿／清除」切換工具，可拖曳；棋盤太大時用「移動」捲動。<br />
+        鍵盤：方向鍵移動、Space／Enter 填滿、X／Delete 清除、M 切換工具、H 提示、Ctrl／⌘+Z
+        復原、Ctrl／⌘+Y 重做。進度會自動保存。
       </p>
     </main>
   </div>
