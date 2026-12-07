@@ -1,0 +1,101 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  emptyData,
+  parseData,
+  readStorage,
+  STORAGE_KEY,
+  writeStorage,
+} from '@/composables/useGameStorage'
+
+const record = { bestSeconds: 42, completedAt: '2026-01-01T00:00:00Z' }
+const progress = { cells: ['#x.', '...'], elapsedSeconds: 7, updatedAt: '2026-01-01T00:00:00Z' }
+
+describe('parseData', () => {
+  it('accepts well-formed data', () => {
+    const data = {
+      schemaVersion: 1,
+      settings: { theme: 'dark', showTimer: false, requireMarkingEmptyCells: true },
+      records: { p01: record },
+      progress: { p02: progress },
+      lastPlayedId: 'p02',
+    }
+    expect(parseData(data)).toEqual({
+      data: {
+        settings: data.settings,
+        records: data.records,
+        progress: data.progress,
+        lastPlayedId: 'p02',
+      },
+      writable: true,
+    })
+  })
+
+  it('reads Phase 1 data that only has a theme', () => {
+    expect(parseData({ schemaVersion: 1, settings: { theme: 'light' } }).data).toEqual({
+      ...emptyData(),
+      settings: { theme: 'light' },
+    })
+  })
+
+  it('drops only the invalid entries', () => {
+    const { data } = parseData({
+      schemaVersion: 1,
+      settings: { theme: 'pink', showTimer: 'yes', requireMarkingEmptyCells: false },
+      records: { good: record, bad: { bestSeconds: -1, completedAt: 'x' }, worse: 3 },
+      progress: {
+        good: progress,
+        badChar: { ...progress, cells: ['#?'] },
+        badTime: { ...progress, elapsedSeconds: Number.NaN },
+      },
+      lastPlayedId: 5,
+    })
+    expect(data.settings).toEqual({ requireMarkingEmptyCells: false })
+    expect(Object.keys(data.records)).toEqual(['good'])
+    expect(Object.keys(data.progress)).toEqual(['good'])
+    expect(data.lastPlayedId).toBeNull()
+  })
+
+  it('falls back to empty data for unusable input', () => {
+    for (const raw of [null, 'x', [], {}, { schemaVersion: 0, records: { a: record } }]) {
+      expect(parseData(raw)).toEqual({ data: emptyData(), writable: true })
+    }
+  })
+
+  it('does not overwrite data from a newer schema', () => {
+    expect(parseData({ schemaVersion: 2, settings: { theme: 'dark' } })).toEqual({
+      data: emptyData(),
+      writable: false,
+    })
+  })
+})
+
+describe('read/write storage', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('writes with the schema version and reads it back', () => {
+    const data = { ...emptyData(), records: { p01: record } }
+    expect(writeStorage(localStorage, data)).toBe(true)
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).schemaVersion).toBe(1)
+    expect(readStorage(localStorage).data).toEqual(data)
+  })
+
+  it('treats corrupted JSON as empty data', () => {
+    localStorage.setItem(STORAGE_KEY, '{oops')
+    expect(readStorage(localStorage)).toEqual({ data: emptyData(), writable: true })
+  })
+
+  it('handles unavailable or failing storage', () => {
+    expect(readStorage(null).writable).toBe(false)
+    expect(writeStorage(null, emptyData())).toBe(false)
+    const failing = {
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => {
+        throw new Error('quota')
+      },
+    } as unknown as Storage
+    expect(readStorage(failing).data).toEqual(emptyData())
+    expect(writeStorage(failing, emptyData())).toBe(false)
+  })
+})

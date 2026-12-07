@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadSettings } from '@/composables/useGameStorage'
+import { readStorage } from '@/composables/useGameStorage'
 import { useTheme } from '@/composables/useTheme'
 
 describe('useTheme', () => {
@@ -10,6 +10,6 @@ describe('useTheme', () => {
     const after = theme.value
     expect(after).not.toBe(before)
     expect(document.documentElement.dataset.theme).toBe(after)
-    expect(loadSettings(localStorage).theme).toBe(after)
+    expect(readStorage(localStorage).data.settings.theme).toBe(after)
   })
 })
