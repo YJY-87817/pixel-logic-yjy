@@ -39,6 +39,37 @@
   --danger: #ff7b72;
 }
 
+:root[data-theme='contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --text: #ffffff;
+  --muted: #e6e6e6;
+  --line: #9a9a9a;
+  --line-strong: #ffffff;
+  --cell-bg: #000000;
+  --cell-hover: #1a1a1a;
+  --cell-filled: #ffff00;
+  --cell-mark: #ffff00;
+  --cursor-row: #003a66;
+  --accent: #00e5ff;
+  --accent-text: #000000;
+  --focus: #ff00ff;
+  --success: #7cff7c;
+  --danger: #ff6b6b;
+}
+
+:root[data-theme='contrast'] .btn {
+  border-width: 2px;
+}
+
+/* Matched clues stay readable in high contrast: dimmed less, and struck through instead. */
+:root[data-theme='contrast'] .row-clues .done span,
+:root[data-theme='contrast'] .column-clues .done span {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
 :root {
   font-family:
     system-ui,

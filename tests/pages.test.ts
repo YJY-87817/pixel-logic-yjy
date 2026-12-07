@@ -97,12 +97,16 @@ describe('LevelSelectView', () => {
 describe('SettingsView', () => {
   it('changes settings', async () => {
     const w = await mountPage(SettingsView, '/settings')
-    const checkboxes = w.findAll('input[type="checkbox"]')
-    expect(checkboxes).toHaveLength(1)
+    const [timer, sound] = w.findAll('input[type="checkbox"]')
     expect(w.text()).not.toContain('標記')
-    await checkboxes[0]!.setValue(false)
-    await w.get('input[value="dark"]').setValue(true)
-    expect(useSettings().settings.value).toEqual({ theme: 'dark', showTimer: false })
+    await timer!.setValue(false)
+    await sound!.setValue(true)
+    await w.get('input[value="contrast"]').setValue(true)
+    expect(useSettings().settings.value).toEqual({
+      theme: 'contrast',
+      showTimer: false,
+      soundEnabled: true,
+    })
   })
 
   it('clears progress only after confirmation and keeps settings', async () => {

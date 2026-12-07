@@ -9,7 +9,7 @@ export type InputMode = CellAction
 
 export type Difficulty = 'easy' | 'normal' | 'hard'
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'contrast'
 
 /** Read-only answer matrix: `true` = filled, `false` = empty. Indexed `[row][column]`. */
 export type Solution = readonly (readonly boolean[])[]
@@ -43,6 +43,8 @@ export interface Clues {
 export interface GameSettings {
   theme: Theme
   showTimer: boolean
+  /** Synthesized sound effects; off by default. */
+  soundEnabled: boolean
 }
 
 /** Completion record for one puzzle. */

@@ -69,6 +69,16 @@ const label = computed(
 
 .cell.filled {
   background: var(--cell-filled);
+  animation: pop 140ms ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.82);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* A small inner square keeps filled cells distinguishable without relying on color. */
