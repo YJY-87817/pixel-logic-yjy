@@ -42,19 +42,34 @@
 - 完成時顯示結果且不重複觸發。
 
 ## 4. 品質門檻
-每個階段完成前執行：
+每個階段完成前執行（CI 對每個 PR 執行相同檢查）：
 ```bash
 npm run typecheck
+npm run lint
+npm run format:check
 npm run test
 npm run build
 ```
 
-若 package scripts 尚未建立，應先補上對應腳本，不可假設命令已存在。
-
 ## 5. 手動驗收清單
 - [ ] Chrome／Edge 桌面瀏覽器操作正常。
+- [ ] 斷線後仍可開啟網站並遊玩（PWA）。
+- [ ] 高對比主題、減少動態設定下畫面正常。
 - [ ] 手機尺寸下棋盤與提示可讀。
 - [ ] 觸控操作不會因頁面捲動而誤觸。
 - [ ] 重置只重置目前關卡。
 - [ ] 完成關卡後正確顯示結果。
 - [ ] 重新整理後資料依存檔規格還原。
+
+## 6. 現有自動測試（2026-12-07，26 個檔案）
+| 範圍 | 檔案 |
+|---|---|
+| 演算法 | `clueGenerator`、`puzzleValidator`、`cellActions`、`hints`、`puzzleSolver`（含內建關卡唯一解）、`puzzleGenerator`、`solutionSteps`、`progression`、`daily`、`boardCodec`、`shareCode` |
+| 關卡資料 | `puzzles`（格式、尺寸、提示一致性） |
+| Composables | `useNonogram`（筆劃、Undo／Redo、提示、鎖定、還原）、`useGameTimer`、`useProgress`、`gameStorage`（驗證與相容）、`useTheme`、`useSound`、`challenges`、`achievements` |
+| 元件／頁面 | `GameBoard`、`GameToolbar`、`GameView`（含隨機、每日）、`pages`（首頁、關卡選擇、設定、隨機）、`editor`、`solutionSteps`（SolveView） |
+| 建置 | `pwa`（service worker 產生、安裝提示） |
+
+說明：
+- `tests/setup.ts` 在每個測試前清空 LocalStorage 並重新載入共用狀態。
+- 瀏覽器層級的驗證（實際滑鼠、觸控、離線、截圖）以 Playwright 腳本手動執行，記錄於各 PR 說明。

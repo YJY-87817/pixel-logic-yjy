@@ -6,6 +6,7 @@
 - 純前端 Web 遊戲，不建立後端、不呼叫 API、不使用資料庫。
 - 技術：Vue 3、TypeScript、Vite、CSS、LocalStorage、Vitest。
 - 目標：先完成可靠的單人數織玩法，再逐步擴充關卡、每日挑戰、編輯器及解題器。
+- 現況（2026-12-07）：Phase 0～4 全部完成，線上版 https://yjy-87817.github.io/pixel-logic-yjy/ 由 GitHub Actions 自動部署。各階段內容見 [06-ROADMAP.md](./06-ROADMAP.md)，決策見 [08-DECISIONS.md](./08-DECISIONS.md)。
 
 ## 文件索引
 | 文件 | 用途 |
@@ -24,16 +25,14 @@
 2. 遊戲核心邏輯必須與 Vue 元件分離。
 3. 不把「畫面可操作」等同於「遊戲邏輯正確」；核心演算法需有單元測試。
 4. 關卡資料與玩家操作狀態分離。
-5. 第一階段不引入不必要的套件或後端服務。
-6. 每個階段完成後執行測試、型別檢查及正式建置。
+5. 不引入不必要的套件或後端服務（目前執行期相依只有 `vue` 與 `vue-router`）。
+6. 每個階段完成後執行型別檢查、lint、格式檢查、測試及正式建置（CI 會在每個 PR 執行相同檢查）。
 
-## 建議啟動方式
+## 啟動方式
+專案位於 repository 根目錄（D-004）：
 ```bash
-npm create vite@latest pixel-logic -- --template vue-ts
-cd pixel-logic
 npm install
-npm install -D vitest @vue/test-utils jsdom
 npm run dev
 ```
 
-> 將本資料夾放在專案根目錄的 `docs/` 下，例如 `pixel-logic/docs/`。
+常用指令見根目錄 [README](../README.md)。
