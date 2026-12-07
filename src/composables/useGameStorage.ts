@@ -65,6 +65,9 @@ function parseSettings(raw: unknown): Partial<GameSettings> {
   }
   if (typeof raw.soundEnabled === 'boolean') settings.soundEnabled = raw.soundEnabled
   if (typeof raw.showTimer === 'boolean') settings.showTimer = raw.showTimer
+  if (typeof raw.requireMarkingEmptyCells === 'boolean') {
+    settings.requireMarkingEmptyCells = raw.requireMarkingEmptyCells
+  }
   return settings
 }
 

@@ -1,4 +1,4 @@
-import type { CellState, Solution } from '@/types/game'
+import type { CellState, Solution, SolveOptions } from '@/types/game'
 import { generateLineClues } from './clueGenerator'
 
 export interface HintCell {
@@ -8,10 +8,18 @@ export interface HintCell {
   state: CellState
 }
 
-/** The state a cell must change to, or `null` when it is already right. */
-export function correctStateFor(current: CellState, shouldFill: boolean): CellState | null {
+/**
+ * The state a cell must change to, or `null` when it is already acceptable under the win rule.
+ * A wrongly filled empty cell is revealed as `marked`, so the hint also shows it is empty.
+ */
+export function correctStateFor(
+  current: CellState,
+  shouldFill: boolean,
+  options: SolveOptions = {},
+): CellState | null {
   if (shouldFill) return current === 'filled' ? null : 'filled'
-  return current === 'filled' ? 'unknown' : null
+  if (options.requireMarkingEmptyCells) return current === 'marked' ? null : 'marked'
+  return current === 'filled' ? 'marked' : null
 }
 
 /**
@@ -22,9 +30,10 @@ export function findHintCell(
   board: readonly (readonly CellState[])[],
   solution: Solution,
   cursor: { row: number; col: number },
+  options: SolveOptions = {},
 ): HintCell | null {
   const check = (row: number, col: number): HintCell | null => {
-    const state = correctStateFor(board[row]![col]!, solution[row]![col]!)
+    const state = correctStateFor(board[row]![col]!, solution[row]![col]!, options)
     return state ? { row, col, state } : null
   }
   const height = solution.length

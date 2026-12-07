@@ -7,7 +7,7 @@ import type { Board } from '@/types/game'
 
 const p01 = getPuzzleById('p01')!
 const p03 = getPuzzleById('p03')!
-const boardWith = (cell: 'filled' | 'unknown'): Board =>
+const boardWith = (cell: 'filled' | 'marked'): Board =>
   Array.from({ length: 5 }, (_, r) =>
     Array.from({ length: 5 }, (_, c) => (r === 0 && c === 0 ? cell : 'unknown')),
   )
@@ -28,7 +28,7 @@ describe('useProgress', () => {
 
   it('removes the save when the board is cleared', () => {
     const { saveProgress, progress, continuePuzzleId } = useProgress()
-    saveProgress('p01', boardWith('filled'), 3)
+    saveProgress('p01', boardWith('marked'), 3)
     saveProgress(
       'p01',
       boardWith('filled').map((r) => r.map(() => 'unknown')),
@@ -147,9 +147,9 @@ describe('useSettings', () => {
   it('applies defaults and saves only changed values', () => {
     const { settings, updateSettings } = useSettings()
     expect(settings.value.showTimer).toBe(true)
-    expect(settings.value.showTimer).toBe(true)
-    updateSettings({ showTimer: false })
-    expect(settings.value.showTimer).toBe(false)
-    expect(readStorage(localStorage).data.settings).toEqual({ showTimer: false })
+    expect(settings.value.requireMarkingEmptyCells).toBe(false)
+    updateSettings({ requireMarkingEmptyCells: true })
+    expect(settings.value.requireMarkingEmptyCells).toBe(true)
+    expect(readStorage(localStorage).data.settings).toEqual({ requireMarkingEmptyCells: true })
   })
 })

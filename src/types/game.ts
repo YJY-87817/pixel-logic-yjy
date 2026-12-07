@@ -1,8 +1,8 @@
 /** Player-visible state of a single cell. */
-export type CellState = 'unknown' | 'filled'
+export type CellState = 'unknown' | 'filled' | 'marked'
 
-/** Domain action every input (mouse, touch, keyboard) is translated into: an explicit tool. */
-export type CellAction = 'fill' | 'clear'
+/** Domain action every input (mouse, touch, keyboard) is translated into. */
+export type CellAction = 'fill' | 'mark'
 
 /** Current tool selected in the toolbar; touch and primary click use it. */
 export type InputMode = CellAction
@@ -40,9 +40,14 @@ export interface Clues {
   columns: number[][]
 }
 
+export interface SolveOptions {
+  requireMarkingEmptyCells?: boolean
+}
+
 export interface GameSettings {
   theme: Theme
   showTimer: boolean
+  requireMarkingEmptyCells: boolean
   /** Synthesized sound effects; off by default. */
   soundEnabled: boolean
 }
@@ -55,7 +60,7 @@ export interface PuzzleRecord {
   completedAt: string
 }
 
-/** Unfinished game for one puzzle. Rows use `#` filled and `.` empty. */
+/** Unfinished game for one puzzle. Rows use `#` filled, `x` marked, `.` unknown. */
 export interface SavedProgress {
   cells: string[]
   elapsedSeconds: number

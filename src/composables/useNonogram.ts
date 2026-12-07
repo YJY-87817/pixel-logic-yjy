@@ -3,10 +3,17 @@ import { createEmptyBoard, createStroke, paintCell, type Stroke } from '@/algori
 import { generateClues } from '@/algorithms/clueGenerator'
 import { findHintCell } from '@/algorithms/hints'
 import { isSolved } from '@/algorithms/puzzleValidator'
-import type { Board, CellAction, CellState, PuzzleDefinition } from '@/types/game'
+import type {
+  Board,
+  CellAction,
+  CellState,
+  InputMode,
+  PuzzleDefinition,
+  SolveOptions,
+} from '@/types/game'
 import { useGameTimer } from './useGameTimer'
 
-export interface NonogramOptions {
+export interface NonogramOptions extends SolveOptions {
   /** Saved board to continue from. Ignored if its size does not match or it is already solved. */
   initialBoard?: Board
   initialElapsedSeconds?: number
@@ -43,16 +50,18 @@ interface CellChange {
 
 /**
  * Game state for one puzzle. The puzzle's solution is only read, never written.
- * Every input (mouse, touch, keyboard) goes through the stroke actions: a click or key press
- * is a stroke of one cell. Each stroke is one undo step. Tools are explicit: "fill" fills and
- * "clear" empties; pressing a cell again never toggles it back.
+ * Every input (mouse, touch, keyboard) goes through the stroke actions:
+ * a click or key press is a stroke of one cell. Each stroke is one undo step.
  */
 export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions = {}) {
+  const solveOptions: SolveOptions = {
+    requireMarkingEmptyCells: options.requireMarkingEmptyCells,
+  }
   const clues = generateClues(puzzle.solution)
-  const restored = usableInitialBoard(puzzle, options.initialBoard)
+  const restored = usableInitialBoard(puzzle, options.initialBoard, solveOptions)
   const board = ref<Board>(restored ?? createEmptyBoard(puzzle.width, puzzle.height))
   const hinted = ref<boolean[][]>(emptyFlags(puzzle))
-  const mode = ref<CellAction>('fill')
+  const mode = ref<InputMode>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
   /** Locked from outside (e.g. time ran out): no more input, timer stopped. */
@@ -88,7 +97,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Complete the game if the board is solved. Returns whether it just completed. */
   function checkCompletion(): boolean {
-    if (finished.value || !isSolved(board.value, puzzle.solution)) return false
+    if (finished.value || !isSolved(board.value, puzzle.solution, solveOptions)) return false
     completed.value = true
     timer.stop()
     stroke = null
@@ -129,7 +138,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     if (finished.value || !inBounds(row, col)) return
     pending = []
     stroke = {
-      ...createStroke(action),
+      ...createStroke(board.value[row]![col]!, action),
       start: { row, col },
       last: { row, col },
       axis: null,
@@ -202,7 +211,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
    */
   function hint(): CursorPosition | null {
     if (stroke || finished.value) return null
-    const found = findHintCell(board.value, puzzle.solution, cursor.value)
+    const found = findHintCell(board.value, puzzle.solution, cursor.value, solveOptions)
     if (!found) return null
     const before = board.value[found.row]![found.col]!
     setCell(found.row, found.col, found.state, true)
@@ -237,12 +246,12 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     applyAction(cursor.value.row, cursor.value.col, action)
   }
 
-  function setMode(next: CellAction) {
+  function setMode(next: InputMode) {
     mode.value = next
   }
 
   function toggleMode() {
-    mode.value = mode.value === 'fill' ? 'clear' : 'fill'
+    mode.value = mode.value === 'fill' ? 'mark' : 'fill'
   }
 
   /**
@@ -309,12 +318,16 @@ function emptyFlags(puzzle: PuzzleDefinition): boolean[][] {
   return Array.from({ length: puzzle.height }, () => Array<boolean>(puzzle.width).fill(false))
 }
 
-function usableInitialBoard(puzzle: PuzzleDefinition, board: Board | undefined): Board | null {
+function usableInitialBoard(
+  puzzle: PuzzleDefinition,
+  board: Board | undefined,
+  solveOptions: SolveOptions,
+): Board | null {
   if (
     !board ||
     board.length !== puzzle.height ||
     board.some((row) => row.length !== puzzle.width) ||
-    isSolved(board, puzzle.solution)
+    isSolved(board, puzzle.solution, solveOptions)
   ) {
     return null
   }

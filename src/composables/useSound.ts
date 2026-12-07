@@ -1,6 +1,6 @@
 import { useSettings } from './useSettings'
 
-export type SoundName = 'fill' | 'clear' | 'hint' | 'complete' | 'timeout'
+export type SoundName = 'fill' | 'mark' | 'hint' | 'complete' | 'timeout'
 
 interface Note {
   /** Frequency in Hz. */
@@ -14,7 +14,7 @@ interface Note {
 /** Short synthesized effects: no audio files are needed. */
 const SOUNDS: Readonly<Record<SoundName, Note[]>> = {
   fill: [{ freq: 660, at: 0, duration: 0.05, type: 'triangle' }],
-  clear: [{ freq: 330, at: 0, duration: 0.05, type: 'triangle' }],
+  mark: [{ freq: 330, at: 0, duration: 0.05, type: 'triangle' }],
   hint: [
     { freq: 880, at: 0, duration: 0.08 },
     { freq: 1175, at: 0.08, duration: 0.1 },

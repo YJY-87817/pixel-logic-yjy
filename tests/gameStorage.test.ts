@@ -14,7 +14,7 @@ describe('parseData', () => {
   it('accepts well-formed data', () => {
     const data = {
       schemaVersion: 1,
-      settings: { theme: 'dark', showTimer: false },
+      settings: { theme: 'dark', showTimer: false, requireMarkingEmptyCells: true },
       records: { p01: record },
       progress: { p02: progress },
       lastPlayedId: 'p02',
@@ -99,8 +99,7 @@ describe('parseData', () => {
       },
       lastPlayedId: 5,
     })
-    // Invalid values and the removed mark-all setting are dropped.
-    expect(data.settings).toEqual({})
+    expect(data.settings).toEqual({ requireMarkingEmptyCells: false })
     expect(Object.keys(data.records)).toEqual(['good'])
     expect(Object.keys(data.progress)).toEqual(['good'])
     expect(data.lastPlayedId).toBeNull()
