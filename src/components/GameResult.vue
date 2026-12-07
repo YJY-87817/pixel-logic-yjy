@@ -10,6 +10,8 @@ defineProps<{
   isNewBest: boolean
   hintsUsed: number
   note?: string
+  /** Show "play again"; defaults to true. */
+  allowRestart?: boolean
   /** Solution steps page; opened as already solved. */
   solve?: RouteLocationRaw
   next?: { to: RouteLocationRaw; text: string }
@@ -36,7 +38,9 @@ defineEmits<{ restart: [] }>()
     <p v-if="note" class="note">{{ note }}</p>
     <div class="actions">
       <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{ next.text }}</RouterLink>
-      <button type="button" class="btn" @click="$emit('restart')">再玩一次</button>
+      <button v-if="allowRestart !== false" type="button" class="btn" @click="$emit('restart')">
+        再玩一次
+      </button>
       <RouterLink
         v-if="solve"
         class="btn"

@@ -19,7 +19,7 @@ export function encodeShareCode(puzzle: SharedPuzzle): string {
     throw new Error('puzzle size out of range')
   }
   const cellBytes = Math.ceil((width * height) / 8)
-  const title = new TextEncoder().encode(puzzle.title.slice(0, MAX_TITLE_LENGTH))
+  const title = new TextEncoder().encode(truncateTitle(puzzle.title))
   const bytes = new Uint8Array(3 + cellBytes + title.length)
   bytes[0] = SHARE_VERSION
   bytes[1] = width
@@ -56,7 +56,12 @@ export function decodeShareCode(code: string): SharedPuzzle | null {
   } catch {
     return null
   }
-  return { title: title.slice(0, MAX_TITLE_LENGTH).trim() || '分享的題目', solution }
+  return { title: truncateTitle(title).trim() || '分享的題目', solution }
+}
+
+/** At most `MAX_TITLE_LENGTH` characters, never splitting an emoji or other surrogate pair. */
+export function truncateTitle(title: string): string {
+  return Array.from(title).slice(0, MAX_TITLE_LENGTH).join('')
 }
 
 function toBase64Url(bytes: Uint8Array): string {

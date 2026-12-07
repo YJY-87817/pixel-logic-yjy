@@ -25,13 +25,18 @@ const next = computed(() => ({
 }))
 
 function complete({ elapsedSeconds, hintsUsed }: { elapsedSeconds: number; hintsUsed: number }) {
-  const { isNewBest, stats } = progress.recordRandomCompletion(
+  const { isNewBest, stats, repeated } = progress.recordRandomCompletion(
     size,
     elapsedSeconds,
     hintsUsed,
     puzzle?.id,
+    seed,
   )
-  return { isNewBest, bestSeconds: stats.bestSeconds }
+  return {
+    isNewBest,
+    bestSeconds: stats.bestSeconds,
+    ...(repeated ? { note: '這題已經解過，這次不計入完成數與最佳時間。' } : {}),
+  }
 }
 </script>
 

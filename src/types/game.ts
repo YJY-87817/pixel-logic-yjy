@@ -66,6 +66,8 @@ export interface SavedProgress {
   elapsedSeconds: number
   /** Hints used so far in this game. */
   hintsUsed?: number
+  /** Win rule this game started with; a settings change only affects new games. */
+  requireMarkingEmptyCells?: boolean
   /** ISO 8601 time of the last save. */
   updatedAt: string
 }
@@ -75,6 +77,8 @@ export interface RandomStats {
   completed: number
   /** Fastest completion without hints. */
   bestSeconds?: number
+  /** Recently counted seeds, so replaying the same puzzle is not counted again. */
+  recentSeeds?: number[]
 }
 
 /** Daily challenge result for one date. */
@@ -114,3 +118,22 @@ export interface TimedStats {
 
 /** How a puzzle appears on the level select page. */
 export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'
+
+/** Everything the game keeps in the browser. Settings only hold values the player chose. */
+export interface GameData {
+  settings: Partial<GameSettings>
+  records: Record<string, PuzzleRecord>
+  progress: Record<string, SavedProgress>
+  lastPlayedId: string | null
+  /** Random puzzle results, keyed by board size. */
+  randomStats: Record<string, RandomStats>
+  /** Daily challenge results, keyed by local date `YYYY-MM-DD`. */
+  daily: Record<string, DailyRecord>
+  /** Puzzles made in the editor, keyed by id. */
+  custom: Record<string, CustomPuzzle>
+  endless: EndlessStats
+  /** Timed mode results, keyed by board size. */
+  timed: Record<string, TimedStats>
+  /** Unlock time (ISO 8601) of each achievement, keyed by achievement id. */
+  achievements: Record<string, string>
+}

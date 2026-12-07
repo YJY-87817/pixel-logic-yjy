@@ -70,7 +70,7 @@ interface PuzzleSource { id; title; difficulty; rows: string[] }      // '#' 填
 interface PuzzleDefinition { id; title; width; height; solution: boolean[][]; difficulty }
 interface GameSettings { theme; showTimer; requireMarkingEmptyCells; soundEnabled }
 interface PuzzleRecord { completedAt: string; bestSeconds?: number }  // 用過提示則無最佳時間
-interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; updatedAt }
+interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMarkingEmptyCells?; updatedAt }
 ```
 
 ## 5. 狀態管理原則
@@ -87,9 +87,9 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; updatedAt
 |---|---|
 | `settings` | 只存玩家改過的設定，預設值由 `useSettings` 補上 |
 | `records` | 內建關卡完成時間與最佳時間 |
-| `progress` | 未完成棋盤（`#`／`x`／`.` 字串）、用時、提示次數 |
+| `progress` | 未完成棋盤（`#`／`x`／`.` 字串）、用時、提示次數、該局的勝利規則 |
 | `lastPlayedId` | 首頁「繼續遊戲」 |
-| `randomStats`、`daily`、`endless`、`timed` | 各模式紀錄 |
+| `randomStats`、`daily`、`endless`、`timed` | 各模式紀錄（隨機題另記最近 50 個已計入的種子） |
 | `custom` | 編輯器的自訂關卡 |
 | `achievements` | 成就解鎖時間 |
 

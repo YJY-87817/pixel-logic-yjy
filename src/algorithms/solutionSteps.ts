@@ -20,7 +20,10 @@ export type SolutionStep =
   | { kind: 'reveal'; cells: StepCell[] }
 
 export interface ExplainLimits {
-  /** Cells to test by contradiction before revealing the rest. */
+  /**
+   * Cells to test by contradiction before revealing the rest. The built-in puzzles need at
+   * most about 50; 400 keeps even hard 25×25 drawings around 0.2s on the main thread.
+   */
   maxProbes?: number
 }
 
@@ -38,7 +41,7 @@ export function explainSolution(
 ): SolutionStep[] {
   const height = clues.rows.length
   const width = clues.columns.length
-  const maxProbes = limits.maxProbes ?? 5000
+  const maxProbes = limits.maxProbes ?? 400
   const grid: Grid = Array.from({ length: height }, () => Array<SolverCell>(width).fill(UNKNOWN))
   const steps: SolutionStep[] = []
   let probes = 0

@@ -146,3 +146,24 @@ describe('editor pages', () => {
     expect(broken.w.text()).toContain('已損壞')
   })
 })
+
+describe('shared link uniqueness message', () => {
+  it('says "cannot confirm" when the check gives up', async () => {
+    vi.resetModules()
+    vi.doMock('@/algorithms/uniqueness', () => ({
+      EDITOR_MAX_NODES: 1,
+      checkUniqueness: () => ({ status: 'aborted', ambiguous: [] }),
+    }))
+    const { default: View } = await import('@/views/SharedPlayView.vue')
+    const { routes: r } = await import('@/router')
+    const code = encodeShareCode({ title: 'x', solution: grid('##', '#.') })
+    const router = createRouter({ history: createMemoryHistory(), routes: r })
+    await router.push(`/shared/${code}`)
+    const w = mount(View, { props: { code }, global: { plugins: [router] } })
+    await flushPromises()
+    expect(w.text()).toContain('無法確認是否唯一解')
+    expect(w.text()).not.toContain('不是唯一解')
+    vi.doUnmock('@/algorithms/uniqueness')
+    vi.resetModules()
+  })
+})

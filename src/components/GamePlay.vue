@@ -39,12 +39,14 @@ const props = withDefaults(
     allowHints?: boolean
     /** Keep unfinished games in storage (off in timed games). */
     autosave?: boolean
+    /** Offer "play again" on the result (off in timed games, where a replay is not fair). */
+    allowRestart?: boolean
     /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
     solve?: RouteLocationRaw
     /** Removes other saved games with this id prefix, keeping one per kind. */
     replaceSavesWithPrefix?: string
   }>(),
-  { allowHints: true, autosave: true },
+  { allowHints: true, autosave: true, allowRestart: true },
 )
 
 const { settings } = useSettings()
@@ -60,15 +62,25 @@ function setOversized(value: boolean) {
   if (!value) panning.value = false
 }
 
-function setMode(mode: 'fill' | 'mark') {
+function setMode(mode: CellAction) {
   panning.value = false
   game.setMode(mode)
 }
 
-// The win rule is fixed for this game, so changing the setting never alters a game in play.
+/** The M key: switching the paint tool also leaves "move" mode, like the toolbar does. */
+function toggleMode() {
+  panning.value = false
+  game.toggleMode()
+}
+
 const saved = props.autosave ? progress.loadProgress(props.puzzle) : null
+// The win rule is fixed for a game: a saved game keeps the rule it started with, and a
+// settings change only affects new games.
+const requireMarkingEmptyCells = saved
+  ? saved.requireMarkingEmptyCells
+  : settings.value.requireMarkingEmptyCells
 const game = useNonogram(props.puzzle, {
-  requireMarkingEmptyCells: settings.value.requireMarkingEmptyCells,
+  requireMarkingEmptyCells,
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
@@ -87,7 +99,7 @@ function save() {
     game.board.value,
     game.elapsedSeconds.value,
     game.hintsUsed.value,
-    { replacePrefix: props.replaceSavesWithPrefix },
+    { replacePrefix: props.replaceSavesWithPrefix, requireMarkingEmptyCells },
   )
 }
 
@@ -113,9 +125,19 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-/** Keep the elapsed time when the tab is hidden or closed. */
+/**
+ * The timer pauses while the page is hidden (another tab or app), so time away is not
+ * counted; it resumes when the player comes back. The elapsed time is saved on hide.
+ */
+let pausedByHide = false
 function onVisibilityChange() {
-  if (document.visibilityState === 'hidden') save()
+  if (document.visibilityState === 'hidden') {
+    pausedByHide = game.pauseTimer()
+    save()
+  } else if (pausedByHide) {
+    pausedByHide = false
+    game.resumeTimer()
+  }
 }
 
 onMounted(() => {
@@ -198,7 +220,7 @@ const heading = computed(() =>
     <main class="game-main">
       <p class="meta">
         {{ meta }}
-        <template v-if="settings.requireMarkingEmptyCells"> · 需標記空白格</template>
+        <template v-if="requireMarkingEmptyCells"> · 需標記空白格</template>
       </p>
 
       <GameBoard
@@ -217,7 +239,7 @@ const heading = computed(() =>
         @stroke-end="game.endStroke"
         @move="game.moveCursor"
         @focus-cell="game.setCursor"
-        @toggle-mode="game.toggleMode"
+        @toggle-mode="toggleMode"
       />
 
       <div aria-live="polite">
@@ -239,6 +261,7 @@ const heading = computed(() =>
           :is-new-best="outcome?.isNewBest ?? false"
           :hints-used="game.hintsUsed.value"
           :note="outcome?.note"
+          :allow-restart="allowRestart"
           :solve="solve"
           :next="next"
           :back="back"

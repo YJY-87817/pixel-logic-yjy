@@ -4,12 +4,14 @@ import { computeStreaks, DAILY_PREFIX } from '@/algorithms/daily'
 import { getPuzzleStatus } from '@/algorithms/progression'
 import { puzzles } from '@/data/puzzles'
 import type { Board, CellState, PuzzleDefinition, PuzzleStatus, RandomStats } from '@/types/game'
-import { useGameStorage } from './useGameStorage'
+import { RECENT_SEEDS, useGameStorage } from './useGameStorage'
 
 export interface RestoredGame {
   board: Board
   elapsedSeconds: number
   hintsUsed: number
+  /** Win rule the saved game started with. */
+  requireMarkingEmptyCells: boolean
 }
 
 export interface CompletionResult {
@@ -50,7 +52,12 @@ export function useProgress() {
       persist()
       return null
     }
-    return { board, elapsedSeconds: saved.elapsedSeconds, hintsUsed: saved.hintsUsed ?? 0 }
+    return {
+      board,
+      elapsedSeconds: saved.elapsedSeconds,
+      hintsUsed: saved.hintsUsed ?? 0,
+      requireMarkingEmptyCells: saved.requireMarkingEmptyCells ?? false,
+    }
   }
 
   /**
@@ -63,9 +70,9 @@ export function useProgress() {
     board: readonly (readonly CellState[])[],
     elapsedSeconds: number,
     hintsUsed = 0,
-    options: { replacePrefix?: string } = {},
+    options: { replacePrefix?: string; requireMarkingEmptyCells?: boolean } = {},
   ) {
-    const { replacePrefix } = options
+    const { replacePrefix, requireMarkingEmptyCells } = options
     if (replacePrefix) {
       for (const id of Object.keys(state.progress)) {
         if (id !== puzzleId && id.startsWith(replacePrefix)) delete state.progress[id]
@@ -79,6 +86,7 @@ export function useProgress() {
         cells: encodeBoard(board),
         elapsedSeconds: Math.floor(elapsedSeconds),
         ...(hintsUsed > 0 ? { hintsUsed } : {}),
+        ...(requireMarkingEmptyCells ? { requireMarkingEmptyCells: true } : {}),
         updatedAt: new Date().toISOString(),
       }
       if (puzzles.some((p) => p.id === puzzleId)) state.lastPlayedId = puzzleId
@@ -93,18 +101,32 @@ export function useProgress() {
 
   const randomStats = computed(() => state.randomStats)
 
-  /** Count a random puzzle of `size` as completed; hints keep the time out of the best. */
+  /**
+   * Count a random puzzle of `size` as completed; hints keep the time out of the best.
+   * Replaying a recently counted seed changes nothing (`repeated`), so the same puzzle
+   * cannot be solved again and again for stats or achievements.
+   */
   function recordRandomCompletion(
     size: number,
     seconds: number,
     hintsUsed = 0,
     puzzleId?: string,
-  ): CompletionResult & { stats: RandomStats } {
+    seed?: number,
+  ): CompletionResult & { stats: RandomStats; repeated: boolean } {
     const previous = state.randomStats[size]
     const usedHints = hintsUsed > 0
+    if (puzzleId) delete state.progress[puzzleId]
+    if (previous && seed !== undefined && previous.recentSeeds?.includes(seed)) {
+      persist()
+      return { isNewBest: false, usedHints, stats: previous, repeated: true }
+    }
     const time = Math.floor(seconds)
     const best = previous?.bestSeconds
     const isNewBest = !usedHints && best !== undefined && time < best
+    const recentSeeds =
+      seed === undefined
+        ? previous?.recentSeeds
+        : [...(previous?.recentSeeds ?? []), seed].slice(-RECENT_SEEDS)
     const stats: RandomStats = {
       completed: (previous?.completed ?? 0) + 1,
       ...(usedHints
@@ -112,11 +134,11 @@ export function useProgress() {
           ? { bestSeconds: best }
           : {}
         : { bestSeconds: best === undefined ? time : Math.min(best, time) }),
+      ...(recentSeeds ? { recentSeeds } : {}),
     }
     state.randomStats[size] = stats
-    if (puzzleId) delete state.progress[puzzleId]
     persist()
-    return { isNewBest, usedHints, stats }
+    return { isNewBest, usedHints, stats, repeated: false }
   }
 
   function clearPuzzleProgress(puzzleId: string) {

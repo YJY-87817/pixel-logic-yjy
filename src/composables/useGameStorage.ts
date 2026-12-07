@@ -3,6 +3,7 @@ import type {
   CustomPuzzle,
   DailyRecord,
   EndlessStats,
+  GameData,
   GameSettings,
   PuzzleRecord,
   RandomStats,
@@ -12,25 +13,10 @@ import type {
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
+/** Random puzzle seeds remembered per size to ignore replays. */
+export const RECENT_SEEDS = 50
 
-/** Everything the game keeps in the browser. Settings only hold values the player chose. */
-export interface GameData {
-  settings: Partial<GameSettings>
-  records: Record<string, PuzzleRecord>
-  progress: Record<string, SavedProgress>
-  lastPlayedId: string | null
-  /** Random puzzle results, keyed by board size. */
-  randomStats: Record<string, RandomStats>
-  /** Daily challenge results, keyed by local date `YYYY-MM-DD`. */
-  daily: Record<string, DailyRecord>
-  /** Puzzles made in the editor, keyed by id. */
-  custom: Record<string, CustomPuzzle>
-  endless: EndlessStats
-  /** Timed mode results, keyed by board size. */
-  timed: Record<string, TimedStats>
-  /** Unlock time (ISO 8601) of each achievement, keyed by achievement id. */
-  achievements: Record<string, string>
-}
+export type { GameData } from '@/types/game'
 
 export interface ParsedData {
   data: GameData
@@ -85,7 +71,9 @@ function parseProgress(raw: unknown): SavedProgress | null {
     !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
     !isSeconds(raw.elapsedSeconds) ||
     typeof raw.updatedAt !== 'string' ||
-    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed))
+    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed)) ||
+    (raw.requireMarkingEmptyCells !== undefined &&
+      typeof raw.requireMarkingEmptyCells !== 'boolean')
   ) {
     return null
   }
@@ -93,6 +81,7 @@ function parseProgress(raw: unknown): SavedProgress | null {
     cells: [...(raw.cells as string[])],
     elapsedSeconds: Math.floor(raw.elapsedSeconds),
     ...(raw.hintsUsed ? { hintsUsed: Math.floor(raw.hintsUsed as number) } : {}),
+    ...(raw.requireMarkingEmptyCells === true ? { requireMarkingEmptyCells: true } : {}),
     updatedAt: raw.updatedAt,
   }
 }
@@ -100,8 +89,12 @@ function parseProgress(raw: unknown): SavedProgress | null {
 function parseRandomStats(raw: unknown): RandomStats | null {
   if (!isObject(raw) || !isSeconds(raw.completed)) return null
   if (raw.bestSeconds !== undefined && !isSeconds(raw.bestSeconds)) return null
+  const recent = Array.isArray(raw.recentSeeds)
+    ? raw.recentSeeds.filter((s): s is number => Number.isInteger(s) && (s as number) >= 0)
+    : []
   return {
     completed: Math.floor(raw.completed),
+    ...(recent.length > 0 ? { recentSeeds: recent.slice(-RECENT_SEEDS) } : {}),
     ...(raw.bestSeconds !== undefined
       ? { bestSeconds: Math.floor(raw.bestSeconds as number) }
       : {}),
