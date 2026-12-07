@@ -13,11 +13,11 @@ export function formatDuration(totalSeconds: number): string {
  * Elapsed-seconds timer. Time is measured from `Date.now()` rather than by counting
  * ticks, so a throttled background tab does not make it drift.
  */
-export function useGameTimer() {
-  const elapsedSeconds = ref(0)
+export function useGameTimer(initialSeconds = 0) {
+  const elapsedSeconds = ref(Math.max(0, Math.floor(initialSeconds)))
   const running = ref(false)
   let startedAt = 0
-  let accumulatedMs = 0
+  let accumulatedMs = elapsedSeconds.value * 1000
   let intervalId: ReturnType<typeof setInterval> | undefined
 
   const update = () => {
