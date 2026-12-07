@@ -169,3 +169,18 @@ Phase 4：
 影響：
 - 取代 D-005 第 2、4 項、D-005 的操作對應，以及 D-006 中「起點格決定拖曳效果」的規則。
 - 舊存檔中的標記（`x`）讀取為空白格；舊的「必須標記空白格」設定會被忽略。
+
+### D-010：PWA 以手寫 service worker 實作
+狀態：Accepted（2026-12-07）
+
+背景：D-008 第 23 項要求可安裝與離線遊玩；開發原則要求不引入不必要的套件。
+
+決策：
+- 不使用 PWA 套件；`build/pwa.ts` 的 Vite plugin 在建置時產生 `sw.js`，列出所有建置檔案、公開資源與 `index.html`，並以檔案清單雜湊作為快取版本。
+- 頁面載入採網路優先、離線時回退快取的 app shell；其他資源採快取優先，比對時只看網址並忽略 `Vary`。
+- 所有路徑相對於 service worker 的 scope，同一份檔案可用於 `/` 與 GitHub Pages 子路徑。
+- 只在正式建置註冊 service worker；`beforeinstallprompt` 可用時，首頁顯示「安裝 App」。
+- 新增像素愛心 App 圖示（SVG 及 192／512／maskable／Apple touch PNG），取代 Vite 預設 favicon。
+
+影響：
+- 新版本部署後，使用者下次開啟時會載入新的頁面與快取；舊快取在 service worker 啟用時清除。

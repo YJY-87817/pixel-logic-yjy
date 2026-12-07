@@ -5,12 +5,14 @@ import { dateKey } from '@/algorithms/daily'
 import { findStartPuzzle } from '@/algorithms/progression'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useAchievements } from '@/composables/useAchievements'
+import { useInstallPrompt } from '@/pwa'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 
 const { records, continuePuzzleId, completedCount, daily, dailyStreaks } = useProgress()
 
 const { achievements, unlockedCount } = useAchievements()
+const { canInstall, install } = useInstallPrompt()
 const today = dateKey()
 const dailyDone = computed(() => daily.value[today] !== undefined)
 const streak = computed(() => dailyStreaks(today))
@@ -55,6 +57,9 @@ const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continue
           成就（{{ unlockedCount }} / {{ achievements.length }}）
         </RouterLink>
         <RouterLink class="btn" :to="{ name: 'settings' }">設定</RouterLink>
+        <button v-if="canInstall" type="button" class="btn" @click="install">
+          <span aria-hidden="true">⬇</span> 安裝 App（可離線遊玩）
+        </button>
       </nav>
 
       <p class="summary">
