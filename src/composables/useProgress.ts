@@ -173,13 +173,15 @@ export function useProgress() {
     return { isNewBest, usedHints }
   }
 
-  /** Remove every record and saved game. Settings are kept. */
+  /** Remove every record and saved game. Settings and the player's own puzzles are kept. */
   function clearAllProgress() {
     state.records = {}
     state.progress = {}
     state.lastPlayedId = null
     state.randomStats = {}
     state.daily = {}
+    // The player's own puzzles are kept; only their play results are cleared.
+    for (const puzzle of Object.values(state.custom)) delete puzzle.bestSeconds
     persist()
   }
 

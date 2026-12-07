@@ -7,17 +7,22 @@ import ColumnClues from './ColumnClues.vue'
 import PuzzleCell from './PuzzleCell.vue'
 import RowClues from './RowClues.vue'
 
-const props = defineProps<{
-  board: readonly (readonly CellState[])[]
-  /** Cells revealed by a hint; defaults to none. */
-  hinted?: readonly (readonly boolean[])[]
-  clues: Clues
-  cursor: { row: number; col: number }
-  mode: InputMode
-  disabled: boolean
-  /** "Move" mode: touches scroll the board instead of painting. */
-  panning?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    board: readonly (readonly CellState[])[]
+    /** Cells revealed by a hint; defaults to none. */
+    hinted?: readonly (readonly boolean[])[]
+    clues: Clues
+    cursor: { row: number; col: number }
+    mode: InputMode
+    disabled: boolean
+    /** "Move" mode: touches scroll the board instead of painting. */
+    panning?: boolean
+    /** Dim clues of lines that match; off in the editor, where every line matches. */
+    dimSatisfied?: boolean
+  }>(),
+  { dimSatisfied: true },
+)
 
 const emit = defineEmits<{
   /** Keyboard action on the cursor cell. */
@@ -73,10 +78,14 @@ const height = computed(() => props.board.length)
 const width = computed(() => props.board[0]?.length ?? 0)
 /** Lines whose filled cells match their clue; their clues are dimmed. */
 const satisfiedRows = computed(() =>
-  props.board.map((line, r) => isLineSatisfied(line, props.clues.rows[r]!)),
+  !props.dimSatisfied
+    ? []
+    : props.board.map((line, r) => isLineSatisfied(line, props.clues.rows[r]!)),
 )
 const satisfiedColumns = computed(() =>
-  props.clues.columns.map((clue, c) => isLineSatisfied(getColumn(props.board, c), clue)),
+  !props.dimSatisfied
+    ? []
+    : props.clues.columns.map((clue, c) => isLineSatisfied(getColumn(props.board, c), clue)),
 )
 
 const maxRowClues = computed(() => Math.max(1, ...props.clues.rows.map((l) => l.length)))
