@@ -34,6 +34,19 @@ const props = defineProps<{
 const { settings } = useSettings()
 const progress = useProgress()
 const outcome = ref<CompletionOutcome | null>(null)
+/** "Move" mode for boards larger than the screen; any paint tool turns it off. */
+const canPan = ref(false)
+const panning = ref(false)
+
+function setOversized(value: boolean) {
+  canPan.value = value
+  if (!value) panning.value = false
+}
+
+function setMode(mode: 'fill' | 'mark') {
+  panning.value = false
+  game.setMode(mode)
+}
 
 // The win rule is fixed for this game, so changing the setting never alters a game in play.
 const saved = progress.loadProgress(props.puzzle)
@@ -137,6 +150,8 @@ const heading = computed(() =>
         :cursor="game.cursor.value"
         :mode="game.mode.value"
         :disabled="game.completed.value"
+        :panning="panning"
+        @oversized="setOversized"
         @action="game.applyAction"
         @stroke-start="game.startStroke"
         @stroke-move="game.continueStroke"
@@ -165,7 +180,10 @@ const heading = computed(() =>
         :can-undo="game.canUndo.value"
         :can-redo="game.canRedo.value"
         :hints-used="game.hintsUsed.value"
-        @set-mode="game.setMode"
+        :can-pan="canPan"
+        :panning="panning"
+        @set-mode="setMode"
+        @toggle-pan="panning = !panning"
         @undo="game.undo"
         @redo="game.redo"
         @hint="game.hint"
@@ -173,7 +191,7 @@ const heading = computed(() =>
       />
 
       <p class="hint">
-        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳。<br />
+        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳；棋盤太大時用「移動」捲動。<br />
         鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
         重做。進度會自動保存。
       </p>
@@ -183,7 +201,7 @@ const heading = computed(() =>
 
 <style scoped>
 .game-page {
-  max-width: 820px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 0.75rem 0.5rem 2rem;
 }

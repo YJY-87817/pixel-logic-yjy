@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import type { InputMode } from '@/types/game'
 
-defineProps<{ mode: InputMode; canUndo: boolean; canRedo: boolean; hintsUsed: number }>()
+defineProps<{
+  mode: InputMode
+  canUndo: boolean
+  canRedo: boolean
+  hintsUsed: number
+  /** Show the "move" button (large boards). */
+  canPan?: boolean
+  panning?: boolean
+}>()
 defineEmits<{
   setMode: [mode: InputMode]
+  togglePan: []
   undo: []
   redo: []
   hint: []
@@ -17,8 +26,8 @@ defineEmits<{
       <button
         type="button"
         class="btn mode"
-        :class="{ 'btn-primary': mode === 'fill' }"
-        :aria-pressed="mode === 'fill'"
+        :class="{ 'btn-primary': !panning && mode === 'fill' }"
+        :aria-pressed="!panning && mode === 'fill'"
         @click="$emit('setMode', 'fill')"
       >
         <span aria-hidden="true">■</span> 填滿
@@ -26,11 +35,22 @@ defineEmits<{
       <button
         type="button"
         class="btn mode"
-        :class="{ 'btn-primary': mode === 'mark' }"
-        :aria-pressed="mode === 'mark'"
+        :class="{ 'btn-primary': !panning && mode === 'mark' }"
+        :aria-pressed="!panning && mode === 'mark'"
         @click="$emit('setMode', 'mark')"
       >
         <span aria-hidden="true">×</span> 標記
+      </button>
+      <button
+        v-if="canPan"
+        type="button"
+        class="btn mode"
+        :class="{ 'btn-primary': panning }"
+        :aria-pressed="!!panning"
+        title="拖曳時捲動棋盤，不會填格"
+        @click="$emit('togglePan')"
+      >
+        <span aria-hidden="true">✥</span> 移動
       </button>
     </div>
     <div class="history" role="group" aria-label="步驟">

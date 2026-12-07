@@ -60,6 +60,18 @@ describe('GameBoard', () => {
     expect(w.emitted('strokeEnd')).toHaveLength(1)
   })
 
+  it('does not paint in move mode', async () => {
+    const w = mountBoard({ panning: true })
+    await cell(w, 0, 0).trigger('pointerdown', { button: 0 })
+    expect(w.emitted('strokeStart')).toBeUndefined()
+    expect(w.get('.cells').classes()).toContain('panning')
+  })
+
+  it('reports whether the board is larger than the screen', () => {
+    const w = mountBoard()
+    expect(w.emitted('oversized')).toEqual([[false]])
+  })
+
   it('ignores other mouse buttons', async () => {
     const w = mountBoard()
     await cell(w, 0, 0).trigger('pointerdown', { button: 1 })
