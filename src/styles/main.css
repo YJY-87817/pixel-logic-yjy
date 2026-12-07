@@ -16,6 +16,7 @@
   --accent-text: #ffffff;
   --focus: #e8590c;
   --success: #1a7f37;
+  --danger: #cf222e;
 }
 
 :root[data-theme='dark'] {
@@ -35,6 +36,7 @@
   --accent-text: #0d1117;
   --focus: #ff9f5a;
   --success: #56d364;
+  --danger: #ff7b72;
 }
 
 :root {
