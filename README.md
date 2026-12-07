@@ -41,3 +41,13 @@ tests/            Vitest 測試
 ```
 
 `@/` 為 `src/` 的路徑別名。
+
+## CI／CD
+
+- `.github/workflows/ci.yml`：push 到 `main` 及每個 PR 時，執行 typecheck、lint、format:check、test、build。
+- `.github/workflows/deploy.yml`：push 到 `main`（或手動執行）時，測試並建置後部署到 GitHub Pages。
+  - 建置時以 `VITE_BASE=/<repo 名稱>/` 設定子路徑；本機開發維持 `/`。
+  - 會把 `index.html` 複製成 `404.html`，讓 vue-router 的路由在重新整理後仍可載入。
+
+首次使用需在 GitHub repository 的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
+部署網址：`https://<帳號>.github.io/pixel-logic-yjy/`
