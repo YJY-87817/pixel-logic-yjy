@@ -11,6 +11,8 @@ export interface NonogramOptions {
   initialBoard?: Board
   initialElapsedSeconds?: number
   initialHintsUsed?: number
+  /** Start the timer right away instead of on the first move (timed games). */
+  autoStart?: boolean
   /** Called after a stroke, undo, redo, hint or reset changed the board, for saving. */
   onChange?: () => void
   /** Called once when the puzzle is solved. */
@@ -53,15 +55,19 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   const mode = ref<CellAction>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
+  /** Locked from outside (e.g. time ran out): no more input, timer stopped. */
+  const locked = ref(false)
+  const finished = computed(() => completed.value || locked.value)
   const hintsUsed = ref(restored ? Math.max(0, Math.floor(options.initialHintsUsed ?? 0)) : 0)
   const timer = useGameTimer(restored ? (options.initialElapsedSeconds ?? 0) : 0)
+  if (options.autoStart) timer.start()
 
   const undoStack = shallowRef<CellChange[][]>([])
   const redoStack = shallowRef<CellChange[][]>([])
 
   const filledCount = computed(() => board.value.flat().filter((c) => c === 'filled').length)
-  const canUndo = computed(() => !completed.value && undoStack.value.length > 0)
-  const canRedo = computed(() => !completed.value && redoStack.value.length > 0)
+  const canUndo = computed(() => !finished.value && undoStack.value.length > 0)
+  const canRedo = computed(() => !finished.value && redoStack.value.length > 0)
 
   const inBounds = (row: number, col: number) =>
     Number.isInteger(row) &&
@@ -82,7 +88,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Complete the game if the board is solved. Returns whether it just completed. */
   function checkCompletion(): boolean {
-    if (completed.value || !isSolved(board.value, puzzle.solution)) return false
+    if (finished.value || !isSolved(board.value, puzzle.solution)) return false
     completed.value = true
     timer.stop()
     stroke = null
@@ -101,7 +107,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Change one cell with the active stroke, then check for completion. */
   function paint(row: number, col: number) {
-    if (!stroke || completed.value) return
+    if (!stroke || finished.value) return
     const before = board.value[row]![col]!
     const after = paintCell(before, stroke)
     if (after === before) return
@@ -120,7 +126,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Begin a drag on a cell; the cell itself changes immediately. */
   function startStroke(row: number, col: number, action: CellAction) {
-    if (completed.value || !inBounds(row, col)) return
+    if (finished.value || !inBounds(row, col)) return
     pending = []
     stroke = {
       ...createStroke(action),
@@ -195,7 +201,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
    * The hint count stays even if the hint is undone. Returns the revealed cell.
    */
   function hint(): CursorPosition | null {
-    if (stroke || completed.value) return null
+    if (stroke || finished.value) return null
     const found = findHintCell(board.value, puzzle.solution, cursor.value)
     if (!found) return null
     const before = board.value[found.row]![found.col]!
@@ -247,14 +253,24 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   function reset() {
     stroke = null
     pending = []
-    if (completed.value) hintsUsed.value = 0
+    if (finished.value) hintsUsed.value = 0
     board.value = createEmptyBoard(puzzle.width, puzzle.height)
     hinted.value = emptyFlags(puzzle)
     undoStack.value = []
     redoStack.value = []
     completed.value = false
+    locked.value = false
     timer.reset()
     options.onChange?.()
+  }
+
+  /** Stop the game without completing it, e.g. when a time limit runs out. */
+  function lock() {
+    if (finished.value) return
+    stroke = null
+    pending = []
+    locked.value = true
+    timer.stop()
   }
 
   return {
@@ -265,6 +281,8 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     mode: readonly(mode),
     cursor: readonly(cursor),
     completed: readonly(completed),
+    locked: readonly(locked),
+    finished,
     hintsUsed: readonly(hintsUsed),
     filledCount,
     canUndo,
@@ -283,6 +301,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     setMode,
     toggleMode,
     reset,
+    lock,
   }
 }
 

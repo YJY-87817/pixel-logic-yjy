@@ -28,6 +28,8 @@ describe('parseData', () => {
         randomStats: {},
         daily: {},
         custom: {},
+        endless: { solved: 0, seed: null, best: 0 },
+        timed: {},
       },
       writable: true,
     })

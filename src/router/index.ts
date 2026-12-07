@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import ChallengeView from '@/views/ChallengeView.vue'
 import CustomPlayView from '@/views/CustomPlayView.vue'
 import DailyView from '@/views/DailyView.vue'
 import EditorListView from '@/views/EditorListView.vue'
 import EditorView from '@/views/EditorView.vue'
+import EndlessView from '@/views/EndlessView.vue'
 import GameView from '@/views/GameView.vue'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
@@ -10,6 +12,7 @@ import RandomPlayView from '@/views/RandomPlayView.vue'
 import RandomView from '@/views/RandomView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import SolveView from '@/views/SolveView.vue'
+import TimedView from '@/views/TimedView.vue'
 import SharedPlayView from '@/views/SharedPlayView.vue'
 
 export const routes = [
@@ -18,6 +21,9 @@ export const routes = [
   { path: '/settings', name: 'settings', component: SettingsView },
   { path: '/daily', name: 'daily', component: DailyView },
   { path: '/random', name: 'random', component: RandomView },
+  { path: '/challenge', name: 'challenge', component: ChallengeView },
+  { path: '/endless', name: 'endless', component: EndlessView },
+  { path: '/timed/:size/:seed', name: 'timed', component: TimedView, props: true },
   { path: '/random/:size/:seed', name: 'random-play', component: RandomPlayView, props: true },
   { path: '/play/:id', name: 'game', component: GameView, props: true },
   { path: '/editor', name: 'editor-list', component: EditorListView },

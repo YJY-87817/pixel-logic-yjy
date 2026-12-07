@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
@@ -18,22 +18,33 @@ export interface CompletionOutcome {
   note?: string
 }
 
-const props = defineProps<{
-  puzzle: PuzzleDefinition
-  /** Heading while playing; it must not give the picture away. */
-  label: string
-  /** Reveal `puzzle.title` as the heading and in the result once solved. */
-  revealTitle: boolean
-  meta: string
-  back: { to: RouteLocationRaw; text: string; label: string }
-  /** Record the result; called once when the puzzle is solved. */
-  complete: (result: { elapsedSeconds: number; hintsUsed: number }) => CompletionOutcome
-  next?: { to: RouteLocationRaw; text: string }
-  /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
-  solve?: RouteLocationRaw
-  /** Removes other saved games with this id prefix, keeping one per kind. */
-  replaceSavesWithPrefix?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    puzzle: PuzzleDefinition
+    /** Heading while playing; it must not give the picture away. */
+    label: string
+    /** Reveal `puzzle.title` as the heading and in the result once solved. */
+    revealTitle: boolean
+    meta: string
+    back: { to: RouteLocationRaw; text: string; label: string }
+    /** Record the result; called once when the puzzle is solved. */
+    complete: (result: { elapsedSeconds: number; hintsUsed: number }) => CompletionOutcome
+    next?: { to: RouteLocationRaw; text: string }
+    /** Seconds allowed; the timer counts down and the game is lost when it reaches zero. */
+    timeLimit?: number
+    /** Called once when the time limit runs out. */
+    timeout?: () => void
+    /** Offer hints (off in timed games). */
+    allowHints?: boolean
+    /** Keep unfinished games in storage (off in timed games). */
+    autosave?: boolean
+    /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
+    solve?: RouteLocationRaw
+    /** Removes other saved games with this id prefix, keeping one per kind. */
+    replaceSavesWithPrefix?: string
+  }>(),
+  { allowHints: true, autosave: true },
+)
 
 const { settings } = useSettings()
 const progress = useProgress()
@@ -52,11 +63,12 @@ function setMode(mode: CellAction) {
   game.setMode(mode)
 }
 
-const saved = progress.loadProgress(props.puzzle)
+const saved = props.autosave ? progress.loadProgress(props.puzzle) : null
 const game = useNonogram(props.puzzle, {
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
+  autoStart: props.timeLimit !== undefined,
   onChange: () => save(),
   onComplete: (result) => {
     outcome.value = props.complete(result)
@@ -64,7 +76,7 @@ const game = useNonogram(props.puzzle, {
 })
 
 function save() {
-  if (game.completed.value) return
+  if (!props.autosave || game.finished.value) return
   progress.saveProgress(
     props.puzzle.id,
     game.board.value,
@@ -90,7 +102,7 @@ function onKeydown(event: KeyboardEvent) {
   } else if (command && key === 'y') {
     event.preventDefault()
     game.redo()
-  } else if (!command && !event.shiftKey && key === 'h') {
+  } else if (!command && !event.shiftKey && key === 'h' && props.allowHints) {
     event.preventDefault()
     game.hint()
   }
@@ -114,6 +126,19 @@ onBeforeUnmount(() => {
   save()
 })
 
+/** Seconds left in a timed game. */
+const remaining = computed(() =>
+  props.timeLimit === undefined
+    ? undefined
+    : Math.max(0, props.timeLimit - game.elapsedSeconds.value),
+)
+watch(remaining, (left) => {
+  if (left === 0 && !game.finished.value) {
+    game.lock()
+    props.timeout?.()
+  }
+})
+
 function restart() {
   outcome.value = null
   game.reset()
@@ -132,7 +157,15 @@ const heading = computed(() =>
       </RouterLink>
       <h1>{{ heading }}</h1>
       <div class="header-end">
-        <span v-if="settings.showTimer" class="timer" aria-label="經過時間">
+        <span
+          v-if="remaining !== undefined"
+          class="timer countdown"
+          :class="{ urgent: remaining <= 10 }"
+          aria-label="剩餘時間"
+        >
+          ⏱ {{ formatDuration(remaining) }}
+        </span>
+        <span v-else-if="settings.showTimer" class="timer" aria-label="經過時間">
           {{ formatDuration(game.elapsedSeconds.value) }}
         </span>
         <ThemeToggle />
@@ -150,7 +183,7 @@ const heading = computed(() =>
         :clues="game.clues"
         :cursor="game.cursor.value"
         :mode="game.mode.value"
-        :disabled="game.completed.value"
+        :disabled="game.finished.value"
         :panning="panning"
         @oversized="setOversized"
         @action="game.applyAction"
@@ -163,6 +196,16 @@ const heading = computed(() =>
       />
 
       <div aria-live="polite">
+        <section v-if="game.locked.value" class="timeout" aria-labelledby="timeout-title">
+          <h2 id="timeout-title">⏱ 時間到</h2>
+          <p>這題沒能在時限內完成。</p>
+          <div class="actions">
+            <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{
+              next.text
+            }}</RouterLink>
+            <RouterLink class="btn" :to="back.to">{{ back.text }}</RouterLink>
+          </div>
+        </section>
         <GameResult
           v-if="game.completed.value"
           :title="revealTitle ? puzzle.title : undefined"
@@ -179,7 +222,8 @@ const heading = computed(() =>
       </div>
 
       <GameToolbar
-        v-if="!game.completed.value"
+        v-if="!game.finished.value"
+        :allow-hints="allowHints"
         :mode="game.mode.value"
         :can-undo="game.canUndo.value"
         :can-redo="game.canRedo.value"
@@ -196,9 +240,12 @@ const heading = computed(() =>
 
       <p class="hint">
         滑鼠：左鍵使用目前工具、右鍵清除，可按住拖曳。觸控：用「填滿／清除」切換工具，可拖曳；棋盤太大時用「移動」捲動。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X／Delete 清除、M 切換工具、H 提示、Ctrl／⌘+Z
-        復原、Ctrl／⌘+Y 重做。進度會自動保存。
-        <template v-if="solve && !game.completed.value">
+        鍵盤：方向鍵移動、Space／Enter 填滿、X／Delete 清除、M 切換工具{{
+          allowHints ? '、H 提示' : ''
+        }}、Ctrl／⌘+Z 復原、Ctrl／⌘+Y 重做。{{
+          autosave ? '進度會自動保存。' : '離開頁面不會保存進度。'
+        }}
+        <template v-if="solve && !game.finished.value">
           <br /><RouterLink :to="solve">卡關了？看解題步驟</RouterLink>
         </template>
       </p>
@@ -238,6 +285,35 @@ h1 {
 .timer {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+.countdown.urgent {
+  color: var(--danger);
+}
+
+.timeout {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--danger);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  text-align: center;
+}
+
+.timeout h2 {
+  margin: 0;
+  color: var(--danger);
+  font-size: 1.4rem;
+}
+
+.timeout p {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.timeout .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .game-main {

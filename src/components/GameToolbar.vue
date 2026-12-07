@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import type { CellAction } from '@/types/game'
 
-defineProps<{
-  mode: CellAction
-  canUndo: boolean
-  canRedo: boolean
-  hintsUsed: number
-  /** Show the "move" button (large boards). */
-  canPan?: boolean
-  panning?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    mode: CellAction
+    canUndo: boolean
+    canRedo: boolean
+    hintsUsed: number
+    /** Show the hint button (hidden in timed games). */
+    allowHints?: boolean
+    /** Show the "move" button (large boards). */
+    canPan?: boolean
+    panning?: boolean
+  }>(),
+  { allowHints: true },
+)
 defineEmits<{
   setMode: [mode: CellAction]
   togglePan: []
@@ -75,7 +80,13 @@ defineEmits<{
         <span aria-hidden="true">↷</span>
       </button>
     </div>
-    <button type="button" class="btn" title="揭示一格（H）" @click="$emit('hint')">
+    <button
+      v-if="allowHints"
+      type="button"
+      class="btn"
+      title="揭示一格（H）"
+      @click="$emit('hint')"
+    >
       <span aria-hidden="true">💡</span> 提示<span v-if="hintsUsed > 0" class="count"
         >（已用 {{ hintsUsed }}）</span
       >

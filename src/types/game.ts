@@ -89,5 +89,21 @@ export interface CustomPuzzle {
   bestSeconds?: number
 }
 
+/** Endless mode: the run in progress and the longest run. */
+export interface EndlessStats {
+  /** Puzzles solved in the current run. */
+  solved: number
+  /** Seed of the current run; `null` when no run is in progress. */
+  seed: number | null
+  best: number
+}
+
+/** Timed mode results for one board size. */
+export interface TimedStats {
+  attempts: number
+  successes: number
+  bestSeconds?: number
+}
+
 /** How a puzzle appears on the level select page. */
 export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'

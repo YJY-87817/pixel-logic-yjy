@@ -62,6 +62,27 @@ describe('useNonogram', () => {
     expect(game.elapsedSeconds.value).toBe(3)
   })
 
+  it('can start the timer right away', () => {
+    const game = useNonogram(puzzle, { autoStart: true })
+    vi.advanceTimersByTime(2000)
+    expect(game.elapsedSeconds.value).toBe(2)
+  })
+
+  it('lock stops input and the timer without completing', () => {
+    const game = useNonogram(puzzle)
+    game.applyAction(0, 0, 'fill')
+    game.lock()
+    expect(game.locked.value).toBe(true)
+    expect(game.finished.value).toBe(true)
+    expect(game.completed.value).toBe(false)
+    game.applyAction(1, 1, 'fill')
+    expect(game.board.value[1]![1]).toBe('unknown')
+    expect(game.hint()).toBeNull()
+    expect(game.canUndo.value).toBe(false)
+    game.reset()
+    expect(game.locked.value).toBe(false)
+  })
+
   it('switching mode does not change the board', () => {
     const game = useNonogram(puzzle)
     game.applyAction(0, 0, 'fill')
