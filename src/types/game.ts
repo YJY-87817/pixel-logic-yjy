@@ -46,4 +46,24 @@ export interface SolveOptions {
 
 export interface GameSettings {
   theme: Theme
+  showTimer: boolean
+  requireMarkingEmptyCells: boolean
 }
+
+/** Completion record for one puzzle. */
+export interface PuzzleRecord {
+  bestSeconds: number
+  /** ISO 8601 time of the first completion. */
+  completedAt: string
+}
+
+/** Unfinished game for one puzzle. Rows use `#` filled, `x` marked, `.` unknown. */
+export interface SavedProgress {
+  cells: string[]
+  elapsedSeconds: number
+  /** ISO 8601 time of the last save. */
+  updatedAt: string
+}
+
+/** How a puzzle appears on the level select page. */
+export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'
