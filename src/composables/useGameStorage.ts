@@ -28,6 +28,8 @@ export interface GameData {
   endless: EndlessStats
   /** Timed mode results, keyed by board size. */
   timed: Record<string, TimedStats>
+  /** Unlock time (ISO 8601) of each achievement, keyed by achievement id. */
+  achievements: Record<string, string>
 }
 
 export interface ParsedData {
@@ -47,6 +49,7 @@ export function emptyData(): GameData {
     custom: {},
     endless: { solved: 0, seed: null, best: 0 },
     timed: {},
+    achievements: {},
   }
 }
 
@@ -194,6 +197,7 @@ export function parseData(raw: unknown): ParsedData {
       custom: parseEntries(raw.custom, parseCustomPuzzle),
       endless: parseEndless(raw.endless),
       timed: parseEntries(raw.timed, parseTimed),
+      achievements: parseEntries(raw.achievements, (v) => (typeof v === 'string' ? v : null)),
     },
     writable: true,
   }

@@ -182,6 +182,7 @@ export function useProgress() {
     state.daily = {}
     state.endless = { solved: 0, seed: null, best: 0 }
     state.timed = {}
+    state.achievements = {}
     // The player's own puzzles are kept; only their play results are cleared.
     for (const puzzle of Object.values(state.custom)) delete puzzle.bestSeconds
     persist()

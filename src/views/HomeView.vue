@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 import { dateKey } from '@/algorithms/daily'
 import { findStartPuzzle } from '@/algorithms/progression'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useAchievements } from '@/composables/useAchievements'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 
 const { records, continuePuzzleId, completedCount, daily, dailyStreaks } = useProgress()
 
+const { achievements, unlockedCount } = useAchievements()
 const today = dateKey()
 const dailyDone = computed(() => daily.value[today] !== undefined)
 const streak = computed(() => dailyStreaks(today))
@@ -49,6 +51,9 @@ const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continue
         <RouterLink class="btn" :to="{ name: 'random' }">隨機題目</RouterLink>
         <RouterLink class="btn" :to="{ name: 'challenge' }">挑戰模式</RouterLink>
         <RouterLink class="btn" :to="{ name: 'editor-list' }">關卡編輯器</RouterLink>
+        <RouterLink class="btn" :to="{ name: 'achievements' }">
+          成就（{{ unlockedCount }} / {{ achievements.length }}）
+        </RouterLink>
         <RouterLink class="btn" :to="{ name: 'settings' }">設定</RouterLink>
       </nav>
 

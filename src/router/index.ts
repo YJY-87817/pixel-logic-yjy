@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AchievementsView from '@/views/AchievementsView.vue'
 import ChallengeView from '@/views/ChallengeView.vue'
 import CustomPlayView from '@/views/CustomPlayView.vue'
 import DailyView from '@/views/DailyView.vue'
@@ -22,6 +23,7 @@ export const routes = [
   { path: '/daily', name: 'daily', component: DailyView },
   { path: '/random', name: 'random', component: RandomView },
   { path: '/challenge', name: 'challenge', component: ChallengeView },
+  { path: '/achievements', name: 'achievements', component: AchievementsView },
   { path: '/endless', name: 'endless', component: EndlessView },
   { path: '/timed/:size/:seed', name: 'timed', component: TimedView, props: true },
   { path: '/random/:size/:seed', name: 'random-play', component: RandomPlayView, props: true },
