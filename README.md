@@ -56,6 +56,8 @@
 
 ## 目錄
 
+完整架構說明見 [docs/02-TECHNICAL-DESIGN.md](./docs/02-TECHNICAL-DESIGN.md)。
+
 ```text
 src/
 ├── algorithms/   純函式演算法（不依賴 Vue／DOM）
@@ -66,8 +68,12 @@ src/
 ├── styles/       全域樣式
 ├── types/        共用型別
 ├── views/        頁面
+├── workers/      Web Worker（唯一解檢查）
+├── pwa.ts        service worker 註冊與安裝提示
 ├── App.vue
 └── main.ts
+build/pwa.ts      建置時產生 service worker 的 Vite plugin
+public/           favicon、manifest、App 圖示
 tests/            Vitest 測試
 ```
 
