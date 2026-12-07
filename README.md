@@ -1,1 +1,43 @@
-# pixel-logic-yjy
+# Pixel Logic
+
+純前端 Nonogram（數織）遊戲。Vue 3 + TypeScript + Vite，以 Vitest 測試。開發文件見 [docs/](./docs/README.md)。
+
+## 環境需求
+
+- Node.js 20.19 以上（建議 22 LTS）
+- npm 10 以上
+
+## 常用指令
+
+| 指令                 | 說明                                     |
+| -------------------- | ---------------------------------------- |
+| `npm install`        | 安裝相依套件                             |
+| `npm run dev`        | 啟動開發伺服器                           |
+| `npm run typecheck`  | TypeScript 型別檢查（vue-tsc）           |
+| `npm run test`       | 執行 Vitest 單元／元件測試               |
+| `npm run test:watch` | 以 watch 模式執行測試                    |
+| `npm run lint`       | ESLint 檢查（`lint:fix` 自動修正）       |
+| `npm run format`     | Prettier 格式化（`format:check` 只檢查） |
+| `npm run build`      | 型別檢查並產生正式建置到 `dist/`         |
+| `npm run preview`    | 預覽正式建置                             |
+
+每個階段完成前須通過：`npm run typecheck`、`npm run test`、`npm run build`。
+
+## 目錄
+
+```text
+src/
+├── algorithms/   純函式演算法（不依賴 Vue／DOM）
+├── components/   可重用元件
+├── composables/  遊戲狀態、計時、存檔
+├── data/         內建關卡
+├── router/       vue-router 設定
+├── styles/       全域樣式
+├── types/        共用型別
+├── views/        頁面
+├── App.vue
+└── main.ts
+tests/            Vitest 測試
+```
+
+`@/` 為 `src/` 的路徑別名。
