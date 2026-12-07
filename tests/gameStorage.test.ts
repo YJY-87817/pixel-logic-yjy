@@ -27,6 +27,7 @@ describe('parseData', () => {
         lastPlayedId: 'p02',
         randomStats: {},
         daily: {},
+        custom: {},
       },
       writable: true,
     })

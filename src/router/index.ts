@@ -1,11 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import CustomPlayView from '@/views/CustomPlayView.vue'
 import DailyView from '@/views/DailyView.vue'
+import EditorListView from '@/views/EditorListView.vue'
+import EditorView from '@/views/EditorView.vue'
 import GameView from '@/views/GameView.vue'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
 import RandomPlayView from '@/views/RandomPlayView.vue'
 import RandomView from '@/views/RandomView.vue'
 import SettingsView from '@/views/SettingsView.vue'
+import SharedPlayView from '@/views/SharedPlayView.vue'
 
 export const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -15,6 +19,10 @@ export const routes = [
   { path: '/random', name: 'random', component: RandomView },
   { path: '/random/:size/:seed', name: 'random-play', component: RandomPlayView, props: true },
   { path: '/play/:id', name: 'game', component: GameView, props: true },
+  { path: '/editor', name: 'editor-list', component: EditorListView },
+  { path: '/editor/:id', name: 'editor', component: EditorView, props: true },
+  { path: '/editor/:id/play', name: 'custom-play', component: CustomPlayView, props: true },
+  { path: '/shared/:code', name: 'shared', component: SharedPlayView, props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

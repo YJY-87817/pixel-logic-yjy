@@ -83,5 +83,16 @@ export interface DailyRecord {
   bestSeconds?: number
 }
 
+/** A puzzle made in the editor, kept in this browser. */
+export interface CustomPuzzle {
+  title: string
+  /** `#` filled, `.` empty. */
+  rows: string[]
+  createdAt: string
+  updatedAt: string
+  /** Fastest completion without hints. */
+  bestSeconds?: number
+}
+
 /** How a puzzle appears on the level select page. */
 export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'

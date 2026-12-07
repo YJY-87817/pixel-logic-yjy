@@ -1,5 +1,6 @@
 import { reactive, toRaw } from 'vue'
 import type {
+  CustomPuzzle,
   DailyRecord,
   GameSettings,
   PuzzleRecord,
@@ -20,6 +21,8 @@ export interface GameData {
   randomStats: Record<string, RandomStats>
   /** Daily challenge results, keyed by local date `YYYY-MM-DD`. */
   daily: Record<string, DailyRecord>
+  /** Puzzles made in the editor, keyed by id. */
+  custom: Record<string, CustomPuzzle>
 }
 
 export interface ParsedData {
@@ -29,7 +32,15 @@ export interface ParsedData {
 }
 
 export function emptyData(): GameData {
-  return { settings: {}, records: {}, progress: {}, lastPlayedId: null, randomStats: {}, daily: {} }
+  return {
+    settings: {},
+    records: {},
+    progress: {},
+    lastPlayedId: null,
+    randomStats: {},
+    daily: {},
+    custom: {},
+  }
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -87,6 +98,39 @@ function parseRandomStats(raw: unknown): RandomStats | null {
 /** Daily records use the same shape as puzzle records. */
 const parseDailyRecord = (raw: unknown): DailyRecord | null => parseRecord(raw)
 
+function parseCustomPuzzle(raw: unknown): CustomPuzzle | null {
+  if (
+    !isObject(raw) ||
+    typeof raw.title !== 'string' ||
+    typeof raw.createdAt !== 'string' ||
+    typeof raw.updatedAt !== 'string' ||
+    !Array.isArray(raw.rows) ||
+    raw.rows.length < 1 ||
+    raw.rows.length > 30
+  ) {
+    return null
+  }
+  const rows = raw.rows as unknown[]
+  const width = typeof rows[0] === 'string' ? rows[0].length : 0
+  if (
+    width < 1 ||
+    width > 30 ||
+    !rows.every((row) => typeof row === 'string' && row.length === width && /^[#.]+$/.test(row))
+  ) {
+    return null
+  }
+  if (raw.bestSeconds !== undefined && !isSeconds(raw.bestSeconds)) return null
+  return {
+    title: raw.title,
+    rows: [...(rows as string[])],
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    ...(raw.bestSeconds !== undefined
+      ? { bestSeconds: Math.floor(raw.bestSeconds as number) }
+      : {}),
+  }
+}
+
 /** Keep only the entries that parse; one bad entry does not discard the rest. */
 function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {}
@@ -117,6 +161,7 @@ export function parseData(raw: unknown): ParsedData {
           /^\d{4}-\d{2}-\d{2}$/.test(key),
         ),
       ),
+      custom: parseEntries(raw.custom, parseCustomPuzzle),
     },
     writable: true,
   }
