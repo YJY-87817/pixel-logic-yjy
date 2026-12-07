@@ -2,12 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router'
 import GameView from '@/views/GameView.vue'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
+import RandomPlayView from '@/views/RandomPlayView.vue'
+import RandomView from '@/views/RandomView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
 export const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/levels', name: 'levels', component: LevelSelectView },
   { path: '/settings', name: 'settings', component: SettingsView },
+  { path: '/random', name: 'random', component: RandomView },
+  { path: '/random/:size/:seed', name: 'random-play', component: RandomPlayView, props: true },
   { path: '/play/:id', name: 'game', component: GameView, props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

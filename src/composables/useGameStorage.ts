@@ -1,5 +1,5 @@
 import { reactive, toRaw } from 'vue'
-import type { GameSettings, PuzzleRecord, SavedProgress } from '@/types/game'
+import type { GameSettings, PuzzleRecord, RandomStats, SavedProgress } from '@/types/game'
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
@@ -10,6 +10,8 @@ export interface GameData {
   records: Record<string, PuzzleRecord>
   progress: Record<string, SavedProgress>
   lastPlayedId: string | null
+  /** Random puzzle results, keyed by board size. */
+  randomStats: Record<string, RandomStats>
 }
 
 export interface ParsedData {
@@ -19,7 +21,7 @@ export interface ParsedData {
 }
 
 export function emptyData(): GameData {
-  return { settings: {}, records: {}, progress: {}, lastPlayedId: null }
+  return { settings: {}, records: {}, progress: {}, lastPlayedId: null, randomStats: {} }
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -63,6 +65,17 @@ function parseProgress(raw: unknown): SavedProgress | null {
   }
 }
 
+function parseRandomStats(raw: unknown): RandomStats | null {
+  if (!isObject(raw) || !isSeconds(raw.completed)) return null
+  if (raw.bestSeconds !== undefined && !isSeconds(raw.bestSeconds)) return null
+  return {
+    completed: Math.floor(raw.completed),
+    ...(raw.bestSeconds !== undefined
+      ? { bestSeconds: Math.floor(raw.bestSeconds as number) }
+      : {}),
+  }
+}
+
 /** Keep only the entries that parse; one bad entry does not discard the rest. */
 function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {}
@@ -87,6 +100,7 @@ export function parseData(raw: unknown): ParsedData {
       records: parseEntries(raw.records, parseRecord),
       progress: parseEntries(raw.progress, parseProgress),
       lastPlayedId: typeof raw.lastPlayedId === 'string' ? raw.lastPlayedId : null,
+      randomStats: parseEntries(raw.randomStats, parseRandomStats),
     },
     writable: true,
   }

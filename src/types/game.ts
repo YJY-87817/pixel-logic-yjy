@@ -68,5 +68,12 @@ export interface SavedProgress {
   updatedAt: string
 }
 
+/** Results for random puzzles of one size. */
+export interface RandomStats {
+  completed: number
+  /** Fastest completion without hints. */
+  bestSeconds?: number
+}
+
 /** How a puzzle appears on the level select page. */
 export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { formatDuration } from '@/composables/useGameTimer'
 
 defineProps<{
-  title: string
+  /** The picture's name, when it should be revealed. */
+  title?: string
   elapsedSeconds: number
   bestSeconds?: number
   isNewBest: boolean
   hintsUsed: number
-  nextPuzzleId?: string
+  next?: { to: RouteLocationRaw; text: string }
+  back: { to: RouteLocationRaw; text: string }
 }>()
 defineEmits<{ restart: [] }>()
 </script>
@@ -17,8 +19,10 @@ defineEmits<{ restart: [] }>()
   <section class="result" aria-labelledby="result-title">
     <h2 id="result-title"><span aria-hidden="true">✓</span> 完成！</h2>
     <p>
-      這是「<strong>{{ title }}</strong
-      >」，用時
+      <template v-if="title"
+        >這是「<strong>{{ title }}</strong
+        >」，</template
+      >用時
       <strong>{{ formatDuration(elapsedSeconds) }}</strong>
     </p>
     <p v-if="hintsUsed > 0" class="best">使用提示 {{ hintsUsed }} 次，不計入最佳時間</p>
@@ -27,15 +31,9 @@ defineEmits<{ restart: [] }>()
       最佳時間 {{ formatDuration(bestSeconds) }}
     </p>
     <div class="actions">
-      <RouterLink
-        v-if="nextPuzzleId"
-        class="btn btn-primary"
-        :to="{ name: 'game', params: { id: nextPuzzleId } }"
-      >
-        下一關
-      </RouterLink>
+      <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{ next.text }}</RouterLink>
       <button type="button" class="btn" @click="$emit('restart')">再玩一次</button>
-      <RouterLink class="btn" :to="{ name: 'levels' }">關卡選擇</RouterLink>
+      <RouterLink class="btn" :to="back.to">{{ back.text }}</RouterLink>
     </div>
   </section>
 </template>
