@@ -12,6 +12,7 @@ const props = defineProps<{
   thickBottom: boolean
   disabled: boolean
   hinted: boolean
+  knownEmpty?: boolean
 }>()
 
 const stateLabel: Record<CellState, string> = {
@@ -22,6 +23,7 @@ const stateLabel: Record<CellState, string> = {
 const label = computed(
   () =>
     `第 ${props.row + 1} 列第 ${props.col + 1} 欄：${stateLabel[props.state]}` +
+    (props.knownEmpty ? '（確定空白）' : '') +
     (props.hinted ? '（提示）' : ''),
 )
 </script>
@@ -31,7 +33,10 @@ const label = computed(
     type="button"
     role="gridcell"
     class="cell"
-    :class="[state, { 'thick-right': thickRight, 'thick-bottom': thickBottom }]"
+    :class="[
+      state,
+      { 'thick-right': thickRight, 'thick-bottom': thickBottom, 'known-empty': knownEmpty },
+    ]"
     :data-row="row"
     :data-col="col"
     :tabindex="isCursor ? 0 : -1"
@@ -74,6 +79,15 @@ const label = computed(
   border-radius: 2px;
   background: var(--cell-bg);
   opacity: 0.18;
+}
+
+.known-empty::after {
+  content: '';
+  width: 22%;
+  height: 22%;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.7;
 }
 
 .hint-dot {

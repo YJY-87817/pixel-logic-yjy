@@ -12,6 +12,8 @@ const props = withDefaults(
     board: readonly (readonly CellState[])[]
     /** Cells revealed by a hint; defaults to none. */
     hinted?: readonly (readonly boolean[])[]
+    /** Cells known to be empty (solution steps); shown with a small dot. */
+    knownEmpty?: readonly (readonly boolean[])[]
     clues: Clues
     cursor: { row: number; col: number }
     mode: CellAction
@@ -233,6 +235,7 @@ async function focusCursor() {
             :thick-bottom="(r + 1) % 5 === 0 && r !== height - 1"
             :disabled="disabled"
             :hinted="hinted?.[r]?.[c] ?? false"
+            :known-empty="knownEmpty?.[r]?.[c] ?? false"
           />
         </div>
       </div>

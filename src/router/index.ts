@@ -9,6 +9,7 @@ import LevelSelectView from '@/views/LevelSelectView.vue'
 import RandomPlayView from '@/views/RandomPlayView.vue'
 import RandomView from '@/views/RandomView.vue'
 import SettingsView from '@/views/SettingsView.vue'
+import SolveView from '@/views/SolveView.vue'
 import SharedPlayView from '@/views/SharedPlayView.vue'
 
 export const routes = [
@@ -23,6 +24,7 @@ export const routes = [
   { path: '/editor/:id', name: 'editor', component: EditorView, props: true },
   { path: '/editor/:id/play', name: 'custom-play', component: CustomPlayView, props: true },
   { path: '/shared/:code', name: 'shared', component: SharedPlayView, props: true },
+  { path: '/solve/:source/:id', name: 'solve', component: SolveView, props: true },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

@@ -29,6 +29,8 @@ const props = defineProps<{
   /** Record the result; called once when the puzzle is solved. */
   complete: (result: { elapsedSeconds: number; hintsUsed: number }) => CompletionOutcome
   next?: { to: RouteLocationRaw; text: string }
+  /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
+  solve?: RouteLocationRaw
   /** Removes other saved games with this id prefix, keeping one per kind. */
   replaceSavesWithPrefix?: string
 }>()
@@ -169,6 +171,7 @@ const heading = computed(() =>
           :is-new-best="outcome?.isNewBest ?? false"
           :hints-used="game.hintsUsed.value"
           :note="outcome?.note"
+          :solve="solve"
           :next="next"
           :back="back"
           @restart="restart"
@@ -195,6 +198,9 @@ const heading = computed(() =>
         滑鼠：左鍵使用目前工具、右鍵清除，可按住拖曳。觸控：用「填滿／清除」切換工具，可拖曳；棋盤太大時用「移動」捲動。<br />
         鍵盤：方向鍵移動、Space／Enter 填滿、X／Delete 清除、M 切換工具、H 提示、Ctrl／⌘+Z
         復原、Ctrl／⌘+Y 重做。進度會自動保存。
+        <template v-if="solve && !game.completed.value">
+          <br /><RouterLink :to="solve">卡關了？看解題步驟</RouterLink>
+        </template>
       </p>
     </main>
   </div>

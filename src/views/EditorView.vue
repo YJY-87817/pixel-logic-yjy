@@ -166,6 +166,13 @@ async function share() {
         <RouterLink v-if="!isEmpty" class="btn" :to="{ name: 'custom-play', params: { id } }">
           試玩
         </RouterLink>
+        <RouterLink
+          v-if="isUnique"
+          class="btn"
+          :to="{ name: 'solve', params: { source: 'custom', id } }"
+        >
+          解題步驟
+        </RouterLink>
         <button type="button" class="btn btn-primary" :disabled="!isUnique" @click="share">
           分享連結
         </button>
