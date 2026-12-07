@@ -30,6 +30,7 @@ describe('parseData', () => {
         custom: {},
         endless: { solved: 0, seed: null, best: 0 },
         timed: {},
+        achievements: {},
       },
       writable: true,
     })
