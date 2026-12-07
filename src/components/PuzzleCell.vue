@@ -11,6 +11,7 @@ const props = defineProps<{
   thickRight: boolean
   thickBottom: boolean
   disabled: boolean
+  hinted: boolean
 }>()
 
 const stateLabel: Record<CellState, string> = {
@@ -20,7 +21,9 @@ const stateLabel: Record<CellState, string> = {
 }
 
 const label = computed(
-  () => `第 ${props.row + 1} 列第 ${props.col + 1} 欄：${stateLabel[props.state]}`,
+  () =>
+    `第 ${props.row + 1} 列第 ${props.col + 1} 欄：${stateLabel[props.state]}` +
+    (props.hinted ? '（提示）' : ''),
 )
 </script>
 
@@ -37,11 +40,13 @@ const label = computed(
     :aria-disabled="disabled || undefined"
   >
     <span v-if="state === 'marked'" class="mark" aria-hidden="true">×</span>
+    <span v-if="hinted" class="hint-dot" aria-hidden="true"></span>
   </button>
 </template>
 
 <style scoped>
 .cell {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--cell);
@@ -78,6 +83,17 @@ const label = computed(
   font-size: calc(var(--cell) * 0.7);
   font-weight: 700;
   line-height: 1;
+}
+
+.hint-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: max(4px, calc(var(--cell) * 0.22));
+  height: max(4px, calc(var(--cell) * 0.22));
+  border: 1px solid var(--cell-bg);
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .thick-right {

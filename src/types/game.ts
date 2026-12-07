@@ -52,7 +52,8 @@ export interface GameSettings {
 
 /** Completion record for one puzzle. */
 export interface PuzzleRecord {
-  bestSeconds: number
+  /** Fastest completion without hints; missing when every completion used hints. */
+  bestSeconds?: number
   /** ISO 8601 time of the first completion. */
   completedAt: string
 }
@@ -61,6 +62,8 @@ export interface PuzzleRecord {
 export interface SavedProgress {
   cells: string[]
   elapsedSeconds: number
+  /** Hints used so far in this game. */
+  hintsUsed?: number
   /** ISO 8601 time of the last save. */
   updatedAt: string
 }

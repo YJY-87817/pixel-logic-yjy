@@ -38,9 +38,9 @@ function parseSettings(raw: unknown): Partial<GameSettings> {
 }
 
 function parseRecord(raw: unknown): PuzzleRecord | null {
-  if (!isObject(raw) || !isSeconds(raw.bestSeconds) || typeof raw.completedAt !== 'string') {
-    return null
-  }
+  if (!isObject(raw) || typeof raw.completedAt !== 'string') return null
+  if (raw.bestSeconds === undefined) return { completedAt: raw.completedAt }
+  if (!isSeconds(raw.bestSeconds)) return null
   return { bestSeconds: Math.floor(raw.bestSeconds), completedAt: raw.completedAt }
 }
 
@@ -50,13 +50,15 @@ function parseProgress(raw: unknown): SavedProgress | null {
     !Array.isArray(raw.cells) ||
     !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
     !isSeconds(raw.elapsedSeconds) ||
-    typeof raw.updatedAt !== 'string'
+    typeof raw.updatedAt !== 'string' ||
+    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed))
   ) {
     return null
   }
   return {
     cells: [...(raw.cells as string[])],
     elapsedSeconds: Math.floor(raw.elapsedSeconds),
+    ...(raw.hintsUsed ? { hintsUsed: Math.floor(raw.hintsUsed as number) } : {}),
     updatedAt: raw.updatedAt,
   }
 }

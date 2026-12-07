@@ -95,6 +95,26 @@ describe('GameBoard', () => {
     expect(w.emitted('toggleMode')).toHaveLength(1)
   })
 
+  it('dims clues of lines that match, and shows hint markers', () => {
+    const w = mountBoard({
+      board: [
+        ['filled', 'unknown'],
+        ['filled', 'unknown'],
+      ],
+      clues: { rows: [[1], [2]], columns: [[2], [0]] },
+      hinted: [
+        [true, false],
+        [false, false],
+      ],
+    })
+    expect(w.findAll('.row-clues .row').map((r) => r.classes('done'))).toEqual([true, false])
+    expect(w.findAll('.column-clues .column').map((c) => c.classes('done'))).toEqual([true, true])
+    expect(w.get('.row-clues .row').attributes('aria-label')).toContain('已符合')
+    expect(cell(w, 0, 0).find('.hint-dot').exists()).toBe(true)
+    expect(cell(w, 0, 0).attributes('aria-label')).toContain('提示')
+    expect(cell(w, 1, 0).find('.hint-dot').exists()).toBe(false)
+  })
+
   it('makes only the cursor cell tabbable', () => {
     const w = mountBoard({ cursor: { row: 1, col: 0 } })
     expect(w.findAll('[tabindex="0"]')).toHaveLength(1)

@@ -7,6 +7,7 @@ defineProps<{
   elapsedSeconds: number
   bestSeconds?: number
   isNewBest: boolean
+  hintsUsed: number
   nextPuzzleId?: string
 }>()
 defineEmits<{ restart: [] }>()
@@ -20,7 +21,8 @@ defineEmits<{ restart: [] }>()
       >」，用時
       <strong>{{ formatDuration(elapsedSeconds) }}</strong>
     </p>
-    <p v-if="isNewBest" class="best new-best">新紀錄！</p>
+    <p v-if="hintsUsed > 0" class="best">使用提示 {{ hintsUsed }} 次，不計入最佳時間</p>
+    <p v-else-if="isNewBest" class="best new-best">新紀錄！</p>
     <p v-else-if="bestSeconds !== undefined" class="best">
       最佳時間 {{ formatDuration(bestSeconds) }}
     </p>

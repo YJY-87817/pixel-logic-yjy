@@ -56,16 +56,37 @@ describe('useProgress', () => {
   it('records completions, keeps the best time and clears the save', () => {
     const { saveProgress, recordCompletion, records, progress, statusOf } = useProgress()
     saveProgress('p01', boardWith('filled'), 30)
-    expect(recordCompletion('p01', 40)).toEqual({ isNewBest: false })
+    expect(recordCompletion('p01', 40)).toEqual({ isNewBest: false, usedHints: false })
     const first = records.value.p01!
     expect(first.bestSeconds).toBe(40)
     expect(progress.value.p01).toBeUndefined()
     expect(statusOf(p01)).toBe('completed')
 
-    expect(recordCompletion('p01', 50)).toEqual({ isNewBest: false })
+    expect(recordCompletion('p01', 50)).toEqual({ isNewBest: false, usedHints: false })
     expect(records.value.p01!.bestSeconds).toBe(40)
-    expect(recordCompletion('p01', 25)).toEqual({ isNewBest: true })
+    expect(recordCompletion('p01', 25)).toEqual({ isNewBest: true, usedHints: false })
     expect(records.value.p01).toEqual({ bestSeconds: 25, completedAt: first.completedAt })
+  })
+
+  it('counts a completion with hints without setting the best time', () => {
+    const { recordCompletion, records, statusOf } = useProgress()
+    expect(recordCompletion('p01', 5, 2)).toEqual({ isNewBest: false, usedHints: true })
+    expect(records.value.p01!.bestSeconds).toBeUndefined()
+    expect(statusOf(p01)).toBe('completed')
+    expect(statusOf(p03)).toBe('new')
+    expect(recordCompletion('p01', 50)).toEqual({ isNewBest: true, usedHints: false })
+    expect(records.value.p01!.bestSeconds).toBe(50)
+    recordCompletion('p01', 1, 1)
+    expect(records.value.p01!.bestSeconds).toBe(50)
+  })
+
+  it('keeps the hint count, even on an empty board', () => {
+    const { saveProgress, loadProgress } = useProgress()
+    saveProgress('p01', boardWith('filled'), 3, 2)
+    expect(loadProgress(p01)?.hintsUsed).toBe(2)
+    const empty = boardWith('filled').map((r) => r.map(() => 'unknown' as const))
+    saveProgress('p01', empty, 4, 2)
+    expect(loadProgress(p01)?.hintsUsed).toBe(2)
   })
 
   it('unlocks normal puzzles after an easy one is completed', () => {
