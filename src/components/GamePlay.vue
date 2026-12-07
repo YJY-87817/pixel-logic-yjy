@@ -14,6 +14,8 @@ import ThemeToggle from './ThemeToggle.vue'
 export interface CompletionOutcome {
   isNewBest: boolean
   bestSeconds?: number
+  /** Extra line for the result, e.g. a daily streak. */
+  note?: string
 }
 
 const props = defineProps<{
@@ -168,6 +170,7 @@ const heading = computed(() =>
           :best-seconds="outcome?.bestSeconds"
           :is-new-best="outcome?.isNewBest ?? false"
           :hints-used="game.hintsUsed.value"
+          :note="outcome?.note"
           :next="next"
           :back="back"
           @restart="restart"

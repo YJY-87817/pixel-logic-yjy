@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import DailyView from '@/views/DailyView.vue'
 import GameView from '@/views/GameView.vue'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
@@ -10,6 +11,7 @@ export const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/levels', name: 'levels', component: LevelSelectView },
   { path: '/settings', name: 'settings', component: SettingsView },
+  { path: '/daily', name: 'daily', component: DailyView },
   { path: '/random', name: 'random', component: RandomView },
   { path: '/random/:size/:seed', name: 'random-play', component: RandomPlayView, props: true },
   { path: '/play/:id', name: 'game', component: GameView, props: true },

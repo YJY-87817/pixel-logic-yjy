@@ -9,6 +9,7 @@ defineProps<{
   bestSeconds?: number
   isNewBest: boolean
   hintsUsed: number
+  note?: string
   next?: { to: RouteLocationRaw; text: string }
   back: { to: RouteLocationRaw; text: string }
 }>()
@@ -30,6 +31,7 @@ defineEmits<{ restart: [] }>()
     <p v-else-if="bestSeconds !== undefined" class="best">
       最佳時間 {{ formatDuration(bestSeconds) }}
     </p>
+    <p v-if="note" class="note">{{ note }}</p>
     <div class="actions">
       <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{ next.text }}</RouterLink>
       <button type="button" class="btn" @click="$emit('restart')">再玩一次</button>
@@ -65,6 +67,10 @@ p {
 .new-best {
   color: var(--success);
   font-weight: 700;
+}
+
+.note {
+  font-weight: 600;
 }
 
 .actions {

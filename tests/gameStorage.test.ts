@@ -26,6 +26,7 @@ describe('parseData', () => {
         progress: data.progress,
         lastPlayedId: 'p02',
         randomStats: {},
+        daily: {},
       },
       writable: true,
     })
@@ -59,6 +60,19 @@ describe('parseData', () => {
       },
     })
     expect(data.randomStats).toEqual({ 5: { completed: 2, bestSeconds: 9 }, 10: { completed: 1 } })
+  })
+
+  it('reads daily records keyed by date only', () => {
+    const { data } = parseData({
+      schemaVersion: 1,
+      daily: {
+        '2026-12-07': { completedAt: 'x', bestSeconds: 60 },
+        '2026-12-08': { completedAt: 'x' },
+        tomorrow: { completedAt: 'x' },
+        '2026-12-09': { bestSeconds: 3 },
+      },
+    })
+    expect(Object.keys(data.daily)).toEqual(['2026-12-07', '2026-12-08'])
   })
 
   it('drops only the invalid entries', () => {

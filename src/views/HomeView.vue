@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { dateKey } from '@/algorithms/daily'
 import { findStartPuzzle } from '@/algorithms/progression'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 
-const { records, continuePuzzleId, completedCount } = useProgress()
+const { records, continuePuzzleId, completedCount, daily, dailyStreaks } = useProgress()
+
+const today = dateKey()
+const dailyDone = computed(() => daily.value[today] !== undefined)
+const streak = computed(() => dailyStreaks(today))
 
 const startId = computed(() => findStartPuzzle(puzzles, records.value)?.id)
 const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continuePuzzleId.value) + 1)
@@ -37,12 +42,18 @@ const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continue
         >
           開始遊戲
         </RouterLink>
+        <RouterLink class="btn" :to="{ name: 'daily' }">
+          每日挑戰<span v-if="dailyDone" class="done-mark">（今天已完成 ✓）</span>
+        </RouterLink>
         <RouterLink class="btn" :to="{ name: 'levels' }">關卡選擇</RouterLink>
         <RouterLink class="btn" :to="{ name: 'random' }">隨機題目</RouterLink>
         <RouterLink class="btn" :to="{ name: 'settings' }">設定</RouterLink>
       </nav>
 
-      <p class="summary">已完成 {{ completedCount }} / {{ puzzles.length }} 關</p>
+      <p class="summary">
+        已完成 {{ completedCount }} / {{ puzzles.length }} 關 · 每日挑戰連續 {{ streak.current }} 天
+        <template v-if="streak.best > streak.current">（最長 {{ streak.best }} 天）</template>
+      </p>
     </main>
   </div>
 </template>
@@ -79,6 +90,16 @@ h1 {
 .menu .btn {
   min-height: 3rem;
   font-size: 1.05rem;
+}
+
+.done-mark {
+  margin-left: 0.25rem;
+  color: var(--success);
+  font-size: 0.9em;
+}
+
+.btn-primary .done-mark {
+  color: inherit;
 }
 
 .summary {

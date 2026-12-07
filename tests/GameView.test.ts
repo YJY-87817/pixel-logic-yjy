@@ -7,6 +7,7 @@ import { getPuzzleById } from '@/data/puzzles'
 import { routes } from '@/router'
 import GameView from '@/views/GameView.vue'
 import RandomPlayView from '@/views/RandomPlayView.vue'
+import DailyView from '@/views/DailyView.vue'
 
 async function mountGame(id: string) {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -214,5 +215,30 @@ describe('RandomPlayView', () => {
   it('rejects unsupported sizes and bad seeds', async () => {
     expect((await mountRandom('7', '1')).text()).toContain('網址不正確')
     expect((await mountRandom('5', 'abc')).text()).toContain('網址不正確')
+  })
+})
+
+describe('DailyView', () => {
+  it("plays today's puzzle and records the streak", async () => {
+    const { dailyPuzzle, dateKey } = await import('@/algorithms/daily')
+    const today = dateKey()
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    await router.push('/daily')
+    const w = mount(DailyView, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(w.get('h1').text()).toMatch(/^每日挑戰 \d+\/\d+$/)
+    expect(w.text()).toContain('連續 0 天')
+    for (const [r, row] of dailyPuzzle(today).solution.entries()) {
+      for (const [c, filled] of row.entries()) {
+        if (filled) {
+          await w.get(`[data-row="${r}"][data-col="${c}"]`).trigger('pointerdown', { button: 0 })
+          window.dispatchEvent(new MouseEvent('pointerup'))
+        }
+      }
+    }
+    await w.vm.$nextTick()
+    expect(w.text()).toContain('連續完成 1 天')
+    expect(useProgress().daily.value[today]).toBeDefined()
+    w.unmount()
   })
 })
