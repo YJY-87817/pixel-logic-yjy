@@ -1,5 +1,4 @@
-import type { GameData } from '@/composables/useGameStorage'
-import type { PuzzleDefinition } from '@/types/game'
+import type { GameData, PuzzleDefinition } from '@/types/game'
 import { computeStreaks } from './daily'
 
 export interface AchievementStatus {

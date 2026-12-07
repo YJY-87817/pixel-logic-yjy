@@ -1,5 +1,13 @@
 import { computed, readonly, ref, shallowRef } from 'vue'
-import { createEmptyBoard, createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
+import {
+  beginPath,
+  createEmptyBoard,
+  createStroke,
+  extendPath,
+  paintCell,
+  type Stroke,
+  type StrokePath,
+} from '@/algorithms/cellActions'
 import { generateClues } from '@/algorithms/clueGenerator'
 import { findHintCell } from '@/algorithms/hints'
 import { isSolved } from '@/algorithms/puzzleValidator'
@@ -31,12 +39,7 @@ export interface CursorPosition {
   col: number
 }
 
-interface ActiveStroke extends Stroke {
-  start: CursorPosition
-  last: CursorPosition
-  /** Set on the first move away from the start cell; the drag then stays on that line. */
-  axis: 'row' | 'col' | null
-}
+type ActiveStroke = Stroke & StrokePath
 
 /** One cell change. A history step is every change made by one stroke or hint. */
 interface CellChange {
@@ -137,12 +140,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   function startStroke(row: number, col: number, action: CellAction) {
     if (finished.value || !inBounds(row, col)) return
     pending = []
-    stroke = {
-      ...createStroke(board.value[row]![col]!, action),
-      start: { row, col },
-      last: { row, col },
-      axis: null,
-    }
+    stroke = { ...createStroke(board.value[row]![col]!, action), ...beginPath(row, col) }
     cursor.value = { row, col }
     paint(row, col)
   }
@@ -153,24 +151,13 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
    */
   function continueStroke(row: number, col: number) {
     if (!stroke || !inBounds(row, col)) return
-    const { start } = stroke
-    if (!stroke.axis) {
-      if (row === start.row && col === start.col) return
-      stroke.axis = Math.abs(col - start.col) >= Math.abs(row - start.row) ? 'row' : 'col'
-    }
-    const target = stroke.axis === 'row' ? { row: start.row, col } : { row, col: start.col }
-    const from = stroke.last
-    const dRow = Math.sign(target.row - from.row)
-    const dCol = Math.sign(target.col - from.col)
-    let r = from.row
-    let c = from.col
-    while (r !== target.row || c !== target.col) {
-      r += dRow
-      c += dCol
-      paint(r, c)
+    const cells = extendPath(stroke, row, col)
+    const target = { ...stroke.last }
+    for (const cell of cells) {
+      paint(cell.row, cell.col)
+      // The stroke ends early if it completes the puzzle.
       if (!stroke) break
     }
-    if (stroke) stroke.last = target
     cursor.value = target
   }
 

@@ -35,3 +35,45 @@ export function createStroke(startState: CellState, action: CellAction): Stroke 
 export function paintCell(state: CellState, stroke: Stroke): CellState {
   return state === stroke.from ? stroke.to : state
 }
+
+export interface CellPosition {
+  row: number
+  col: number
+}
+
+/** Where a drag started, where it is now, and which line it is locked to. */
+export interface StrokePath {
+  start: CellPosition
+  last: CellPosition
+  /** Set on the first move away from the start cell; the drag then stays on that line. */
+  axis: 'row' | 'col' | null
+}
+
+export function beginPath(row: number, col: number): StrokePath {
+  return { start: { row, col }, last: { row, col }, axis: null }
+}
+
+/**
+ * Extend a drag to the pointer at (`row`, `col`): the drag stays on the start cell's row or
+ * column, and cells skipped by a fast pointer move are included. Returns the newly passed
+ * cells in order and updates `path`.
+ */
+export function extendPath(path: StrokePath, row: number, col: number): CellPosition[] {
+  const { start } = path
+  if (!path.axis) {
+    if (row === start.row && col === start.col) return []
+    path.axis = Math.abs(col - start.col) >= Math.abs(row - start.row) ? 'row' : 'col'
+  }
+  const target = path.axis === 'row' ? { row: start.row, col } : { row, col: start.col }
+  const dRow = Math.sign(target.row - path.last.row)
+  const dCol = Math.sign(target.col - path.last.col)
+  const cells: CellPosition[] = []
+  let { row: r, col: c } = path.last
+  while (r !== target.row || c !== target.col) {
+    r += dRow
+    c += dCol
+    cells.push({ row: r, col: c })
+  }
+  path.last = target
+  return cells
+}

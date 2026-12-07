@@ -1,5 +1,12 @@
 import { computed, readonly, ref, shallowRef } from 'vue'
-import { createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
+import {
+  beginPath,
+  createStroke,
+  extendPath,
+  paintCell,
+  type Stroke,
+  type StrokePath,
+} from '@/algorithms/cellActions'
 import { generateClues } from '@/algorithms/clueGenerator'
 import type { Board, CellState } from '@/types/game'
 
@@ -28,13 +35,7 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
   const clues = computed(() => generateClues(solution.value))
   const rows = () => board.value.map((row) => row.map((c) => (c === 'filled' ? '#' : '.')).join(''))
 
-  let stroke:
-    | (Stroke & {
-        start: { row: number; col: number }
-        last: { row: number; col: number }
-        axis: 'row' | 'col' | null
-      })
-    | null = null
+  let stroke: (Stroke & StrokePath) | null = null
   let pending: Change[] = []
 
   const inBounds = (r: number, c: number) => r >= 0 && r < height && c >= 0 && c < width
@@ -52,34 +53,15 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
   function startStroke(row: number, col: number) {
     if (!inBounds(row, col)) return
     pending = []
-    stroke = {
-      ...createStroke(board.value[row]![col]!, 'fill'),
-      start: { row, col },
-      last: { row, col },
-      axis: null,
-    }
+    stroke = { ...createStroke(board.value[row]![col]!, 'fill'), ...beginPath(row, col) }
     cursor.value = { row, col }
     paint(row, col)
   }
 
   function continueStroke(row: number, col: number) {
     if (!stroke || !inBounds(row, col)) return
-    const { start } = stroke
-    if (!stroke.axis) {
-      if (row === start.row && col === start.col) return
-      stroke.axis = Math.abs(col - start.col) >= Math.abs(row - start.row) ? 'row' : 'col'
-    }
-    const target = stroke.axis === 'row' ? { row: start.row, col } : { row, col: start.col }
-    let { row: r, col: c } = stroke.last
-    const dr = Math.sign(target.row - r)
-    const dc = Math.sign(target.col - c)
-    while (r !== target.row || c !== target.col) {
-      r += dr
-      c += dc
-      paint(r, c)
-    }
-    stroke.last = target
-    cursor.value = target
+    for (const cell of extendPath(stroke, row, col)) paint(cell.row, cell.col)
+    cursor.value = { ...stroke.last }
   }
 
   function endStroke() {
