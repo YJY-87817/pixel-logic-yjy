@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { decodeBoard, encodeBoard, isEmptyBoard } from '@/algorithms/boardCodec'
+import { computeStreaks, DAILY_PREFIX } from '@/algorithms/daily'
 import { getPuzzleStatus } from '@/algorithms/progression'
 import { puzzles } from '@/data/puzzles'
 import type { Board, CellState, PuzzleDefinition, PuzzleStatus, RandomStats } from '@/types/game'
@@ -150,12 +151,35 @@ export function useProgress() {
     return { isNewBest, usedHints }
   }
 
+  const daily = computed(() => state.daily)
+
+  function dailyStreaks(today: string) {
+    return computeStreaks(Object.keys(state.daily), today)
+  }
+
+  /** Record a daily challenge completion; hints keep the time out of the day's best. */
+  function recordDailyCompletion(date: string, seconds: number, hintsUsed = 0): CompletionResult {
+    const previous = state.daily[date]
+    const usedHints = hintsUsed > 0
+    const time = Math.floor(seconds)
+    const best = previous?.bestSeconds
+    const isNewBest = !usedHints && previous !== undefined && (best === undefined || time < best)
+    const completedAt = previous?.completedAt ?? new Date().toISOString()
+    state.daily[date] = usedHints
+      ? { completedAt, ...(best !== undefined ? { bestSeconds: best } : {}) }
+      : { completedAt, bestSeconds: best === undefined ? time : Math.min(best, time) }
+    delete state.progress[`${DAILY_PREFIX}${date}`]
+    persist()
+    return { isNewBest, usedHints }
+  }
+
   /** Remove every record and saved game. Settings are kept. */
   function clearAllProgress() {
     state.records = {}
     state.progress = {}
     state.lastPlayedId = null
     state.randomStats = {}
+    state.daily = {}
     persist()
   }
 
@@ -163,6 +187,8 @@ export function useProgress() {
     records,
     progress,
     randomStats,
+    daily,
+    dailyStreaks,
     continuePuzzleId,
     completedCount,
     statusOf,
@@ -171,6 +197,7 @@ export function useProgress() {
     findProgressId,
     clearPuzzleProgress,
     recordRandomCompletion,
+    recordDailyCompletion,
     recordCompletion,
     clearAllProgress,
   }

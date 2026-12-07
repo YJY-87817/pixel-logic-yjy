@@ -1,5 +1,11 @@
 import { reactive, toRaw } from 'vue'
-import type { GameSettings, PuzzleRecord, RandomStats, SavedProgress } from '@/types/game'
+import type {
+  DailyRecord,
+  GameSettings,
+  PuzzleRecord,
+  RandomStats,
+  SavedProgress,
+} from '@/types/game'
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
@@ -12,6 +18,8 @@ export interface GameData {
   lastPlayedId: string | null
   /** Random puzzle results, keyed by board size. */
   randomStats: Record<string, RandomStats>
+  /** Daily challenge results, keyed by local date `YYYY-MM-DD`. */
+  daily: Record<string, DailyRecord>
 }
 
 export interface ParsedData {
@@ -21,7 +29,7 @@ export interface ParsedData {
 }
 
 export function emptyData(): GameData {
-  return { settings: {}, records: {}, progress: {}, lastPlayedId: null, randomStats: {} }
+  return { settings: {}, records: {}, progress: {}, lastPlayedId: null, randomStats: {}, daily: {} }
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -76,6 +84,9 @@ function parseRandomStats(raw: unknown): RandomStats | null {
   }
 }
 
+/** Daily records use the same shape as puzzle records. */
+const parseDailyRecord = (raw: unknown): DailyRecord | null => parseRecord(raw)
+
 /** Keep only the entries that parse; one bad entry does not discard the rest. */
 function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {}
@@ -101,6 +112,11 @@ export function parseData(raw: unknown): ParsedData {
       progress: parseEntries(raw.progress, parseProgress),
       lastPlayedId: typeof raw.lastPlayedId === 'string' ? raw.lastPlayedId : null,
       randomStats: parseEntries(raw.randomStats, parseRandomStats),
+      daily: Object.fromEntries(
+        Object.entries(parseEntries(raw.daily, parseDailyRecord)).filter(([key]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(key),
+        ),
+      ),
     },
     writable: true,
   }

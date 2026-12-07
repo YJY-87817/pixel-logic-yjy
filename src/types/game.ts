@@ -75,5 +75,13 @@ export interface RandomStats {
   bestSeconds?: number
 }
 
+/** Daily challenge result for one date. */
+export interface DailyRecord {
+  /** ISO 8601 time of the first completion. */
+  completedAt: string
+  /** Fastest completion that day without hints. */
+  bestSeconds?: number
+}
+
 /** How a puzzle appears on the level select page. */
 export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'

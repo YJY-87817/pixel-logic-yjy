@@ -27,7 +27,7 @@ describe('HomeView', () => {
   it('offers start, level select and settings, without continue on a fresh start', async () => {
     const w = await mountPage(HomeView, '/')
     const links = w.findAll('nav a').map((a) => a.text())
-    expect(links).toEqual(['開始遊戲', '關卡選擇', '隨機題目', '設定'])
+    expect(links).toEqual(['開始遊戲', '每日挑戰', '關卡選擇', '隨機題目', '設定'])
     expect(w.get('nav a').attributes('href')).toBe('/play/p01')
   })
 
@@ -44,6 +44,19 @@ describe('HomeView', () => {
     const w = await mountPage(HomeView, '/')
     expect(w.get('nav a').attributes('href')).toBe('/play/p02')
     expect(w.text()).toContain(`已完成 1 / ${puzzles.length}`)
+  })
+})
+
+describe('HomeView daily challenge', () => {
+  it('shows when today is done and the streak', async () => {
+    const { dateKey, shiftDateKey } = await import('@/algorithms/daily')
+    const today = dateKey()
+    const { recordDailyCompletion } = useProgress()
+    recordDailyCompletion(shiftDateKey(today, -1), 50)
+    recordDailyCompletion(today, 40)
+    const w = await mountPage(HomeView, '/')
+    expect(w.text()).toContain('今天已完成 ✓')
+    expect(w.text()).toContain('每日挑戰連續 2 天')
   })
 })
 
