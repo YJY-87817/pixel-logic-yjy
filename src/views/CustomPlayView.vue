@@ -23,6 +23,7 @@ function complete({ elapsedSeconds, hintsUsed }: { elapsedSeconds: number; hints
     :meta="`${puzzle.width} × ${puzzle.height} · 我的關卡`"
     :back="back"
     :complete="complete"
+    :solve="{ name: 'solve', params: { source: 'custom', id: props.id } }"
   />
   <MessagePage
     v-else

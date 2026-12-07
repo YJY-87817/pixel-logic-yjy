@@ -37,6 +37,7 @@ function complete({ elapsedSeconds, hintsUsed }: { elapsedSeconds: number; hints
     :meta="meta"
     :back="back"
     :complete="complete"
+    :solve="{ name: 'solve', params: { source: 'daily', id: today } }"
     :replace-saves-with-prefix="DAILY_PREFIX"
   />
 </template>

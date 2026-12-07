@@ -43,6 +43,7 @@ const unlockHint = computed(() => {
     :meta="`${puzzle.width} × ${puzzle.height} · ${DIFFICULTY_LABEL[puzzle.difficulty]}`"
     :back="back"
     :complete="complete"
+    :solve="{ name: 'solve', params: { source: 'builtin', id: props.id } }"
     :next="next"
   />
   <MessagePage v-else-if="puzzle" title="尚未解鎖" :to="{ name: 'levels' }" link-text="回關卡選擇">

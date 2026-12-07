@@ -10,6 +10,8 @@ defineProps<{
   isNewBest: boolean
   hintsUsed: number
   note?: string
+  /** Solution steps page; opened as already solved. */
+  solve?: RouteLocationRaw
   next?: { to: RouteLocationRaw; text: string }
   back: { to: RouteLocationRaw; text: string }
 }>()
@@ -35,6 +37,13 @@ defineEmits<{ restart: [] }>()
     <div class="actions">
       <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{ next.text }}</RouterLink>
       <button type="button" class="btn" @click="$emit('restart')">再玩一次</button>
+      <RouterLink
+        v-if="solve"
+        class="btn"
+        :to="typeof solve === 'string' ? solve : { ...solve, query: { done: '1' } }"
+      >
+        看解法
+      </RouterLink>
       <RouterLink class="btn" :to="back.to">{{ back.text }}</RouterLink>
     </div>
   </section>

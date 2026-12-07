@@ -44,6 +44,7 @@ function complete({ elapsedSeconds, hintsUsed }: { elapsedSeconds: number; hints
     :meta="`題號 ${seed}`"
     :back="back"
     :complete="complete"
+    :solve="{ name: 'solve', params: { source: 'random', id: `${size}-${seed}` } }"
     :next="next"
     :replace-saves-with-prefix="`random-${size}-`"
   />
