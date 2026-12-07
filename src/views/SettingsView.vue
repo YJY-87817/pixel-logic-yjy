@@ -21,6 +21,7 @@ function confirmClear() {
 const themes: { value: Theme; label: string }[] = [
   { value: 'light', label: '亮色' },
   { value: 'dark', label: '暗色' },
+  { value: 'contrast', label: '高對比' },
 ]
 </script>
 
@@ -46,6 +47,17 @@ const themes: { value: Theme; label: string }[] = [
           <span>
             顯示計時器
             <small>關閉後仍會記錄最佳時間。</small>
+          </span>
+        </label>
+        <label class="option">
+          <input
+            type="checkbox"
+            :checked="settings.soundEnabled"
+            @change="updateSettings({ soundEnabled: ($event.target as HTMLInputElement).checked })"
+          />
+          <span>
+            音效
+            <small>填格、清除與完成時播放簡短音效。</small>
           </span>
         </label>
       </section>

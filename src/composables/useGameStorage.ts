@@ -57,7 +57,10 @@ const isSeconds = (v: unknown): v is number => typeof v === 'number' && Number.i
 function parseSettings(raw: unknown): Partial<GameSettings> {
   if (!isObject(raw)) return {}
   const settings: Partial<GameSettings> = {}
-  if (raw.theme === 'light' || raw.theme === 'dark') settings.theme = raw.theme
+  if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'contrast') {
+    settings.theme = raw.theme
+  }
+  if (typeof raw.soundEnabled === 'boolean') settings.soundEnabled = raw.soundEnabled
   if (typeof raw.showTimer === 'boolean') settings.showTimer = raw.showTimer
   return settings
 }

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTheme } from '@/composables/useTheme'
+import { nextTheme, THEME_LABEL, useTheme } from '@/composables/useTheme'
 
 const { theme, toggleTheme } = useTheme()
-const label = computed(() => (theme.value === 'dark' ? '切換為亮色主題' : '切換為暗色主題'))
+const ICON = { light: '☾', dark: '◐', contrast: '☀' } as const
+const next = computed(() => nextTheme(theme.value))
+const label = computed(() => `切換為${THEME_LABEL[next.value]}主題`)
 </script>
 
 <template>
@@ -14,8 +16,8 @@ const label = computed(() => (theme.value === 'dark' ? '切換為亮色主題' :
     :title="label"
     @click="toggleTheme"
   >
-    <span aria-hidden="true">{{ theme === 'dark' ? '☀' : '☾' }}</span>
-    <span class="theme-text">{{ theme === 'dark' ? '亮色' : '暗色' }}</span>
+    <span aria-hidden="true">{{ ICON[theme] }}</span>
+    <span class="theme-text">{{ THEME_LABEL[next] }}</span>
   </button>
 </template>
 

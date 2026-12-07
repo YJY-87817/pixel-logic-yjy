@@ -5,6 +5,7 @@ import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
 import { useProgress } from '@/composables/useProgress'
 import { useSettings } from '@/composables/useSettings'
+import { useSound } from '@/composables/useSound'
 import type { CellAction, PuzzleDefinition } from '@/types/game'
 import GameBoard from './GameBoard.vue'
 import GameResult from './GameResult.vue'
@@ -49,6 +50,7 @@ const props = withDefaults(
 const { settings } = useSettings()
 const progress = useProgress()
 const outcome = ref<CompletionOutcome | null>(null)
+const sound = useSound()
 /** "Move" mode for boards larger than the screen; any paint tool turns it off. */
 const canPan = ref(false)
 const panning = ref(false)
@@ -71,6 +73,7 @@ const game = useNonogram(props.puzzle, {
   autoStart: props.timeLimit !== undefined,
   onChange: () => save(),
   onComplete: (result) => {
+    sound.play('complete')
     outcome.value = props.complete(result)
   },
 })
@@ -104,7 +107,7 @@ function onKeydown(event: KeyboardEvent) {
     game.redo()
   } else if (!command && !event.shiftKey && key === 'h' && props.allowHints) {
     event.preventDefault()
-    game.hint()
+    hint()
   }
 }
 
@@ -135,9 +138,27 @@ const remaining = computed(() =>
 watch(remaining, (left) => {
   if (left === 0 && !game.finished.value) {
     game.lock()
+    sound.play('timeout')
     props.timeout?.()
   }
 })
+
+/** Inputs with a sound: the domain actions stay the same for every input. */
+function startStroke(row: number, col: number, action: CellAction) {
+  if (game.finished.value) return
+  sound.play(action === 'fill' ? 'fill' : 'clear')
+  game.startStroke(row, col, action)
+}
+
+function applyAction(row: number, col: number, action: CellAction) {
+  if (game.finished.value) return
+  sound.play(action === 'fill' ? 'fill' : 'clear')
+  game.applyAction(row, col, action)
+}
+
+function hint() {
+  if (game.hint()) sound.play('hint')
+}
 
 function restart() {
   outcome.value = null
@@ -186,8 +207,9 @@ const heading = computed(() =>
         :disabled="game.finished.value"
         :panning="panning"
         @oversized="setOversized"
-        @action="game.applyAction"
-        @stroke-start="game.startStroke"
+        :celebrate="game.completed.value"
+        @action="applyAction"
+        @stroke-start="startStroke"
         @stroke-move="game.continueStroke"
         @stroke-end="game.endStroke"
         @move="game.moveCursor"
@@ -234,7 +256,7 @@ const heading = computed(() =>
         @toggle-pan="panning = !panning"
         @undo="game.undo"
         @redo="game.redo"
-        @hint="game.hint"
+        @hint="hint"
         @reset="game.reset"
       />
 

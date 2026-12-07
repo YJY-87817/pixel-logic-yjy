@@ -67,6 +67,7 @@ describe('GameView', () => {
     await solve(w, 'p01')
     expect(w.findAll('#result-title')).toHaveLength(1)
     expect(w.get('h1').text()).toBe(getPuzzleById('p01')!.title)
+    expect(w.get('.cells').classes()).toContain('celebrate')
     expect(useProgress().records.value.p01).toBeDefined()
     expect(useProgress().progress.value.p01).toBeUndefined()
     // The next easy puzzle is offered.

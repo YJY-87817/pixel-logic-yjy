@@ -78,6 +78,14 @@ describe('parseData', () => {
     expect(Object.keys(data.daily)).toEqual(['2026-12-07', '2026-12-08'])
   })
 
+  it('reads the high-contrast theme and sound setting', () => {
+    const { data } = parseData({
+      schemaVersion: 1,
+      settings: { theme: 'contrast', soundEnabled: true },
+    })
+    expect(data.settings).toEqual({ theme: 'contrast', soundEnabled: true })
+  })
+
   it('drops only the invalid entries', () => {
     const { data } = parseData({
       schemaVersion: 1,

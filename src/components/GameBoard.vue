@@ -12,6 +12,8 @@ const props = withDefaults(
     board: readonly (readonly CellState[])[]
     /** Cells revealed by a hint; defaults to none. */
     hinted?: readonly (readonly boolean[])[]
+    /** Play the completion animation. */
+    celebrate?: boolean
     /** Cells known to be empty (solution steps); shown with a small dot. */
     knownEmpty?: readonly (readonly boolean[])[]
     clues: Clues
@@ -214,7 +216,7 @@ async function focusCursor() {
       <div
         ref="gridEl"
         class="cells"
-        :class="{ panning }"
+        :class="{ panning, celebrate }"
         role="grid"
         :aria-label="`${width} × ${height} 棋盤`"
         :aria-disabled="disabled || undefined"
@@ -235,6 +237,7 @@ async function focusCursor() {
             :thick-bottom="(r + 1) % 5 === 0 && r !== height - 1"
             :disabled="disabled"
             :hinted="hinted?.[r]?.[c] ?? false"
+            :style="{ '--i': r + c }"
             :known-empty="knownEmpty?.[r]?.[c] ?? false"
           />
         </div>
@@ -278,5 +281,24 @@ async function focusCursor() {
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--cell));
   gap: 1px;
+}
+
+/* Completion: a diagonal wave over the picture. */
+.celebrate :deep(.cell.filled) {
+  animation: reveal 520ms ease-out both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+@keyframes reveal {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 </style>
