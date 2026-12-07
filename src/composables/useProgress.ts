@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { decodeBoard, encodeBoard, isEmptyBoard } from '@/algorithms/boardCodec'
 import { getPuzzleStatus } from '@/algorithms/progression'
 import { puzzles } from '@/data/puzzles'
-import type { Board, CellState, PuzzleDefinition, PuzzleStatus } from '@/types/game'
+import type { Board, CellState, PuzzleDefinition, PuzzleStatus, RandomStats } from '@/types/game'
 import { useGameStorage } from './useGameStorage'
 
 export interface RestoredGame {
@@ -52,13 +52,24 @@ export function useProgress() {
     return { board, elapsedSeconds: saved.elapsedSeconds, hintsUsed: saved.hintsUsed ?? 0 }
   }
 
-  /** Save an unfinished game. An untouched board removes the save instead. */
+  /**
+   * Save an unfinished game. An untouched board removes the save instead.
+   * `replacePrefix` removes other saves whose id starts with it, so only one random game
+   * per size is kept. Only built-in puzzles become the home page's "continue" game.
+   */
   function saveProgress(
     puzzleId: string,
     board: readonly (readonly CellState[])[],
     elapsedSeconds: number,
     hintsUsed = 0,
+    options: { replacePrefix?: string } = {},
   ) {
+    const { replacePrefix } = options
+    if (replacePrefix) {
+      for (const id of Object.keys(state.progress)) {
+        if (id !== puzzleId && id.startsWith(replacePrefix)) delete state.progress[id]
+      }
+    }
     // An empty board is not worth keeping, unless hints were used: they must stay counted.
     if (isEmptyBoard(board) && hintsUsed === 0) {
       delete state.progress[puzzleId]
@@ -69,9 +80,42 @@ export function useProgress() {
         ...(hintsUsed > 0 ? { hintsUsed } : {}),
         updatedAt: new Date().toISOString(),
       }
-      state.lastPlayedId = puzzleId
+      if (puzzles.some((p) => p.id === puzzleId)) state.lastPlayedId = puzzleId
     }
     persist()
+  }
+
+  /** Id of a saved unfinished game whose id starts with `prefix`, if any. */
+  function findProgressId(prefix: string): string | null {
+    return Object.keys(state.progress).find((id) => id.startsWith(prefix)) ?? null
+  }
+
+  const randomStats = computed(() => state.randomStats)
+
+  /** Count a random puzzle of `size` as completed; hints keep the time out of the best. */
+  function recordRandomCompletion(
+    size: number,
+    seconds: number,
+    hintsUsed = 0,
+    puzzleId?: string,
+  ): CompletionResult & { stats: RandomStats } {
+    const previous = state.randomStats[size]
+    const usedHints = hintsUsed > 0
+    const time = Math.floor(seconds)
+    const best = previous?.bestSeconds
+    const isNewBest = !usedHints && best !== undefined && time < best
+    const stats: RandomStats = {
+      completed: (previous?.completed ?? 0) + 1,
+      ...(usedHints
+        ? best !== undefined
+          ? { bestSeconds: best }
+          : {}
+        : { bestSeconds: best === undefined ? time : Math.min(best, time) }),
+    }
+    state.randomStats[size] = stats
+    if (puzzleId) delete state.progress[puzzleId]
+    persist()
+    return { isNewBest, usedHints, stats }
   }
 
   function clearPuzzleProgress(puzzleId: string) {
@@ -101,7 +145,7 @@ export function useProgress() {
       }
     }
     delete state.progress[puzzleId]
-    state.lastPlayedId = puzzleId
+    if (puzzles.some((p) => p.id === puzzleId)) state.lastPlayedId = puzzleId
     persist()
     return { isNewBest, usedHints }
   }
@@ -111,18 +155,22 @@ export function useProgress() {
     state.records = {}
     state.progress = {}
     state.lastPlayedId = null
+    state.randomStats = {}
     persist()
   }
 
   return {
     records,
     progress,
+    randomStats,
     continuePuzzleId,
     completedCount,
     statusOf,
     loadProgress,
     saveProgress,
+    findProgressId,
     clearPuzzleProgress,
+    recordRandomCompletion,
     recordCompletion,
     clearAllProgress,
   }

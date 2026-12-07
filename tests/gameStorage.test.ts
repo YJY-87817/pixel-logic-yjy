@@ -25,6 +25,7 @@ describe('parseData', () => {
         records: data.records,
         progress: data.progress,
         lastPlayedId: 'p02',
+        randomStats: {},
       },
       writable: true,
     })
@@ -46,6 +47,18 @@ describe('parseData', () => {
     expect(data.records.p01).toEqual({ completedAt: 'x' })
     expect(data.progress.p02!.hintsUsed).toBe(3)
     expect(data.progress.p03).toBeUndefined()
+  })
+
+  it('reads random stats and drops invalid ones', () => {
+    const { data } = parseData({
+      schemaVersion: 1,
+      randomStats: {
+        5: { completed: 2, bestSeconds: 9 },
+        10: { completed: 1 },
+        15: { completed: -1 },
+      },
+    })
+    expect(data.randomStats).toEqual({ 5: { completed: 2, bestSeconds: 9 }, 10: { completed: 1 } })
   })
 
   it('drops only the invalid entries', () => {

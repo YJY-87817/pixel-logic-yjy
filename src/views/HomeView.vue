@@ -38,6 +38,7 @@ const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continue
           開始遊戲
         </RouterLink>
         <RouterLink class="btn" :to="{ name: 'levels' }">關卡選擇</RouterLink>
+        <RouterLink class="btn" :to="{ name: 'random' }">隨機題目</RouterLink>
         <RouterLink class="btn" :to="{ name: 'settings' }">設定</RouterLink>
       </nav>
 

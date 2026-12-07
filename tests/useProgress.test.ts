@@ -113,6 +113,36 @@ describe('useProgress', () => {
   })
 })
 
+describe('random puzzles', () => {
+  it('counts completions and keeps the best time without hints', () => {
+    const { recordRandomCompletion, randomStats } = useProgress()
+    expect(recordRandomCompletion(10, 60).stats).toEqual({ completed: 1, bestSeconds: 60 })
+    expect(recordRandomCompletion(10, 40).isNewBest).toBe(true)
+    expect(recordRandomCompletion(10, 10, 2)).toMatchObject({ isNewBest: false, usedHints: true })
+    expect(randomStats.value[10]).toEqual({ completed: 3, bestSeconds: 40 })
+    expect(recordRandomCompletion(5, 10, 1).stats).toEqual({ completed: 1 })
+  })
+
+  it('keeps one unfinished random game per size and never makes it the continue game', () => {
+    const { saveProgress, findProgressId, progress, continuePuzzleId, recordRandomCompletion } =
+      useProgress()
+    saveProgress('random-5-1', boardWith('filled'), 1, 0, { replacePrefix: 'random-5-' })
+    saveProgress('random-5-2', boardWith('filled'), 1, 0, { replacePrefix: 'random-5-' })
+    expect(Object.keys(progress.value)).toEqual(['random-5-2'])
+    expect(findProgressId('random-5-')).toBe('random-5-2')
+    expect(continuePuzzleId.value).toBeNull()
+    recordRandomCompletion(5, 3, 0, 'random-5-2')
+    expect(findProgressId('random-5-')).toBeNull()
+  })
+
+  it('is cleared with all progress', () => {
+    const { recordRandomCompletion, clearAllProgress, randomStats } = useProgress()
+    recordRandomCompletion(5, 3)
+    clearAllProgress()
+    expect(randomStats.value).toEqual({})
+  })
+})
+
 describe('useSettings', () => {
   it('applies defaults and saves only changed values', () => {
     const { settings, updateSettings } = useSettings()
