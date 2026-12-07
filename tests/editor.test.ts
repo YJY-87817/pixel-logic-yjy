@@ -25,14 +25,17 @@ describe('checkUniqueness', () => {
 })
 
 describe('useEditor', () => {
-  it('draws, erases with a drag starting on a filled cell, and undoes', () => {
+  it('draws with fill, erases with clear, and undoes', () => {
     const onChange = vi.fn()
     const editor = useEditor(['.....', '.....'], onChange)
-    editor.startStroke(0, 0)
+    editor.startStroke(0, 0, 'fill')
     editor.continueStroke(0, 3)
     editor.endStroke()
     expect(onChange).toHaveBeenLastCalledWith(['####.', '.....'])
-    editor.startStroke(0, 1)
+    // Filling again does not toggle.
+    editor.applyAt(0, 1, 'fill')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    editor.startStroke(0, 1, 'clear')
     editor.continueStroke(0, 2)
     editor.endStroke()
     expect(onChange).toHaveBeenLastCalledWith(['#..#.', '.....'])

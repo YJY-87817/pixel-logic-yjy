@@ -1,10 +1,11 @@
 import type { Board, CellState } from '@/types/game'
 
-const TO_CHAR: Record<CellState, string> = { unknown: '.', filled: '#', marked: 'x' }
+const TO_CHAR: Record<CellState, string> = { unknown: '.', filled: '#' }
 const FROM_CHAR: Readonly<Record<string, CellState>> = {
   '.': 'unknown',
   '#': 'filled',
-  x: 'marked',
+  // Saves from before marks were removed: a mark was an empty cell.
+  x: 'unknown',
 }
 
 /** Compact form for storage: one string per row. */

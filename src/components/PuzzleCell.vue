@@ -15,9 +15,8 @@ const props = defineProps<{
 }>()
 
 const stateLabel: Record<CellState, string> = {
-  unknown: '未判定',
+  unknown: '空白',
   filled: '填滿',
-  marked: '標記空白',
 }
 
 const label = computed(
@@ -39,7 +38,6 @@ const label = computed(
     :aria-label="label"
     :aria-disabled="disabled || undefined"
   >
-    <span v-if="state === 'marked'" class="mark" aria-hidden="true">×</span>
     <span v-if="hinted" class="hint-dot" aria-hidden="true"></span>
   </button>
 </template>
@@ -76,13 +74,6 @@ const label = computed(
   border-radius: 2px;
   background: var(--cell-bg);
   opacity: 0.18;
-}
-
-.mark {
-  color: var(--cell-mark);
-  font-size: calc(var(--cell) * 0.7);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .hint-dot {

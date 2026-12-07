@@ -13,7 +13,6 @@ export function useSettings() {
   const settings = computed<GameSettings>(() => ({
     theme: state.settings.theme ?? systemTheme(),
     showTimer: state.settings.showTimer ?? true,
-    requireMarkingEmptyCells: state.settings.requireMarkingEmptyCells ?? false,
   }))
 
   function updateSettings(patch: Partial<GameSettings>) {

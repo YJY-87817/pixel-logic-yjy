@@ -1,4 +1,4 @@
-import type { Board, PuzzleDefinition, Solution, SolveOptions } from '@/types/game'
+import type { Board, PuzzleDefinition, Solution } from '@/types/game'
 
 /**
  * Structural problems with a puzzle definition. An empty array means valid.
@@ -56,12 +56,10 @@ export function findDuplicateIds(puzzles: readonly Pick<PuzzleDefinition, 'id'>[
 }
 
 /**
- * Whether the player's board solves the puzzle.
- * By default only filled cells are compared: `unknown` and `marked` both count as empty.
- * With `requireMarkingEmptyCells`, every empty answer cell must also be `marked`.
+ * Whether the player's board solves the puzzle: filled cells match the answer exactly.
  * Throws when the board and solution sizes differ, since that is a programming error.
  */
-export function isSolved(board: Board, solution: Solution, options: SolveOptions = {}): boolean {
+export function isSolved(board: Board, solution: Solution): boolean {
   if (
     board.length !== solution.length ||
     board.some((row, r) => row.length !== solution[r]!.length)
@@ -69,10 +67,6 @@ export function isSolved(board: Board, solution: Solution, options: SolveOptions
     throw new Error('board size does not match solution size')
   }
   return solution.every((row, r) =>
-    row.every((shouldFill, c) => {
-      const cell = board[r]![c]
-      if (shouldFill) return cell === 'filled'
-      return options.requireMarkingEmptyCells ? cell === 'marked' : cell !== 'filled'
-    }),
+    row.every((shouldFill, c) => (board[r]![c] === 'filled') === shouldFill),
   )
 }
