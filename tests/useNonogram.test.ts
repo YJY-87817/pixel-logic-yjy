@@ -105,4 +105,81 @@ describe('useNonogram', () => {
     game.applyAction(1, 0, 'mark')
     expect(game.completed.value).toBe(true)
   })
+
+  describe('drag strokes', () => {
+    const wide = parsePuzzleSource({
+      id: 'w',
+      title: 'W',
+      difficulty: 'easy',
+      rows: ['#####', '.....', '.....'],
+    })
+    const row = (game: ReturnType<typeof useNonogram>, r: number) =>
+      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
+
+    it('paints every cell passed, including cells skipped by a fast move', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 3)
+      game.endStroke()
+      expect(row(game, 1)).toBe('####.')
+      expect(game.cursor.value).toEqual({ row: 1, col: 3 })
+    })
+
+    it('locks to the first direction moved', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 1, 'fill')
+      game.continueStroke(1, 2)
+      game.continueStroke(2, 3) // drifts down: stays on row 1
+      game.endStroke()
+      expect(row(game, 1)).toBe('.###.')
+      expect(row(game, 2)).toBe('.....')
+    })
+
+    it('can paint down a column', () => {
+      const game = useNonogram(wide)
+      game.startStroke(0, 4, 'mark')
+      game.continueStroke(2, 4)
+      game.endStroke()
+      expect(game.board.value.map((r) => r[4])).toEqual(['marked', 'marked', 'marked'])
+    })
+
+    it('does not overwrite cells in another state', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 2, 'mark')
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 4)
+      game.endStroke()
+      expect(row(game, 1)).toBe('##x##')
+    })
+
+    it('erases when it starts on a filled cell', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 4)
+      game.endStroke()
+      game.startStroke(1, 1, 'fill')
+      game.continueStroke(1, 3)
+      game.endStroke()
+      expect(row(game, 1)).toBe('#...#')
+    })
+
+    it('completes during a stroke and ignores the rest of it', () => {
+      const game = useNonogram(wide)
+      game.startStroke(0, 0, 'fill')
+      game.continueStroke(0, 4)
+      expect(game.completed.value).toBe(true)
+      game.continueStroke(1, 4)
+      game.endStroke()
+      expect(row(game, 1)).toBe('.....')
+    })
+
+    it('ignores moves without an active stroke', () => {
+      const game = useNonogram(wide)
+      game.continueStroke(1, 1)
+      game.startStroke(1, 0, 'fill')
+      game.endStroke()
+      game.continueStroke(1, 4)
+      expect(row(game, 1)).toBe('#....')
+    })
+  })
 })

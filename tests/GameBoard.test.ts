@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import GameBoard from '@/components/GameBoard.vue'
 import type { CellState } from '@/types/game'
 
@@ -33,26 +33,44 @@ describe('GameBoard', () => {
     expect(cell(w, 1, 0).text()).toBe('×')
   })
 
-  it('emits the current mode on click', async () => {
+  it('starts a stroke with the current mode on primary press', async () => {
     const w = mountBoard({ mode: 'mark' })
-    await cell(w, 1, 1).trigger('click')
-    expect(w.emitted('action')).toEqual([[1, 1, 'mark']])
-    expect(w.emitted('cursor')).toEqual([[1, 1]])
+    await cell(w, 1, 1).trigger('pointerdown', { button: 0 })
+    expect(w.emitted('strokeStart')).toEqual([[1, 1, 'mark']])
   })
 
-  it('marks on right click and prevents the browser menu', async () => {
+  it('marks on right press and prevents the browser menu', async () => {
     const w = mountBoard({ mode: 'fill' })
+    await cell(w, 0, 0).trigger('pointerdown', { button: 2 })
+    expect(w.emitted('strokeStart')).toEqual([[0, 0, 'mark']])
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
     cell(w, 0, 0).element.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
-    expect(w.emitted('action')).toEqual([[0, 0, 'mark']])
+  })
+
+  it('follows the pointer across cells and ends on release', async () => {
+    const w = mountBoard()
+    const target = cell(w, 0, 1).element
+    document.elementFromPoint = vi.fn(() => target)
+    await cell(w, 0, 0).trigger('pointerdown', { button: 0 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 }))
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 }))
+    expect(w.emitted('strokeMove')).toEqual([[0, 1]])
+    expect(w.emitted('strokeEnd')).toHaveLength(1)
+  })
+
+  it('ignores other mouse buttons', async () => {
+    const w = mountBoard()
+    await cell(w, 0, 0).trigger('pointerdown', { button: 1 })
+    expect(w.emitted('strokeStart')).toBeUndefined()
   })
 
   it('emits nothing when disabled', async () => {
     const w = mountBoard({ disabled: true })
-    await cell(w, 0, 0).trigger('click')
-    await cell(w, 0, 0).trigger('contextmenu')
+    await cell(w, 0, 0).trigger('pointerdown', { button: 0 })
     await cell(w, 0, 0).trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('strokeStart')).toBeUndefined()
     expect(w.emitted('action')).toBeUndefined()
   })
 

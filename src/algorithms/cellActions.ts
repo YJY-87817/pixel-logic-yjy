@@ -13,3 +13,25 @@ export function applyCellAction(state: CellState, action: CellAction): CellState
 export function createEmptyBoard(width: number, height: number): Board {
   return Array.from({ length: height }, () => Array.from({ length: width }, () => 'unknown'))
 }
+
+/** One drag stroke: every cell it passes that is still in `from` becomes `to`. */
+export interface Stroke {
+  from: CellState
+  to: CellState
+}
+
+/**
+ * Start a stroke on a cell. The starting cell decides what the whole drag does
+ * (fill, unfill, mark or unmark), exactly as a single click on it would.
+ */
+export function createStroke(startState: CellState, action: CellAction): Stroke {
+  return { from: startState, to: applyCellAction(startState, action) }
+}
+
+/**
+ * State of a cell after a stroke passes over it. Only cells that match the starting
+ * cell's original state change, so dragging to fill never erases marks and vice versa.
+ */
+export function paintCell(state: CellState, stroke: Stroke): CellState {
+  return state === stroke.from ? stroke.to : state
+}

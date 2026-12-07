@@ -1,5 +1,5 @@
 import { computed, readonly, ref } from 'vue'
-import { applyCellAction, createEmptyBoard } from '@/algorithms/cellActions'
+import { createEmptyBoard, createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
 import { generateClues } from '@/algorithms/clueGenerator'
 import { isSolved } from '@/algorithms/puzzleValidator'
 import type { Board, CellAction, InputMode, PuzzleDefinition, SolveOptions } from '@/types/game'
@@ -10,9 +10,17 @@ export interface CursorPosition {
   col: number
 }
 
+interface ActiveStroke extends Stroke {
+  start: CursorPosition
+  last: CursorPosition
+  /** Set on the first move away from the start cell; the drag then stays on that line. */
+  axis: 'row' | 'col' | null
+}
+
 /**
  * Game state for one puzzle. The puzzle's solution is only read, never written.
- * Every input (mouse, touch, keyboard) goes through `applyAction`.
+ * Every input (mouse, touch, keyboard) goes through the stroke actions:
+ * a click or key press is a stroke of one cell.
  */
 export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions = {}) {
   const clues = generateClues(puzzle.solution)
@@ -32,16 +40,71 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     col >= 0 &&
     col < puzzle.width
 
-  /** Apply an action to one cell. Ignored once the puzzle is completed or out of bounds. */
-  function applyAction(row: number, col: number, action: CellAction) {
-    if (completed.value || !inBounds(row, col)) return
+  let stroke: ActiveStroke | null = null
+
+  /** Change one cell with the active stroke, then check for completion. */
+  function paint(row: number, col: number) {
+    if (!stroke || completed.value) return
     const line = board.value[row]!
-    line[col] = applyCellAction(line[col]!, action)
+    const next = paintCell(line[col]!, stroke)
+    if (next === line[col]) return
+    line[col] = next
     timer.start()
     if (isSolved(board.value, puzzle.solution, solveOptions)) {
       completed.value = true
       timer.stop()
+      stroke = null
     }
+  }
+
+  /** Begin a drag on a cell; the cell itself changes immediately. */
+  function startStroke(row: number, col: number, action: CellAction) {
+    if (completed.value || !inBounds(row, col)) return
+    stroke = {
+      ...createStroke(board.value[row]![col]!, action),
+      start: { row, col },
+      last: { row, col },
+      axis: null,
+    }
+    cursor.value = { row, col }
+    paint(row, col)
+  }
+
+  /**
+   * Extend the drag to a cell. The drag is locked to the start cell's row or column,
+   * and cells skipped by a fast pointer move are filled in as well.
+   */
+  function continueStroke(row: number, col: number) {
+    if (!stroke || !inBounds(row, col)) return
+    const { start } = stroke
+    if (!stroke.axis) {
+      if (row === start.row && col === start.col) return
+      stroke.axis = Math.abs(col - start.col) >= Math.abs(row - start.row) ? 'row' : 'col'
+    }
+    const target = stroke.axis === 'row' ? { row: start.row, col } : { row, col: start.col }
+    const from = stroke.last
+    const dRow = Math.sign(target.row - from.row)
+    const dCol = Math.sign(target.col - from.col)
+    let r = from.row
+    let c = from.col
+    while (r !== target.row || c !== target.col) {
+      r += dRow
+      c += dCol
+      paint(r, c)
+      if (!stroke) break
+    }
+    if (stroke) stroke.last = target
+    cursor.value = target
+  }
+
+  function endStroke() {
+    stroke = null
+  }
+
+  /** Apply an action to one cell. Ignored once the puzzle is completed or out of bounds. */
+  function applyAction(row: number, col: number, action: CellAction) {
+    startStroke(row, col, action)
+    endStroke()
   }
 
   function setCursor(row: number, col: number) {
@@ -71,6 +134,7 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
 
   /** Clear the player's board and timer; the puzzle itself is untouched. */
   function reset() {
+    stroke = null
     board.value = createEmptyBoard(puzzle.width, puzzle.height)
     completed.value = false
     timer.reset()
@@ -86,6 +150,9 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     filledCount,
     elapsedSeconds: timer.elapsedSeconds,
     applyAction,
+    startStroke,
+    continueStroke,
+    endStroke,
     applyAtCursor,
     setCursor,
     moveCursor,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import type { CellAction, CellState, Clues, InputMode } from '@/types/game'
 import ColumnClues from './ColumnClues.vue'
 import PuzzleCell from './PuzzleCell.vue'
@@ -14,8 +14,13 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  /** Keyboard action on the cursor cell. */
   action: [row: number, col: number, action: CellAction]
-  cursor: [row: number, col: number]
+  /** Pointer pressed on a cell: begins a drag stroke. */
+  strokeStart: [row: number, col: number, action: CellAction]
+  /** Pointer moved onto another cell during a drag. */
+  strokeMove: [row: number, col: number]
+  strokeEnd: []
   move: [dRow: number, dCol: number]
   toggleMode: []
 }>()
@@ -36,28 +41,59 @@ const boardStyle = computed(() => ({
   '--clue-font': 'max(11px, calc(var(--cell) * 0.5))',
 }))
 
-function cellFromEvent(event: Event): { row: number; col: number } | null {
-  const el = (event.target as HTMLElement).closest<HTMLElement>('[data-row]')
-  if (!el) return null
+function cellFromElement(
+  target: EventTarget | Element | null,
+): { row: number; col: number } | null {
+  const el = (target as HTMLElement | null)?.closest?.<HTMLElement>('[data-row]')
+  if (!el || !gridEl.value?.contains(el)) return null
   return { row: Number(el.dataset.row), col: Number(el.dataset.col) }
 }
 
-/** Left click and touch tap: the toolbar's current mode. */
-function onClick(event: MouseEvent) {
-  const cell = cellFromEvent(event)
-  if (!cell || props.disabled) return
-  emit('cursor', cell.row, cell.col)
-  emit('action', cell.row, cell.col, props.mode)
+let activePointer: number | null = null
+// Some environments (older engines, test DOMs) leave pointerId undefined.
+const pointerIdOf = (event: PointerEvent) => event.pointerId ?? 0
+
+/**
+ * Mouse and touch share one path. Primary button / touch uses the toolbar mode,
+ * the right button always marks. Holding and dragging paints along a row or column.
+ */
+function onPointerDown(event: PointerEvent) {
+  if (props.disabled || activePointer !== null) return
+  if (event.button !== 0 && event.button !== 2) return
+  const cell = cellFromElement(event.target)
+  if (!cell) return
+  // Keep focus on the pressed cell for keyboard use, without the browser's own handling.
+  event.preventDefault()
+  ;(event.target as HTMLElement).closest<HTMLElement>('[data-row]')?.focus({ preventScroll: true })
+  activePointer = pointerIdOf(event)
+  emit('strokeStart', cell.row, cell.col, event.button === 2 ? 'mark' : props.mode)
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerEnd)
+  window.addEventListener('pointercancel', onPointerEnd)
 }
 
-/** Right click: always mark, without the browser menu. */
-function onContextMenu(event: MouseEvent) {
-  event.preventDefault()
-  const cell = cellFromEvent(event)
-  if (!cell || props.disabled) return
-  emit('cursor', cell.row, cell.col)
-  emit('action', cell.row, cell.col, 'mark')
+function onPointerMove(event: PointerEvent) {
+  if (pointerIdOf(event) !== activePointer) return
+  // Touch pointers stay targeted at the first element, so look up what is under the finger.
+  const under = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
+  const cell = cellFromElement(under)
+  if (cell) emit('strokeMove', cell.row, cell.col)
 }
+
+function onPointerEnd(event: PointerEvent) {
+  if (pointerIdOf(event) !== activePointer) return
+  stopListening()
+  emit('strokeEnd')
+}
+
+function stopListening() {
+  activePointer = null
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerEnd)
+  window.removeEventListener('pointercancel', onPointerEnd)
+}
+
+onBeforeUnmount(stopListening)
 
 const moves: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
@@ -110,8 +146,8 @@ async function focusCursor() {
         role="grid"
         :aria-label="`${width} × ${height} 棋盤`"
         :aria-disabled="disabled || undefined"
-        @click="onClick"
-        @contextmenu="onContextMenu"
+        @pointerdown="onPointerDown"
+        @contextmenu.prevent
         @keydown="onKeydown"
       >
         <div v-for="(line, r) in board" :key="r" role="row" class="cell-row">
@@ -149,6 +185,8 @@ async function focusCursor() {
 
 .cells {
   display: grid;
+  /* Dragging on the board paints cells instead of scrolling or zooming the page. */
+  touch-action: none;
   grid-template-rows: repeat(var(--rows), var(--cell));
   gap: 1px;
   padding: 1px;
