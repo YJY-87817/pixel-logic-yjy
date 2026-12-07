@@ -260,6 +260,18 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     options.onChange?.()
   }
 
+  /** Pause a running timer (page hidden). Returns whether it was running. */
+  function pauseTimer(): boolean {
+    if (!timer.running.value) return false
+    timer.stop()
+    return true
+  }
+
+  /** Resume after `pauseTimer`; ignored once the game is over. */
+  function resumeTimer() {
+    if (!finished.value) timer.start()
+  }
+
   /** Stop the game without completing it, e.g. when a time limit runs out. */
   function lock() {
     if (finished.value) return
@@ -298,6 +310,8 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     toggleMode,
     reset,
     lock,
+    pauseTimer,
+    resumeTimer,
   }
 }
 

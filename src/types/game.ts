@@ -66,6 +66,8 @@ export interface SavedProgress {
   elapsedSeconds: number
   /** Hints used so far in this game. */
   hintsUsed?: number
+  /** Win rule this game started with; a settings change only affects new games. */
+  requireMarkingEmptyCells?: boolean
   /** ISO 8601 time of the last save. */
   updatedAt: string
 }
@@ -75,6 +77,8 @@ export interface RandomStats {
   completed: number
   /** Fastest completion without hints. */
   bestSeconds?: number
+  /** Recently counted seeds, so replaying the same puzzle is not counted again. */
+  recentSeeds?: number[]
 }
 
 /** Daily challenge result for one date. */

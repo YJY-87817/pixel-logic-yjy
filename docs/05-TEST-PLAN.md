@@ -61,7 +61,7 @@ npm run build
 - [ ] 完成關卡後正確顯示結果。
 - [ ] 重新整理後資料依存檔規格還原。
 
-## 6. 現有自動測試（2026-12-07，26 個檔案）
+## 6. 現有自動測試（2026-12-07，27 個檔案）
 | 範圍 | 檔案 |
 |---|---|
 | 演算法 | `clueGenerator`、`puzzleValidator`、`cellActions`、`hints`、`puzzleSolver`（含內建關卡唯一解）、`puzzleGenerator`、`solutionSteps`、`progression`、`daily`、`boardCodec`、`shareCode` |
@@ -69,6 +69,7 @@ npm run build
 | Composables | `useNonogram`（筆劃、Undo／Redo、提示、鎖定、還原）、`useGameTimer`、`useProgress`、`gameStorage`（驗證與相容）、`useTheme`、`useSound`、`challenges`、`achievements` |
 | 元件／頁面 | `GameBoard`、`GameToolbar`、`GameView`（含隨機、每日）、`pages`（首頁、關卡選擇、設定、隨機）、`editor`、`solutionSteps`（SolveView） |
 | 建置 | `pwa`（service worker 產生、安裝提示） |
+| 審查修正 | `reviewFixes`（捲動、每局規則、重玩不計入、標題截斷、背景暫停、移動模式） |
 
 說明：
 - `tests/setup.ts` 在每個測試前清空 LocalStorage 並重新載入共用狀態。

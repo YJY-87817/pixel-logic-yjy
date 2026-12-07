@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { encodeShareCode, MAX_TITLE_LENGTH } from '@/algorithms/shareCode'
+import { encodeShareCode, truncateTitle } from '@/algorithms/shareCode'
 import type { CustomPuzzle, PuzzleDefinition } from '@/types/game'
 import { useGameStorage } from './useGameStorage'
 
@@ -46,7 +46,7 @@ export function useCustomPuzzles() {
   function update(id: string, patch: { title?: string; rows?: string[] }) {
     const puzzle = state.custom[id]
     if (!puzzle) return
-    if (patch.title !== undefined) puzzle.title = patch.title.slice(0, MAX_TITLE_LENGTH)
+    if (patch.title !== undefined) puzzle.title = truncateTitle(patch.title)
     if (patch.rows && patch.rows.join() !== puzzle.rows.join()) {
       puzzle.rows = [...patch.rows]
       delete puzzle.bestSeconds

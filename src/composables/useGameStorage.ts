@@ -13,6 +13,8 @@ import type {
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
+/** Random puzzle seeds remembered per size to ignore replays. */
+export const RECENT_SEEDS = 50
 
 export type { GameData } from '@/types/game'
 
@@ -69,7 +71,9 @@ function parseProgress(raw: unknown): SavedProgress | null {
     !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
     !isSeconds(raw.elapsedSeconds) ||
     typeof raw.updatedAt !== 'string' ||
-    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed))
+    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed)) ||
+    (raw.requireMarkingEmptyCells !== undefined &&
+      typeof raw.requireMarkingEmptyCells !== 'boolean')
   ) {
     return null
   }
@@ -77,6 +81,7 @@ function parseProgress(raw: unknown): SavedProgress | null {
     cells: [...(raw.cells as string[])],
     elapsedSeconds: Math.floor(raw.elapsedSeconds),
     ...(raw.hintsUsed ? { hintsUsed: Math.floor(raw.hintsUsed as number) } : {}),
+    ...(raw.requireMarkingEmptyCells === true ? { requireMarkingEmptyCells: true } : {}),
     updatedAt: raw.updatedAt,
   }
 }
@@ -84,8 +89,12 @@ function parseProgress(raw: unknown): SavedProgress | null {
 function parseRandomStats(raw: unknown): RandomStats | null {
   if (!isObject(raw) || !isSeconds(raw.completed)) return null
   if (raw.bestSeconds !== undefined && !isSeconds(raw.bestSeconds)) return null
+  const recent = Array.isArray(raw.recentSeeds)
+    ? raw.recentSeeds.filter((s): s is number => Number.isInteger(s) && (s as number) >= 0)
+    : []
   return {
     completed: Math.floor(raw.completed),
+    ...(recent.length > 0 ? { recentSeeds: recent.slice(-RECENT_SEEDS) } : {}),
     ...(raw.bestSeconds !== undefined
       ? { bestSeconds: Math.floor(raw.bestSeconds as number) }
       : {}),

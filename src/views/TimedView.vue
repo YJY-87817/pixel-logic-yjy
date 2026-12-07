@@ -46,6 +46,7 @@ function complete({ elapsedSeconds }: { elapsedSeconds: number; hintsUsed: numbe
     :time-limit="limit"
     :allow-hints="false"
     :autosave="false"
+    :allow-restart="false"
   />
   <MessagePage v-else title="找不到題目" :to="{ name: 'challenge' }" link-text="回挑戰模式">
     這個限時題目的網址不正確。
