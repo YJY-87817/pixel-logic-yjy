@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getColumn } from '@/algorithms/clueGenerator'
 import { isLineSatisfied } from '@/algorithms/hints'
 import type { CellAction, CellState, Clues, InputMode } from '@/types/game'
@@ -15,6 +15,8 @@ const props = defineProps<{
   cursor: { row: number; col: number }
   mode: InputMode
   disabled: boolean
+  /** "Move" mode: touches scroll the board instead of painting. */
+  panning?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -27,9 +29,46 @@ const emit = defineEmits<{
   strokeEnd: []
   move: [dRow: number, dCol: number]
   toggleMode: []
+  /** Whether the board is larger than the screen, so "move" mode is useful. */
+  oversized: [value: boolean]
 }>()
 
 const gridEl = ref<HTMLElement>()
+const scrollEl = ref<HTMLElement>()
+
+/**
+ * On touch screens the board needs "move" mode when it is wider than its area or taller
+ * than most of the screen: painting blocks touch scrolling on the board.
+ */
+let lastOversized: boolean | null = null
+function measure() {
+  const el = scrollEl.value
+  if (!el) return
+  // Mouse users scroll with the wheel or scrollbar; only touch needs a separate mode.
+  const touch = window.matchMedia?.('(any-pointer: coarse)').matches ?? false
+  const oversized =
+    touch &&
+    (el.scrollWidth > el.clientWidth + 1 ||
+      el.getBoundingClientRect().height > window.innerHeight * 0.75)
+  if (oversized !== lastOversized) {
+    lastOversized = oversized
+    emit('oversized', oversized)
+  }
+}
+
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', measure)
+  if (typeof ResizeObserver !== 'undefined' && scrollEl.value) {
+    resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(scrollEl.value)
+  }
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measure)
+  resizeObserver?.disconnect()
+})
 const height = computed(() => props.board.length)
 const width = computed(() => props.board[0]?.length ?? 0)
 /** Lines whose filled cells match their clue; their clues are dimmed. */
@@ -49,7 +88,7 @@ const maxRowClues = computed(() => Math.max(1, ...props.clues.rows.map((l) => l.
 const boardStyle = computed(() => ({
   '--cols': width.value,
   '--rows': height.value,
-  '--cell': `clamp(16px, calc((min(100vw, 760px) - 2rem) / ${width.value + maxRowClues.value * 0.75 + 0.5}), 40px)`,
+  '--cell': `clamp(16px, calc((min(100vw, 860px) - 2rem) / ${width.value + maxRowClues.value * 0.75 + 0.5}), 40px)`,
   '--clue-font': 'max(11px, calc(var(--cell) * 0.5))',
 }))
 
@@ -70,7 +109,7 @@ const pointerIdOf = (event: PointerEvent) => event.pointerId ?? 0
  * the right button always marks. Holding and dragging paints along a row or column.
  */
 function onPointerDown(event: PointerEvent) {
-  if (props.disabled || activePointer !== null) return
+  if (props.disabled || props.panning || activePointer !== null) return
   if (event.button !== 0 && event.button !== 2) return
   const cell = cellFromElement(event.target)
   if (!cell) return
@@ -147,7 +186,7 @@ async function focusCursor() {
 </script>
 
 <template>
-  <div class="board-scroll">
+  <div ref="scrollEl" class="board-scroll">
     <div class="board" :style="boardStyle">
       <div class="corner" aria-hidden="true"></div>
       <ColumnClues :clues="clues.columns" :active-col="cursor.col" :satisfied="satisfiedColumns" />
@@ -155,6 +194,7 @@ async function focusCursor() {
       <div
         ref="gridEl"
         class="cells"
+        :class="{ panning }"
         role="grid"
         :aria-label="`${width} × ${height} 棋盤`"
         :aria-disabled="disabled || undefined"
@@ -194,6 +234,11 @@ async function focusCursor() {
   grid-template-rows: auto auto;
   width: max-content;
   margin-inline: auto;
+}
+
+.cells.panning {
+  touch-action: pan-x pan-y;
+  cursor: grab;
 }
 
 .cells {

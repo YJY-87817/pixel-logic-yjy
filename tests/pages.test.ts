@@ -5,6 +5,7 @@ import type { Component } from 'vue'
 import { readStorage } from '@/composables/useGameStorage'
 import { useProgress } from '@/composables/useProgress'
 import { useSettings } from '@/composables/useSettings'
+import { puzzles } from '@/data/puzzles'
 import { routes } from '@/router'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
@@ -42,7 +43,7 @@ describe('HomeView', () => {
     useProgress().recordCompletion('p01', 10)
     const w = await mountPage(HomeView, '/')
     expect(w.get('nav a').attributes('href')).toBe('/play/p02')
-    expect(w.text()).toContain('已完成 1 / 6')
+    expect(w.text()).toContain(`已完成 1 / ${puzzles.length}`)
   })
 })
 
@@ -50,8 +51,9 @@ describe('LevelSelectView', () => {
   it('groups by difficulty and locks later groups', async () => {
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.findAll('h2').map((h) => h.text().split(' ')[0])).toEqual(['簡單', '普通', '困難'])
-    expect(w.findAll('.level-card.locked')).toHaveLength(4)
-    expect(w.findAll('a.level-card')).toHaveLength(2)
+    const easy = puzzles.filter((p) => p.difficulty === 'easy').length
+    expect(w.findAll('a.level-card')).toHaveLength(easy)
+    expect(w.findAll('.level-card.locked')).toHaveLength(puzzles.length - easy)
     expect(w.text()).toContain('完成任 1 個「簡單」關卡後解鎖')
   })
 
@@ -66,7 +68,8 @@ describe('LevelSelectView', () => {
     expect(cards[0]!.find('svg[role="img"]').exists()).toBe(true)
     expect(cards[1]!.text()).toContain('進行中')
     expect(cards[1]!.text()).not.toContain('菱形')
-    expect(w.findAll('.level-card.locked')).toHaveLength(2)
+    const hard = puzzles.filter((p) => p.difficulty === 'hard').length
+    expect(w.findAll('.level-card.locked')).toHaveLength(hard)
   })
 })
 
