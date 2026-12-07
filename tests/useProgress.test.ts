@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { readStorage, reloadGameStorage, STORAGE_KEY } from '@/composables/useGameStorage'
+import { useProgress } from '@/composables/useProgress'
+import { useSettings } from '@/composables/useSettings'
+import { getPuzzleById } from '@/data/puzzles'
+import type { Board } from '@/types/game'
+
+const p01 = getPuzzleById('p01')!
+const p03 = getPuzzleById('p03')!
+const boardWith = (cell: 'filled' | 'marked'): Board =>
+  Array.from({ length: 5 }, (_, r) =>
+    Array.from({ length: 5 }, (_, c) => (r === 0 && c === 0 ? cell : 'unknown')),
+  )
+
+describe('useProgress', () => {
+  it('saves and restores an unfinished game', () => {
+    const { saveProgress, loadProgress, continuePuzzleId, statusOf } = useProgress()
+    saveProgress('p01', boardWith('filled'), 12.7)
+    expect(continuePuzzleId.value).toBe('p01')
+    expect(statusOf(p01)).toBe('inProgress')
+
+    reloadGameStorage()
+    const restored = useProgress().loadProgress(p01)
+    expect(restored?.elapsedSeconds).toBe(12)
+    expect(restored?.board[0]![0]).toBe('filled')
+    expect(loadProgress(p01)).not.toBeNull()
+  })
+
+  it('removes the save when the board is cleared', () => {
+    const { saveProgress, progress, continuePuzzleId } = useProgress()
+    saveProgress('p01', boardWith('marked'), 3)
+    saveProgress(
+      'p01',
+      boardWith('filled').map((r) => r.map(() => 'unknown')),
+      5,
+    )
+    expect(progress.value.p01).toBeUndefined()
+    expect(continuePuzzleId.value).toBeNull()
+  })
+
+  it('drops a save that no longer fits the puzzle', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        progress: { p01: { cells: ['#'], elapsedSeconds: 1, updatedAt: 'x' } },
+      }),
+    )
+    reloadGameStorage()
+    const { loadProgress, progress } = useProgress()
+    expect(loadProgress(p01)).toBeNull()
+    expect(progress.value.p01).toBeUndefined()
+    expect(readStorage(localStorage).data.progress.p01).toBeUndefined()
+  })
+
+  it('records completions, keeps the best time and clears the save', () => {
+    const { saveProgress, recordCompletion, records, progress, statusOf } = useProgress()
+    saveProgress('p01', boardWith('filled'), 30)
+    expect(recordCompletion('p01', 40)).toEqual({ isNewBest: false })
+    const first = records.value.p01!
+    expect(first.bestSeconds).toBe(40)
+    expect(progress.value.p01).toBeUndefined()
+    expect(statusOf(p01)).toBe('completed')
+
+    expect(recordCompletion('p01', 50)).toEqual({ isNewBest: false })
+    expect(records.value.p01!.bestSeconds).toBe(40)
+    expect(recordCompletion('p01', 25)).toEqual({ isNewBest: true })
+    expect(records.value.p01).toEqual({ bestSeconds: 25, completedAt: first.completedAt })
+  })
+
+  it('unlocks normal puzzles after an easy one is completed', () => {
+    const { recordCompletion, statusOf } = useProgress()
+    expect(statusOf(p03)).toBe('locked')
+    recordCompletion('p01', 10)
+    expect(statusOf(p03)).toBe('new')
+  })
+
+  it('clears all progress but keeps settings', () => {
+    useSettings().updateSettings({ showTimer: false })
+    const { saveProgress, recordCompletion, clearAllProgress, records, progress, completedCount } =
+      useProgress()
+    recordCompletion('p01', 10)
+    saveProgress('p02', boardWith('filled'), 3)
+    expect(completedCount.value).toBe(1)
+    clearAllProgress()
+    expect(records.value).toEqual({})
+    expect(progress.value).toEqual({})
+    const stored = readStorage(localStorage).data
+    expect(stored.records).toEqual({})
+    expect(stored.lastPlayedId).toBeNull()
+    expect(stored.settings.showTimer).toBe(false)
+  })
+})
+
+describe('useSettings', () => {
+  it('applies defaults and saves only changed values', () => {
+    const { settings, updateSettings } = useSettings()
+    expect(settings.value.showTimer).toBe(true)
+    expect(settings.value.requireMarkingEmptyCells).toBe(false)
+    updateSettings({ requireMarkingEmptyCells: true })
+    expect(settings.value.requireMarkingEmptyCells).toBe(true)
+    expect(readStorage(localStorage).data.settings).toEqual({ requireMarkingEmptyCells: true })
+  })
+})

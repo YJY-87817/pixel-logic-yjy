@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useNonogram } from '@/composables/useNonogram'
 import { parsePuzzleSource } from '@/data/puzzleLoader'
+import type { Board } from '@/types/game'
 
 const puzzle = parsePuzzleSource({
   id: 't',
@@ -180,6 +181,73 @@ describe('useNonogram', () => {
       game.endStroke()
       game.continueStroke(1, 4)
       expect(row(game, 1)).toBe('#....')
+    })
+  })
+
+  describe('restore and callbacks', () => {
+    it('continues from a saved board and time', () => {
+      const game = useNonogram(puzzle, {
+        initialBoard: [
+          ['filled', 'unknown'],
+          ['unknown', 'unknown'],
+        ],
+        initialElapsedSeconds: 30,
+      })
+      expect(game.board.value[0]![0]).toBe('filled')
+      expect(game.elapsedSeconds.value).toBe(30)
+      game.applyAction(1, 1, 'fill')
+      expect(game.completed.value).toBe(true)
+      expect(game.elapsedSeconds.value).toBe(30)
+    })
+
+    it('ignores a saved board of the wrong size or one already solved', () => {
+      const wrong = useNonogram(puzzle, { initialBoard: [['filled']], initialElapsedSeconds: 9 })
+      expect(wrong.filledCount.value).toBe(0)
+      expect(wrong.elapsedSeconds.value).toBe(0)
+      const solved = useNonogram(puzzle, {
+        initialBoard: [
+          ['filled', 'unknown'],
+          ['unknown', 'filled'],
+        ],
+      })
+      expect(solved.filledCount.value).toBe(0)
+      expect(solved.completed.value).toBe(false)
+    })
+
+    it('does not share the saved board', () => {
+      const initialBoard: Board = [
+        ['marked', 'unknown'],
+        ['unknown', 'unknown'],
+      ]
+      const game = useNonogram(puzzle, { initialBoard })
+      game.applyAction(0, 1, 'fill')
+      expect(initialBoard[0]![1]).toBe('unknown')
+    })
+
+    it('calls onChange once per changing stroke and onComplete once', () => {
+      const onChange = vi.fn()
+      const onComplete = vi.fn()
+      const game = useNonogram(puzzle, { onChange, onComplete })
+      game.applyAction(0, 0, 'fill')
+      expect(onChange).toHaveBeenCalledTimes(1)
+      game.startStroke(0, 1, 'mark')
+      game.endStroke()
+      expect(onChange).toHaveBeenCalledTimes(2)
+      // A stroke that changes nothing does not report a change.
+      game.startStroke(5, 5, 'fill')
+      game.endStroke()
+      expect(onChange).toHaveBeenCalledTimes(2)
+
+      vi.advanceTimersByTime(4000)
+      game.applyAction(1, 1, 'fill')
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete).toHaveBeenCalledWith(4)
+      expect(onChange).toHaveBeenCalledTimes(2)
+      game.applyAction(1, 1, 'fill')
+      expect(onComplete).toHaveBeenCalledTimes(1)
+
+      game.reset()
+      expect(onChange).toHaveBeenCalledTimes(3)
     })
   })
 })

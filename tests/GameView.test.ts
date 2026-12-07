@@ -1,30 +1,35 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import GameView from '@/views/GameView.vue'
-import HomeView from '@/views/HomeView.vue'
+import { useProgress } from '@/composables/useProgress'
+import { useSettings } from '@/composables/useSettings'
 import { getPuzzleById } from '@/data/puzzles'
+import { routes } from '@/router'
+import GameView from '@/views/GameView.vue'
 
 async function mountGame(id: string) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', name: 'home', component: HomeView },
-      { path: '/play/:id', name: 'game', component: GameView, props: true },
-    ],
-  })
+  const router = createRouter({ history: createMemoryHistory(), routes })
   await router.push(`/play/${id}`)
   const w = mount(GameView, { props: { id }, global: { plugins: [router] } })
   await flushPromises()
   return w
 }
+type Wrapper = Awaited<ReturnType<typeof mountGame>>
 
 /** Press and release on a cell, as a click or tap does. */
-async function tap(w: Awaited<ReturnType<typeof mountGame>>, r: number, c: number) {
+async function tap(w: Wrapper, r: number, c: number) {
   await w.get(`[data-row="${r}"][data-col="${c}"]`).trigger('pointerdown', { button: 0 })
   window.dispatchEvent(new MouseEvent('pointerup'))
   await w.vm.$nextTick()
 }
+
+async function solve(w: Wrapper, id: string) {
+  for (const [r, row] of getPuzzleById(id)!.solution.entries()) {
+    for (const [c, filled] of row.entries()) if (filled) await tap(w, r, c)
+  }
+}
+
+const button = (w: Wrapper, text: string) => w.findAll('button').find((b) => b.text() === text)!
 
 describe('GameView', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -44,44 +49,88 @@ describe('GameView', () => {
 
   it('hides the puzzle title until it is solved', async () => {
     const w = await mountGame('p01')
-    const title = getPuzzleById('p01')!.title
     expect(w.get('h1').text()).toBe('關卡 1')
-    expect(w.text()).not.toContain(title)
+    expect(w.text()).not.toContain(getPuzzleById('p01')!.title)
   })
 
-  it('shows the result exactly once when solved and locks the board', async () => {
+  it('shows the result exactly once when solved, records it and locks the board', async () => {
     const w = await mountGame('p01')
-    const { solution, title } = getPuzzleById('p01')!
-    for (const [r, row] of solution.entries()) {
-      for (const [c, filled] of row.entries()) {
-        if (filled) await tap(w, r, c)
-      }
-    }
+    await solve(w, 'p01')
     expect(w.findAll('#result-title')).toHaveLength(1)
-    expect(w.text()).toContain('完成')
-    expect(w.text()).toContain('下一關')
-    expect(w.get('h1').text()).toBe(title)
+    expect(w.get('h1').text()).toBe(getPuzzleById('p01')!.title)
+    expect(useProgress().records.value.p01).toBeDefined()
+    expect(useProgress().progress.value.p01).toBeUndefined()
+    // The next easy puzzle is offered.
+    expect(w.get('a.btn-primary').attributes('href')).toContain('/play/p02')
 
     await tap(w, 0, 1)
     expect(w.get('[data-row="0"][data-col="1"]').classes()).toContain('filled')
     expect(w.findAll('#result-title')).toHaveLength(1)
 
-    await w
-      .findAll('button')
-      .find((b) => b.text() === '再玩一次')!
-      .trigger('click')
+    await button(w, '再玩一次').trigger('click')
     expect(w.find('#result-title').exists()).toBe(false)
     expect(w.findAll('.cell.filled')).toHaveLength(0)
   })
 
-  it('reset clears the board', async () => {
+  it('announces a new best time', async () => {
+    useProgress().recordCompletion('p01', 999)
+    const w = await mountGame('p01')
+    await solve(w, 'p01')
+    expect(w.text()).toContain('新紀錄')
+  })
+
+  it('reset clears the board and its save', async () => {
     const w = await mountGame('p01')
     await tap(w, 2, 2)
-    expect(w.findAll('.cell.filled')).toHaveLength(1)
-    await w
-      .findAll('button')
-      .find((b) => b.text() === '重置')!
-      .trigger('click')
+    expect(useProgress().progress.value.p01).toBeDefined()
+    await button(w, '重置').trigger('click')
     expect(w.findAll('.cell.filled')).toHaveLength(0)
+    expect(useProgress().progress.value.p01).toBeUndefined()
+  })
+
+  it('saves after each action and restores the board and time', async () => {
+    const w = await mountGame('p01')
+    await tap(w, 2, 2)
+    vi.advanceTimersByTime(5000)
+    await tap(w, 0, 0)
+    w.unmount()
+
+    const saved = useProgress().progress.value.p01!
+    expect(saved.cells[2]).toBe('..#..')
+    expect(saved.elapsedSeconds).toBe(5)
+    expect(useProgress().continuePuzzleId.value).toBe('p01')
+
+    const again = await mountGame('p01')
+    expect(again.findAll('.cell.filled')).toHaveLength(2)
+    expect(again.get('.timer').text()).toBe('00:05')
+  })
+
+  it('saves the time when the tab is hidden', async () => {
+    const w = await mountGame('p01')
+    await tap(w, 2, 2)
+    vi.advanceTimersByTime(7000)
+    window.dispatchEvent(new Event('pagehide'))
+    expect(useProgress().progress.value.p01!.elapsedSeconds).toBe(7)
+    w.unmount()
+  })
+
+  it('blocks locked puzzles', async () => {
+    const w = await mountGame('p03')
+    expect(w.text()).toContain('尚未解鎖')
+    expect(w.find('[role="grid"]').exists()).toBe(false)
+  })
+
+  it('hides the timer when the setting is off', async () => {
+    useSettings().updateSettings({ showTimer: false })
+    const w = await mountGame('p01')
+    expect(w.find('.timer').exists()).toBe(false)
+  })
+
+  it('uses the mark-all rule when it is on', async () => {
+    useSettings().updateSettings({ requireMarkingEmptyCells: true })
+    const w = await mountGame('p01')
+    await solve(w, 'p01')
+    expect(w.find('#result-title').exists()).toBe(false)
+    expect(w.text()).toContain('需標記空白格')
   })
 })

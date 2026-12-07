@@ -3,6 +3,16 @@ import { createEmptyBoard, createStroke, paintCell, type Stroke } from '@/algori
 import { generateClues } from '@/algorithms/clueGenerator'
 import { isSolved } from '@/algorithms/puzzleValidator'
 import type { Board, CellAction, InputMode, PuzzleDefinition, SolveOptions } from '@/types/game'
+
+export interface NonogramOptions extends SolveOptions {
+  /** Saved board to continue from. Ignored if its size does not match or it is already solved. */
+  initialBoard?: Board
+  initialElapsedSeconds?: number
+  /** Called after a stroke, reset or other change to the board, for saving. */
+  onChange?: () => void
+  /** Called once when the puzzle is solved, with the final time in seconds. */
+  onComplete?: (elapsedSeconds: number) => void
+}
 import { useGameTimer } from './useGameTimer'
 
 export interface CursorPosition {
@@ -22,13 +32,17 @@ interface ActiveStroke extends Stroke {
  * Every input (mouse, touch, keyboard) goes through the stroke actions:
  * a click or key press is a stroke of one cell.
  */
-export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions = {}) {
+export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions = {}) {
+  const solveOptions: SolveOptions = {
+    requireMarkingEmptyCells: options.requireMarkingEmptyCells,
+  }
   const clues = generateClues(puzzle.solution)
-  const board = ref<Board>(createEmptyBoard(puzzle.width, puzzle.height))
+  const restored = usableInitialBoard(puzzle, options.initialBoard, solveOptions)
+  const board = ref<Board>(restored ?? createEmptyBoard(puzzle.width, puzzle.height))
   const mode = ref<InputMode>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
-  const timer = useGameTimer()
+  const timer = useGameTimer(restored ? (options.initialElapsedSeconds ?? 0) : 0)
 
   const filledCount = computed(() => board.value.flat().filter((c) => c === 'filled').length)
 
@@ -41,6 +55,8 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     col < puzzle.width
 
   let stroke: ActiveStroke | null = null
+  /** Whether the current stroke changed any cell, so `onChange` fires only when needed. */
+  let changed = false
 
   /** Change one cell with the active stroke, then check for completion. */
   function paint(row: number, col: number) {
@@ -50,16 +66,19 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     if (next === line[col]) return
     line[col] = next
     timer.start()
+    changed = true
     if (isSolved(board.value, puzzle.solution, solveOptions)) {
       completed.value = true
       timer.stop()
       stroke = null
+      options.onComplete?.(timer.elapsedSeconds.value)
     }
   }
 
   /** Begin a drag on a cell; the cell itself changes immediately. */
   function startStroke(row: number, col: number, action: CellAction) {
     if (completed.value || !inBounds(row, col)) return
+    changed = false
     stroke = {
       ...createStroke(board.value[row]![col]!, action),
       start: { row, col },
@@ -95,10 +114,16 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     }
     if (stroke) stroke.last = target
     cursor.value = target
+    // The stroke may have ended by completing the puzzle.
+    if (!stroke && changed) endStroke()
   }
 
   function endStroke() {
     stroke = null
+    if (!changed) return
+    changed = false
+    // A finishing stroke reports through onComplete instead.
+    if (!completed.value) options.onChange?.()
   }
 
   /** Apply an action to one cell. Ignored once the puzzle is completed or out of bounds. */
@@ -138,6 +163,7 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     board.value = createEmptyBoard(puzzle.width, puzzle.height)
     completed.value = false
     timer.reset()
+    options.onChange?.()
   }
 
   return {
@@ -160,4 +186,20 @@ export function useNonogram(puzzle: PuzzleDefinition, solveOptions: SolveOptions
     toggleMode,
     reset,
   }
+}
+
+function usableInitialBoard(
+  puzzle: PuzzleDefinition,
+  board: Board | undefined,
+  solveOptions: SolveOptions,
+): Board | null {
+  if (
+    !board ||
+    board.length !== puzzle.height ||
+    board.some((row) => row.length !== puzzle.width) ||
+    isSolved(board, puzzle.solution, solveOptions)
+  ) {
+    return null
+  }
+  return board.map((row) => [...row])
 }

@@ -1,17 +1,97 @@
-import type { GameSettings, Theme } from '@/types/game'
+import { reactive, toRaw } from 'vue'
+import type { GameSettings, PuzzleRecord, SavedProgress } from '@/types/game'
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
 
-interface StoredData {
-  schemaVersion: number
+/** Everything the game keeps in the browser. Settings only hold values the player chose. */
+export interface GameData {
   settings: Partial<GameSettings>
+  records: Record<string, PuzzleRecord>
+  progress: Record<string, SavedProgress>
+  lastPlayedId: string | null
 }
 
-const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark'
+export interface ParsedData {
+  data: GameData
+  /** False when the stored data is from a newer schema: it is left untouched. */
+  writable: boolean
+}
+
+export function emptyData(): GameData {
+  return { settings: {}, records: {}, progress: {}, lastPlayedId: null }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const isSeconds = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
+
+function parseSettings(raw: unknown): Partial<GameSettings> {
+  if (!isObject(raw)) return {}
+  const settings: Partial<GameSettings> = {}
+  if (raw.theme === 'light' || raw.theme === 'dark') settings.theme = raw.theme
+  if (typeof raw.showTimer === 'boolean') settings.showTimer = raw.showTimer
+  if (typeof raw.requireMarkingEmptyCells === 'boolean') {
+    settings.requireMarkingEmptyCells = raw.requireMarkingEmptyCells
+  }
+  return settings
+}
+
+function parseRecord(raw: unknown): PuzzleRecord | null {
+  if (!isObject(raw) || !isSeconds(raw.bestSeconds) || typeof raw.completedAt !== 'string') {
+    return null
+  }
+  return { bestSeconds: Math.floor(raw.bestSeconds), completedAt: raw.completedAt }
+}
+
+function parseProgress(raw: unknown): SavedProgress | null {
+  if (
+    !isObject(raw) ||
+    !Array.isArray(raw.cells) ||
+    !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
+    !isSeconds(raw.elapsedSeconds) ||
+    typeof raw.updatedAt !== 'string'
+  ) {
+    return null
+  }
+  return {
+    cells: [...(raw.cells as string[])],
+    elapsedSeconds: Math.floor(raw.elapsedSeconds),
+    updatedAt: raw.updatedAt,
+  }
+}
+
+/** Keep only the entries that parse; one bad entry does not discard the rest. */
+function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
+  const result: Record<string, T> = {}
+  if (!isObject(raw)) return result
+  for (const [id, value] of Object.entries(raw)) {
+    const parsed = parse(value)
+    if (parsed) result[id] = parsed
+  }
+  return result
+}
+
+/** Validate stored data of unknown shape. Anything unusable falls back to empty data. */
+export function parseData(raw: unknown): ParsedData {
+  if (!isObject(raw) || typeof raw.schemaVersion !== 'number') {
+    return { data: emptyData(), writable: true }
+  }
+  if (raw.schemaVersion > SCHEMA_VERSION) return { data: emptyData(), writable: false }
+  if (raw.schemaVersion !== SCHEMA_VERSION) return { data: emptyData(), writable: true }
+  return {
+    data: {
+      settings: parseSettings(raw.settings),
+      records: parseEntries(raw.records, parseRecord),
+      progress: parseEntries(raw.progress, parseProgress),
+      lastPlayedId: typeof raw.lastPlayedId === 'string' ? raw.lastPlayedId : null,
+    },
+    writable: true,
+  }
+}
 
 /** LocalStorage, or `null` when the browser blocks it (e.g. some private modes). */
-function defaultStorage(): Storage | null {
+export function defaultStorage(): Storage | null {
   try {
     return globalThis.localStorage ?? null
   } catch {
@@ -19,50 +99,46 @@ function defaultStorage(): Storage | null {
   }
 }
 
-/** Parsed data, or `null` when missing, unreadable, malformed or from another schema version. */
-function readData(storage: Storage | null): StoredData | null {
-  if (!storage) return null
+export function readStorage(storage: Storage | null): ParsedData {
+  if (!storage) return { data: emptyData(), writable: false }
   try {
     const raw = storage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const data: unknown = JSON.parse(raw)
-    if (
-      typeof data !== 'object' ||
-      data === null ||
-      (data as StoredData).schemaVersion !== SCHEMA_VERSION ||
-      typeof (data as StoredData).settings !== 'object' ||
-      (data as StoredData).settings === null
-    ) {
-      return null
-    }
-    return data as StoredData
+    return raw ? parseData(JSON.parse(raw)) : { data: emptyData(), writable: true }
   } catch {
-    return null
+    return { data: emptyData(), writable: true }
   }
 }
 
-/** Saved settings. Fields that are missing or invalid are left out, so callers apply defaults. */
-export function loadSettings(storage: Storage | null = defaultStorage()): Partial<GameSettings> {
-  const settings = readData(storage)?.settings ?? {}
-  return isTheme(settings.theme) ? { theme: settings.theme } : {}
-}
-
-/** Merge and save settings. Returns false when storage is unavailable or full. */
-export function saveSettings(
-  patch: Partial<GameSettings>,
-  storage: Storage | null = defaultStorage(),
-): boolean {
+/** Returns false when storage is unavailable or full. */
+export function writeStorage(storage: Storage | null, data: GameData): boolean {
   if (!storage) return false
-  const current = readData(storage)
-  const data: StoredData = {
-    ...current,
-    schemaVersion: SCHEMA_VERSION,
-    settings: { ...current?.settings, ...patch },
-  }
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(data))
+    storage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...data }))
     return true
   } catch {
     return false
   }
+}
+
+const storage = defaultStorage()
+const initial = readStorage(storage)
+const state = reactive<GameData>(initial.data)
+let writable = initial.writable
+
+/**
+ * App-wide saved data, loaded once. Change `state`, then call `persist()`.
+ * Without working storage the game still runs; changes just are not kept.
+ */
+export function useGameStorage() {
+  return {
+    state,
+    persist: () => writable && writeStorage(storage, toRaw(state)),
+  }
+}
+
+/** Re-read storage into the shared state. Used by tests and after external changes. */
+export function reloadGameStorage() {
+  const parsed = readStorage(storage)
+  Object.assign(state, parsed.data)
+  writable = parsed.writable
 }

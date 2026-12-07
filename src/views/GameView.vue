@@ -1,39 +1,90 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { findNextPuzzle, isUnlocked, UNLOCK_REQUIREMENT } from '@/algorithms/progression'
 import GameBoard from '@/components/GameBoard.vue'
 import GameResult from '@/components/GameResult.vue'
 import GameToolbar from '@/components/GameToolbar.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
+import { useProgress } from '@/composables/useProgress'
+import { useSettings } from '@/composables/useSettings'
 import { getPuzzleById, puzzles } from '@/data/puzzles'
+import { DIFFICULTY_LABEL } from '@/data/labels'
 
 const props = defineProps<{ id: string }>()
 
+const { settings } = useSettings()
+const progress = useProgress()
+
 // The route view is keyed by path, so the puzzle never changes during this component's life.
 const puzzle = getPuzzleById(props.id)
-const game = puzzle ? useNonogram(puzzle) : null
-
 const index = puzzles.findIndex((p) => p.id === props.id)
-const nextPuzzleId = puzzles[index + 1]?.id
+const locked = puzzle ? !isUnlocked(puzzle, puzzles, progress.records.value) : false
+const isNewBest = ref(false)
+
+// The win rule is fixed for this game, so changing the setting never alters a game in play.
+const saved = puzzle && !locked ? progress.loadProgress(puzzle) : null
+const game =
+  puzzle && !locked
+    ? useNonogram(puzzle, {
+        requireMarkingEmptyCells: settings.value.requireMarkingEmptyCells,
+        initialBoard: saved?.board,
+        initialElapsedSeconds: saved?.elapsedSeconds,
+        onChange: () => save(),
+        onComplete: (seconds) => {
+          isNewBest.value = progress.recordCompletion(puzzle.id, seconds).isNewBest
+        },
+      })
+    : null
+
+function save() {
+  if (!puzzle || !game || game.completed.value) return
+  progress.saveProgress(puzzle.id, game.board.value, game.elapsedSeconds.value)
+}
+
+/** Keep the elapsed time when the tab is hidden or closed. */
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden') save()
+}
+
+onMounted(() => {
+  window.addEventListener('pagehide', save)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', save)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  save()
+})
+
+const nextPuzzleId = computed(() =>
+  game?.completed.value ? findNextPuzzle(props.id, puzzles, progress.records.value)?.id : undefined,
+)
 
 /** The title gives the picture away, so it is shown only after the puzzle is solved. */
 const heading = computed(() => {
-  if (!puzzle || !game) return '找不到關卡'
-  return game.completed.value ? puzzle.title : `關卡 ${index + 1}`
+  if (!puzzle) return '找不到關卡'
+  return game?.completed.value ? puzzle.title : `關卡 ${index + 1}`
+})
+
+const unlockHint = computed(() => {
+  const required = puzzle && UNLOCK_REQUIREMENT[puzzle.difficulty]
+  return required ? `完成任 1 個「${DIFFICULTY_LABEL[required]}」關卡後解鎖。` : ''
 })
 </script>
 
 <template>
   <div class="game-page">
     <header class="game-header">
-      <RouterLink class="btn" :to="{ name: 'home' }" aria-label="返回首頁">
-        <span aria-hidden="true">←</span><span class="back-text">返回</span>
+      <RouterLink class="btn" :to="{ name: 'levels' }" aria-label="返回關卡選擇">
+        <span aria-hidden="true">←</span><span class="back-text">關卡</span>
       </RouterLink>
       <h1>{{ heading }}</h1>
       <div class="header-end">
-        <span v-if="game" class="timer" aria-label="經過時間">
+        <span v-if="game && settings.showTimer" class="timer" aria-label="經過時間">
           {{ formatDuration(game.elapsedSeconds.value) }}
         </span>
         <ThemeToggle />
@@ -41,7 +92,10 @@ const heading = computed(() => {
     </header>
 
     <main v-if="puzzle && game" class="game-main">
-      <p class="meta">{{ puzzle.width }} × {{ puzzle.height }}</p>
+      <p class="meta">
+        {{ puzzle.width }} × {{ puzzle.height }} · {{ DIFFICULTY_LABEL[puzzle.difficulty] }}
+        <template v-if="settings.requireMarkingEmptyCells"> · 需標記空白格</template>
+      </p>
 
       <GameBoard
         :board="game.board.value"
@@ -62,6 +116,8 @@ const heading = computed(() => {
           v-if="game.completed.value"
           :title="puzzle.title"
           :elapsed-seconds="game.elapsedSeconds.value"
+          :best-seconds="progress.records.value[puzzle.id]?.bestSeconds"
+          :is-new-best="isNewBest"
           :next-puzzle-id="nextPuzzleId"
           @restart="game.reset"
         />
@@ -76,13 +132,18 @@ const heading = computed(() => {
 
       <p class="hint">
         滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式。
+        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式。進度會自動保存。
       </p>
+    </main>
+
+    <main v-else-if="puzzle && locked" class="game-main">
+      <p><span aria-hidden="true">🔒</span> 這個關卡尚未解鎖。{{ unlockHint }}</p>
+      <RouterLink class="btn btn-primary" :to="{ name: 'levels' }">回關卡選擇</RouterLink>
     </main>
 
     <main v-else class="game-main">
       <p>找不到這個關卡。</p>
-      <RouterLink class="btn btn-primary" :to="{ name: 'home' }">回首頁</RouterLink>
+      <RouterLink class="btn btn-primary" :to="{ name: 'levels' }">回關卡選擇</RouterLink>
     </main>
   </div>
 </template>

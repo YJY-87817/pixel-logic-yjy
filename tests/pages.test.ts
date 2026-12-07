@@ -1,0 +1,106 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import type { Component } from 'vue'
+import { readStorage } from '@/composables/useGameStorage'
+import { useProgress } from '@/composables/useProgress'
+import { useSettings } from '@/composables/useSettings'
+import { routes } from '@/router'
+import HomeView from '@/views/HomeView.vue'
+import LevelSelectView from '@/views/LevelSelectView.vue'
+import SettingsView from '@/views/SettingsView.vue'
+
+async function mountPage(component: Component, path: string) {
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  await router.push(path)
+  const w = mount(component, { global: { plugins: [router] } })
+  await flushPromises()
+  return w
+}
+const somethingFilled = Array.from({ length: 5 }, (_, r) =>
+  Array.from({ length: 5 }, (_, c) => (r + c === 0 ? ('filled' as const) : ('unknown' as const))),
+)
+
+describe('HomeView', () => {
+  it('offers start, level select and settings, without continue on a fresh start', async () => {
+    const w = await mountPage(HomeView, '/')
+    const links = w.findAll('nav a').map((a) => a.text())
+    expect(links).toEqual(['開始遊戲', '關卡選擇', '設定'])
+    expect(w.get('nav a').attributes('href')).toBe('/play/p01')
+  })
+
+  it('offers to continue the last unfinished game', async () => {
+    useProgress().saveProgress('p02', somethingFilled, 4)
+    const w = await mountPage(HomeView, '/')
+    const first = w.get('nav a')
+    expect(first.text()).toContain('繼續遊戲（關卡 2）')
+    expect(first.attributes('href')).toBe('/play/p02')
+  })
+
+  it('starts from the first unfinished puzzle', async () => {
+    useProgress().recordCompletion('p01', 10)
+    const w = await mountPage(HomeView, '/')
+    expect(w.get('nav a').attributes('href')).toBe('/play/p02')
+    expect(w.text()).toContain('已完成 1 / 6')
+  })
+})
+
+describe('LevelSelectView', () => {
+  it('groups by difficulty and locks later groups', async () => {
+    const w = await mountPage(LevelSelectView, '/levels')
+    expect(w.findAll('h2').map((h) => h.text().split(' ')[0])).toEqual(['簡單', '普通', '困難'])
+    expect(w.findAll('.level-card.locked')).toHaveLength(4)
+    expect(w.findAll('a.level-card')).toHaveLength(2)
+    expect(w.text()).toContain('完成任 1 個「簡單」關卡後解鎖')
+  })
+
+  it('reveals title, thumbnail and best time only for completed puzzles', async () => {
+    const { recordCompletion, saveProgress } = useProgress()
+    recordCompletion('p01', 65)
+    saveProgress('p02', somethingFilled, 4)
+    const w = await mountPage(LevelSelectView, '/levels')
+    const cards = w.findAll('.level-card')
+    expect(cards[0]!.text()).toContain('愛心')
+    expect(cards[0]!.text()).toContain('最佳 01:05')
+    expect(cards[0]!.find('svg[role="img"]').exists()).toBe(true)
+    expect(cards[1]!.text()).toContain('進行中')
+    expect(cards[1]!.text()).not.toContain('菱形')
+    expect(w.findAll('.level-card.locked')).toHaveLength(2)
+  })
+})
+
+describe('SettingsView', () => {
+  it('changes settings', async () => {
+    const w = await mountPage(SettingsView, '/settings')
+    const [markAll, timer] = w.findAll('input[type="checkbox"]')
+    await markAll!.setValue(true)
+    await timer!.setValue(false)
+    await w.get('input[value="dark"]').setValue(true)
+    expect(useSettings().settings.value).toEqual({
+      theme: 'dark',
+      showTimer: false,
+      requireMarkingEmptyCells: true,
+    })
+  })
+
+  it('clears progress only after confirmation and keeps settings', async () => {
+    useSettings().updateSettings({ showTimer: false })
+    useProgress().recordCompletion('p01', 10)
+    const w = await mountPage(SettingsView, '/settings')
+    await w.get('button.danger').trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '取消')!
+      .trigger('click')
+    expect(useProgress().records.value.p01).toBeDefined()
+
+    await w.get('button.danger').trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '確定清除')!
+      .trigger('click')
+    expect(useProgress().records.value).toEqual({})
+    expect(w.text()).toContain('已清除所有進度')
+    expect(readStorage(localStorage).data.settings.showTimer).toBe(false)
+  })
+})
