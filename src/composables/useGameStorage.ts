@@ -2,10 +2,12 @@ import { reactive, toRaw } from 'vue'
 import type {
   CustomPuzzle,
   DailyRecord,
+  EndlessStats,
   GameSettings,
   PuzzleRecord,
   RandomStats,
   SavedProgress,
+  TimedStats,
 } from '@/types/game'
 
 export const STORAGE_KEY = 'pixel-logic:v1'
@@ -23,6 +25,9 @@ export interface GameData {
   daily: Record<string, DailyRecord>
   /** Puzzles made in the editor, keyed by id. */
   custom: Record<string, CustomPuzzle>
+  endless: EndlessStats
+  /** Timed mode results, keyed by board size. */
+  timed: Record<string, TimedStats>
 }
 
 export interface ParsedData {
@@ -40,6 +45,8 @@ export function emptyData(): GameData {
     randomStats: {},
     daily: {},
     custom: {},
+    endless: { solved: 0, seed: null, best: 0 },
+    timed: {},
   }
 }
 
@@ -128,6 +135,29 @@ function parseCustomPuzzle(raw: unknown): CustomPuzzle | null {
   }
 }
 
+function parseEndless(raw: unknown): EndlessStats {
+  if (!isObject(raw)) return { solved: 0, seed: null, best: 0 }
+  const seed =
+    typeof raw.seed === 'number' && Number.isInteger(raw.seed) && raw.seed >= 0 ? raw.seed : null
+  // A run count means nothing without its run.
+  const solved = seed !== null && isSeconds(raw.solved) ? Math.floor(raw.solved) : 0
+  const best = isSeconds(raw.best) ? Math.floor(raw.best) : 0
+  return { solved, seed, best: Math.max(best, solved) }
+}
+
+function parseTimed(raw: unknown): TimedStats | null {
+  if (!isObject(raw) || !isSeconds(raw.attempts) || !isSeconds(raw.successes)) return null
+  if (raw.successes > raw.attempts) return null
+  if (raw.bestSeconds !== undefined && !isSeconds(raw.bestSeconds)) return null
+  return {
+    attempts: Math.floor(raw.attempts),
+    successes: Math.floor(raw.successes),
+    ...(raw.bestSeconds !== undefined
+      ? { bestSeconds: Math.floor(raw.bestSeconds as number) }
+      : {}),
+  }
+}
+
 /** Keep only the entries that parse; one bad entry does not discard the rest. */
 function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {}
@@ -159,6 +189,8 @@ export function parseData(raw: unknown): ParsedData {
         ),
       ),
       custom: parseEntries(raw.custom, parseCustomPuzzle),
+      endless: parseEndless(raw.endless),
+      timed: parseEntries(raw.timed, parseTimed),
     },
     writable: true,
   }
