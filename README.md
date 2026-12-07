@@ -1,6 +1,22 @@
 # Pixel Logic
 
-純前端 Nonogram（數織）遊戲。Vue 3 + TypeScript + Vite，以 Vitest 測試。開發文件見 [docs/](./docs/README.md)。
+純前端 Nonogram（數織）遊戲。
+
+線上試玩：https://yjy-87817.github.io/pixel-logic-yjy/
+
+## 玩法
+
+依照每列（左側）與每欄（上方）的數字提示，填滿對應長度的連續格子，完成隱藏圖案。關卡名稱會在完成後揭曉。
+
+| 操作           | 滑鼠             | 觸控             | 鍵盤         |
+| -------------- | ---------------- | ---------------- | ------------ |
+| 填滿／取消     | 左鍵（填滿模式） | 點擊（填滿模式） | Space／Enter |
+| 標記空白／取消 | 右鍵             | 點擊（標記模式） | X            |
+| 切換模式       | 工具列           | 工具列           | M            |
+| 移動           | —                | —                | 方向鍵       |
+| 連續操作       | 按住拖曳         | 按住拖曳         | —            |
+
+技術：Vue 3 + TypeScript + Vite，以 Vitest 測試。開發文件見 [docs/](./docs/README.md)。
 
 ## 環境需求
 
@@ -30,7 +46,7 @@ src/
 ├── algorithms/   純函式演算法（不依賴 Vue／DOM）
 ├── components/   可重用元件
 ├── composables/  遊戲狀態、計時、存檔
-├── data/         內建關卡
+├── data/         內建關卡（`#` 填滿、`.` 空白）
 ├── router/       vue-router 設定
 ├── styles/       全域樣式
 ├── types/        共用型別
@@ -51,3 +67,7 @@ tests/            Vitest 測試
 
 首次使用需在 GitHub repository 的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
 部署網址：`https://<帳號>.github.io/pixel-logic-yjy/`
+
+## 新增關卡
+
+在 `src/data/puzzles.ts` 的 `PUZZLE_SOURCES` 加入一筆資料，答案以 `#`／`.` 字串陣列撰寫。ID 會出現在網址中，請勿使用透露圖案的名稱。載入時會驗證尺寸、字元與 ID 是否重複，資料錯誤會直接拋出例外。關卡需為唯一解，請在加入前確認（自動解題器規劃於 Phase 4）。

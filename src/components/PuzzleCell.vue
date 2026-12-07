@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { CellState } from '@/types/game'
+
+const props = defineProps<{
+  state: CellState
+  row: number
+  col: number
+  isCursor: boolean
+  /** Draw a thick separator after this cell (every 5 cells). */
+  thickRight: boolean
+  thickBottom: boolean
+  disabled: boolean
+}>()
+
+const stateLabel: Record<CellState, string> = {
+  unknown: '未判定',
+  filled: '填滿',
+  marked: '標記空白',
+}
+
+const label = computed(
+  () => `第 ${props.row + 1} 列第 ${props.col + 1} 欄：${stateLabel[props.state]}`,
+)
+</script>
+
+<template>
+  <button
+    type="button"
+    role="gridcell"
+    class="cell"
+    :class="[state, { 'thick-right': thickRight, 'thick-bottom': thickBottom }]"
+    :data-row="row"
+    :data-col="col"
+    :tabindex="isCursor ? 0 : -1"
+    :aria-label="label"
+    :aria-disabled="disabled || undefined"
+  >
+    <span v-if="state === 'marked'" class="mark" aria-hidden="true">×</span>
+  </button>
+</template>
+
+<style scoped>
+.cell {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 0;
+  background: var(--cell-bg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:not(.filled):hover {
+  background: var(--cell-hover);
+}
+
+.cell.filled {
+  background: var(--cell-filled);
+}
+
+/* A small inner square keeps filled cells distinguishable without relying on color. */
+.cell.filled::after {
+  content: '';
+  width: 30%;
+  height: 30%;
+  border-radius: 2px;
+  background: var(--cell-bg);
+  opacity: 0.18;
+}
+
+.mark {
+  color: var(--cell-mark);
+  font-size: calc(var(--cell) * 0.7);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.thick-right {
+  box-shadow: inset -2px 0 0 var(--line-strong);
+}
+
+.thick-bottom {
+  box-shadow: inset 0 -2px 0 var(--line-strong);
+}
+
+.thick-right.thick-bottom {
+  box-shadow:
+    inset -2px 0 0 var(--line-strong),
+    inset 0 -2px 0 var(--line-strong);
+}
+
+.cell:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.cell[aria-disabled='true'] {
+  cursor: default;
+}
+</style>

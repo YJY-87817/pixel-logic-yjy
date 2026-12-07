@@ -1,0 +1,185 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useNonogram } from '@/composables/useNonogram'
+import { parsePuzzleSource } from '@/data/puzzleLoader'
+
+const puzzle = parsePuzzleSource({
+  id: 't',
+  title: 'T',
+  difficulty: 'easy',
+  rows: ['#.', '.#'],
+})
+
+describe('useNonogram', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('starts with an empty board, fill mode and clues', () => {
+    const game = useNonogram(puzzle)
+    expect(game.board.value.flat()).toEqual(['unknown', 'unknown', 'unknown', 'unknown'])
+    expect(game.mode.value).toBe('fill')
+    expect(game.clues).toEqual({ rows: [[1], [1]], columns: [[1], [1]] })
+  })
+
+  it('applies actions and completes exactly once', () => {
+    const game = useNonogram(puzzle)
+    game.applyAction(0, 0, 'fill')
+    game.applyAction(0, 1, 'mark')
+    expect(game.completed.value).toBe(false)
+    game.applyAction(1, 1, 'fill')
+    expect(game.completed.value).toBe(true)
+
+    // The board is locked after completion.
+    game.applyAction(1, 1, 'fill')
+    expect(game.board.value[1]![1]).toBe('filled')
+    expect(game.completed.value).toBe(true)
+  })
+
+  it('does not modify the puzzle solution', () => {
+    const before = JSON.stringify(puzzle.solution)
+    const game = useNonogram(puzzle)
+    game.applyAction(0, 1, 'fill')
+    game.reset()
+    expect(JSON.stringify(puzzle.solution)).toBe(before)
+  })
+
+  it('ignores out-of-bounds actions', () => {
+    const game = useNonogram(puzzle)
+    game.applyAction(-1, 0, 'fill')
+    game.applyAction(0, 2, 'fill')
+    game.applyAction(2, 0, 'fill')
+    expect(game.filledCount.value).toBe(0)
+  })
+
+  it('starts the timer on the first action and stops it on completion', () => {
+    const game = useNonogram(puzzle)
+    vi.advanceTimersByTime(5000)
+    expect(game.elapsedSeconds.value).toBe(0)
+    game.applyAction(0, 0, 'fill')
+    vi.advanceTimersByTime(3000)
+    game.applyAction(1, 1, 'fill')
+    vi.advanceTimersByTime(3000)
+    expect(game.elapsedSeconds.value).toBe(3)
+  })
+
+  it('switching mode does not change the board', () => {
+    const game = useNonogram(puzzle)
+    game.applyAction(0, 0, 'fill')
+    const before = JSON.stringify(game.board.value)
+    game.toggleMode()
+    expect(game.mode.value).toBe('mark')
+    game.setMode('fill')
+    expect(JSON.stringify(game.board.value)).toBe(before)
+  })
+
+  it('moves the cursor within bounds and applies at the cursor', () => {
+    const game = useNonogram(puzzle)
+    game.moveCursor(-1, -1)
+    expect(game.cursor.value).toEqual({ row: 0, col: 0 })
+    game.moveCursor(5, 5)
+    expect(game.cursor.value).toEqual({ row: 1, col: 1 })
+    game.applyAtCursor('mark')
+    expect(game.board.value[1]![1]).toBe('marked')
+    game.setCursor(9, 9)
+    expect(game.cursor.value).toEqual({ row: 1, col: 1 })
+  })
+
+  it('reset clears the board, completion and timer', () => {
+    const game = useNonogram(puzzle)
+    game.applyAction(0, 0, 'fill')
+    game.applyAction(1, 1, 'fill')
+    expect(game.completed.value).toBe(true)
+    game.reset()
+    expect(game.completed.value).toBe(false)
+    expect(game.filledCount.value).toBe(0)
+    expect(game.elapsedSeconds.value).toBe(0)
+    game.applyAction(0, 0, 'fill')
+    expect(game.board.value[0]![0]).toBe('filled')
+  })
+
+  it('honours requireMarkingEmptyCells', () => {
+    const game = useNonogram(puzzle, { requireMarkingEmptyCells: true })
+    game.applyAction(0, 0, 'fill')
+    game.applyAction(1, 1, 'fill')
+    expect(game.completed.value).toBe(false)
+    game.applyAction(0, 1, 'mark')
+    game.applyAction(1, 0, 'mark')
+    expect(game.completed.value).toBe(true)
+  })
+
+  describe('drag strokes', () => {
+    const wide = parsePuzzleSource({
+      id: 'w',
+      title: 'W',
+      difficulty: 'easy',
+      rows: ['#####', '.....', '.....'],
+    })
+    const row = (game: ReturnType<typeof useNonogram>, r: number) =>
+      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
+
+    it('paints every cell passed, including cells skipped by a fast move', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 3)
+      game.endStroke()
+      expect(row(game, 1)).toBe('####.')
+      expect(game.cursor.value).toEqual({ row: 1, col: 3 })
+    })
+
+    it('locks to the first direction moved', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 1, 'fill')
+      game.continueStroke(1, 2)
+      game.continueStroke(2, 3) // drifts down: stays on row 1
+      game.endStroke()
+      expect(row(game, 1)).toBe('.###.')
+      expect(row(game, 2)).toBe('.....')
+    })
+
+    it('can paint down a column', () => {
+      const game = useNonogram(wide)
+      game.startStroke(0, 4, 'mark')
+      game.continueStroke(2, 4)
+      game.endStroke()
+      expect(game.board.value.map((r) => r[4])).toEqual(['marked', 'marked', 'marked'])
+    })
+
+    it('does not overwrite cells in another state', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 2, 'mark')
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 4)
+      game.endStroke()
+      expect(row(game, 1)).toBe('##x##')
+    })
+
+    it('erases when it starts on a filled cell', () => {
+      const game = useNonogram(wide)
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 4)
+      game.endStroke()
+      game.startStroke(1, 1, 'fill')
+      game.continueStroke(1, 3)
+      game.endStroke()
+      expect(row(game, 1)).toBe('#...#')
+    })
+
+    it('completes during a stroke and ignores the rest of it', () => {
+      const game = useNonogram(wide)
+      game.startStroke(0, 0, 'fill')
+      game.continueStroke(0, 4)
+      expect(game.completed.value).toBe(true)
+      game.continueStroke(1, 4)
+      game.endStroke()
+      expect(row(game, 1)).toBe('.....')
+    })
+
+    it('ignores moves without an active stroke', () => {
+      const game = useNonogram(wide)
+      game.continueStroke(1, 1)
+      game.startStroke(1, 0, 'fill')
+      game.endStroke()
+      game.continueStroke(1, 4)
+      expect(row(game, 1)).toBe('#....')
+    })
+  })
+})
