@@ -1,19 +1,28 @@
-import { computed, readonly, ref } from 'vue'
+import { computed, readonly, ref, shallowRef } from 'vue'
 import { createEmptyBoard, createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
 import { generateClues } from '@/algorithms/clueGenerator'
+import { findHintCell } from '@/algorithms/hints'
 import { isSolved } from '@/algorithms/puzzleValidator'
-import type { Board, CellAction, InputMode, PuzzleDefinition, SolveOptions } from '@/types/game'
+import type {
+  Board,
+  CellAction,
+  CellState,
+  InputMode,
+  PuzzleDefinition,
+  SolveOptions,
+} from '@/types/game'
+import { useGameTimer } from './useGameTimer'
 
 export interface NonogramOptions extends SolveOptions {
   /** Saved board to continue from. Ignored if its size does not match or it is already solved. */
   initialBoard?: Board
   initialElapsedSeconds?: number
-  /** Called after a stroke, reset or other change to the board, for saving. */
+  initialHintsUsed?: number
+  /** Called after a stroke, undo, redo, hint or reset changed the board, for saving. */
   onChange?: () => void
-  /** Called once when the puzzle is solved, with the final time in seconds. */
-  onComplete?: (elapsedSeconds: number) => void
+  /** Called once when the puzzle is solved. */
+  onComplete?: (result: { elapsedSeconds: number; hintsUsed: number }) => void
 }
-import { useGameTimer } from './useGameTimer'
 
 export interface CursorPosition {
   row: number
@@ -27,10 +36,20 @@ interface ActiveStroke extends Stroke {
   axis: 'row' | 'col' | null
 }
 
+/** One cell change. A history step is every change made by one stroke or hint. */
+interface CellChange {
+  row: number
+  col: number
+  before: CellState
+  after: CellState
+  /** The change was a revealed hint, shown with a marker until the cell changes again. */
+  hint?: boolean
+}
+
 /**
  * Game state for one puzzle. The puzzle's solution is only read, never written.
  * Every input (mouse, touch, keyboard) goes through the stroke actions:
- * a click or key press is a stroke of one cell.
+ * a click or key press is a stroke of one cell. Each stroke is one undo step.
  */
 export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions = {}) {
   const solveOptions: SolveOptions = {
@@ -39,12 +58,19 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   const clues = generateClues(puzzle.solution)
   const restored = usableInitialBoard(puzzle, options.initialBoard, solveOptions)
   const board = ref<Board>(restored ?? createEmptyBoard(puzzle.width, puzzle.height))
+  const hinted = ref<boolean[][]>(emptyFlags(puzzle))
   const mode = ref<InputMode>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
+  const hintsUsed = ref(restored ? Math.max(0, Math.floor(options.initialHintsUsed ?? 0)) : 0)
   const timer = useGameTimer(restored ? (options.initialElapsedSeconds ?? 0) : 0)
 
+  const undoStack = shallowRef<CellChange[][]>([])
+  const redoStack = shallowRef<CellChange[][]>([])
+
   const filledCount = computed(() => board.value.flat().filter((c) => c === 'filled').length)
+  const canUndo = computed(() => !completed.value && undoStack.value.length > 0)
+  const canRedo = computed(() => !completed.value && redoStack.value.length > 0)
 
   const inBounds = (row: number, col: number) =>
     Number.isInteger(row) &&
@@ -55,30 +81,56 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     col < puzzle.width
 
   let stroke: ActiveStroke | null = null
-  /** Whether the current stroke changed any cell, so `onChange` fires only when needed. */
-  let changed = false
+  /** Changes made by the stroke in progress. */
+  let pending: CellChange[] = []
+
+  function setCell(row: number, col: number, state: CellState, hint = false) {
+    board.value[row]![col] = state
+    hinted.value[row]![col] = hint
+  }
+
+  /** Complete the game if the board is solved. Returns whether it just completed. */
+  function checkCompletion(): boolean {
+    if (completed.value || !isSolved(board.value, puzzle.solution, solveOptions)) return false
+    completed.value = true
+    timer.stop()
+    stroke = null
+    options.onComplete?.({ elapsedSeconds: timer.elapsedSeconds.value, hintsUsed: hintsUsed.value })
+    return true
+  }
+
+  /** Store a finished step and report it. */
+  function commit(step: CellChange[], justCompleted: boolean) {
+    if (step.length === 0) return
+    undoStack.value = [...undoStack.value, step]
+    redoStack.value = []
+    // A finishing step reports through onComplete instead.
+    if (!justCompleted) options.onChange?.()
+  }
 
   /** Change one cell with the active stroke, then check for completion. */
   function paint(row: number, col: number) {
     if (!stroke || completed.value) return
-    const line = board.value[row]!
-    const next = paintCell(line[col]!, stroke)
-    if (next === line[col]) return
-    line[col] = next
+    const before = board.value[row]![col]!
+    const after = paintCell(before, stroke)
+    if (after === before) return
+    setCell(row, col, after)
+    pending.push({ row, col, before, after })
     timer.start()
-    changed = true
-    if (isSolved(board.value, puzzle.solution, solveOptions)) {
-      completed.value = true
-      timer.stop()
-      stroke = null
-      options.onComplete?.(timer.elapsedSeconds.value)
-    }
+    if (checkCompletion()) finishStroke(true)
+  }
+
+  function finishStroke(justCompleted = false) {
+    stroke = null
+    const step = pending
+    pending = []
+    commit(step, justCompleted)
   }
 
   /** Begin a drag on a cell; the cell itself changes immediately. */
   function startStroke(row: number, col: number, action: CellAction) {
     if (completed.value || !inBounds(row, col)) return
-    changed = false
+    pending = []
     stroke = {
       ...createStroke(board.value[row]![col]!, action),
       start: { row, col },
@@ -114,22 +166,61 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     }
     if (stroke) stroke.last = target
     cursor.value = target
-    // The stroke may have ended by completing the puzzle.
-    if (!stroke && changed) endStroke()
   }
 
   function endStroke() {
-    stroke = null
-    if (!changed) return
-    changed = false
-    // A finishing stroke reports through onComplete instead.
-    if (!completed.value) options.onChange?.()
+    if (stroke) finishStroke()
   }
 
   /** Apply an action to one cell. Ignored once the puzzle is completed or out of bounds. */
   function applyAction(row: number, col: number, action: CellAction) {
     startStroke(row, col, action)
     endStroke()
+  }
+
+  /** Undo the last step. Not available during a drag or after completion. */
+  function undo() {
+    if (stroke || !canUndo.value) return
+    const step = undoStack.value[undoStack.value.length - 1]!
+    undoStack.value = undoStack.value.slice(0, -1)
+    for (const change of [...step].reverse()) setCell(change.row, change.col, change.before)
+    redoStack.value = [...redoStack.value, step]
+    moveCursorTo(step[0]!)
+    options.onChange?.()
+  }
+
+  function redo() {
+    if (stroke || !canRedo.value) return
+    const step = redoStack.value[redoStack.value.length - 1]!
+    redoStack.value = redoStack.value.slice(0, -1)
+    for (const change of step) setCell(change.row, change.col, change.after, change.hint)
+    undoStack.value = [...undoStack.value, step]
+    moveCursorTo(step[0]!)
+    if (!checkCompletion()) options.onChange?.()
+  }
+
+  /**
+   * Reveal one wrong cell (see `findHintCell`) as its own undo step.
+   * The hint count stays even if the hint is undone. Returns the revealed cell.
+   */
+  function hint(): CursorPosition | null {
+    if (stroke || completed.value) return null
+    const found = findHintCell(board.value, puzzle.solution, cursor.value, solveOptions)
+    if (!found) return null
+    const before = board.value[found.row]![found.col]!
+    setCell(found.row, found.col, found.state, true)
+    hintsUsed.value += 1
+    moveCursorTo(found)
+    timer.start()
+    commit(
+      [{ row: found.row, col: found.col, before, after: found.state, hint: true }],
+      checkCompletion(),
+    )
+    return { row: found.row, col: found.col }
+  }
+
+  function moveCursorTo({ row, col }: CursorPosition) {
+    cursor.value = { row, col }
   }
 
   function setCursor(row: number, col: number) {
@@ -157,10 +248,19 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     mode.value = mode.value === 'fill' ? 'mark' : 'fill'
   }
 
-  /** Clear the player's board and timer; the puzzle itself is untouched. */
+  /**
+   * Clear the board, timer and history; the puzzle itself is untouched.
+   * Hints used on an unfinished game still count, so reset cannot hide them;
+   * after completion a reset starts a fresh game.
+   */
   function reset() {
     stroke = null
+    pending = []
+    if (completed.value) hintsUsed.value = 0
     board.value = createEmptyBoard(puzzle.width, puzzle.height)
+    hinted.value = emptyFlags(puzzle)
+    undoStack.value = []
+    redoStack.value = []
     completed.value = false
     timer.reset()
     options.onChange?.()
@@ -170,15 +270,22 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     puzzle,
     clues,
     board: readonly(board),
+    hinted: readonly(hinted),
     mode: readonly(mode),
     cursor: readonly(cursor),
     completed: readonly(completed),
+    hintsUsed: readonly(hintsUsed),
     filledCount,
+    canUndo,
+    canRedo,
     elapsedSeconds: timer.elapsedSeconds,
     applyAction,
     startStroke,
     continueStroke,
     endStroke,
+    undo,
+    redo,
+    hint,
     applyAtCursor,
     setCursor,
     moveCursor,
@@ -186,6 +293,10 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     toggleMode,
     reset,
   }
+}
+
+function emptyFlags(puzzle: PuzzleDefinition): boolean[][] {
+  return Array.from({ length: puzzle.height }, () => Array<boolean>(puzzle.width).fill(false))
 }
 
 function usableInitialBoard(

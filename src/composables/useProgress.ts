@@ -8,6 +8,14 @@ import { useGameStorage } from './useGameStorage'
 export interface RestoredGame {
   board: Board
   elapsedSeconds: number
+  hintsUsed: number
+}
+
+export interface CompletionResult {
+  /** Faster than a previous best time. */
+  isNewBest: boolean
+  /** Hints were used, so the time was not recorded. */
+  usedHints: boolean
 }
 
 /** Completion records and unfinished games, kept in browser storage. */
@@ -41,7 +49,7 @@ export function useProgress() {
       persist()
       return null
     }
-    return { board, elapsedSeconds: saved.elapsedSeconds }
+    return { board, elapsedSeconds: saved.elapsedSeconds, hintsUsed: saved.hintsUsed ?? 0 }
   }
 
   /** Save an unfinished game. An untouched board removes the save instead. */
@@ -49,13 +57,16 @@ export function useProgress() {
     puzzleId: string,
     board: readonly (readonly CellState[])[],
     elapsedSeconds: number,
+    hintsUsed = 0,
   ) {
-    if (isEmptyBoard(board)) {
+    // An empty board is not worth keeping, unless hints were used: they must stay counted.
+    if (isEmptyBoard(board) && hintsUsed === 0) {
       delete state.progress[puzzleId]
     } else {
       state.progress[puzzleId] = {
         cells: encodeBoard(board),
         elapsedSeconds: Math.floor(elapsedSeconds),
+        ...(hintsUsed > 0 ? { hintsUsed } : {}),
         updatedAt: new Date().toISOString(),
       }
       state.lastPlayedId = puzzleId
@@ -69,19 +80,30 @@ export function useProgress() {
     persist()
   }
 
-  /** Record a completion and drop the saved game. Returns whether it is a new best time. */
-  function recordCompletion(puzzleId: string, seconds: number): { isNewBest: boolean } {
+  /**
+   * Record a completion and drop the saved game. A completion that used hints counts as
+   * completed (and unlocks) but never sets the best time.
+   */
+  function recordCompletion(puzzleId: string, seconds: number, hintsUsed = 0): CompletionResult {
     const previous = state.records[puzzleId]
-    const time = Math.floor(seconds)
-    const isNewBest = previous !== undefined && time < previous.bestSeconds
-    state.records[puzzleId] = {
-      bestSeconds: previous ? Math.min(previous.bestSeconds, time) : time,
-      completedAt: previous?.completedAt ?? new Date().toISOString(),
+    const completedAt = previous?.completedAt ?? new Date().toISOString()
+    const usedHints = hintsUsed > 0
+    let isNewBest = false
+    if (usedHints) {
+      state.records[puzzleId] = previous ?? { completedAt }
+    } else {
+      const time = Math.floor(seconds)
+      const best = previous?.bestSeconds
+      isNewBest = previous !== undefined && (best === undefined || time < best)
+      state.records[puzzleId] = {
+        bestSeconds: best === undefined ? time : Math.min(best, time),
+        completedAt,
+      }
     }
     delete state.progress[puzzleId]
     state.lastPlayedId = puzzleId
     persist()
-    return { isNewBest }
+    return { isNewBest, usedHints }
   }
 
   /** Remove every record and saved game. Settings are kept. */

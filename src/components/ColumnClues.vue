@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ clues: number[][]; activeCol: number }>()
+defineProps<{ clues: number[][]; activeCol: number; satisfied?: boolean[] }>()
 </script>
 
 <template>
@@ -10,9 +10,10 @@ defineProps<{ clues: number[][]; activeCol: number }>()
       class="column"
       :class="{
         active: c === activeCol,
+        done: satisfied?.[c],
         'thick-right': (c + 1) % 5 === 0 && c !== clues.length - 1,
       }"
-      :aria-label="`第 ${c + 1} 欄提示：${line.join(' ')}`"
+      :aria-label="`第 ${c + 1} 欄提示：${line.join(' ')}${satisfied?.[c] ? '（已符合）' : ''}`"
     >
       <span v-for="(n, i) in line" :key="i" aria-hidden="true">{{ n }}</span>
     </div>
@@ -41,5 +42,9 @@ defineProps<{ clues: number[][]; activeCol: number }>()
 
 .column.active {
   background: var(--cursor-row);
+}
+
+.done span {
+  opacity: 0.35;
 }
 </style>

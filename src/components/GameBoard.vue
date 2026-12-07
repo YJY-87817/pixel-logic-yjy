@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { getColumn } from '@/algorithms/clueGenerator'
+import { isLineSatisfied } from '@/algorithms/hints'
 import type { CellAction, CellState, Clues, InputMode } from '@/types/game'
 import ColumnClues from './ColumnClues.vue'
 import PuzzleCell from './PuzzleCell.vue'
@@ -7,6 +9,8 @@ import RowClues from './RowClues.vue'
 
 const props = defineProps<{
   board: readonly (readonly CellState[])[]
+  /** Cells revealed by a hint; defaults to none. */
+  hinted?: readonly (readonly boolean[])[]
   clues: Clues
   cursor: { row: number; col: number }
   mode: InputMode
@@ -28,6 +32,14 @@ const emit = defineEmits<{
 const gridEl = ref<HTMLElement>()
 const height = computed(() => props.board.length)
 const width = computed(() => props.board[0]?.length ?? 0)
+/** Lines whose filled cells match their clue; their clues are dimmed. */
+const satisfiedRows = computed(() =>
+  props.board.map((line, r) => isLineSatisfied(line, props.clues.rows[r]!)),
+)
+const satisfiedColumns = computed(() =>
+  props.clues.columns.map((clue, c) => isLineSatisfied(getColumn(props.board, c), clue)),
+)
+
 const maxRowClues = computed(() => Math.max(1, ...props.clues.rows.map((l) => l.length)))
 
 /**
@@ -138,8 +150,8 @@ async function focusCursor() {
   <div class="board-scroll">
     <div class="board" :style="boardStyle">
       <div class="corner" aria-hidden="true"></div>
-      <ColumnClues :clues="clues.columns" :active-col="cursor.col" />
-      <RowClues :clues="clues.rows" :active-row="cursor.row" />
+      <ColumnClues :clues="clues.columns" :active-col="cursor.col" :satisfied="satisfiedColumns" />
+      <RowClues :clues="clues.rows" :active-row="cursor.row" :satisfied="satisfiedRows" />
       <div
         ref="gridEl"
         class="cells"
@@ -161,6 +173,7 @@ async function focusCursor() {
             :thick-right="(c + 1) % 5 === 0 && c !== width - 1"
             :thick-bottom="(r + 1) % 5 === 0 && r !== height - 1"
             :disabled="disabled"
+            :hinted="hinted?.[r]?.[c] ?? false"
           />
         </div>
       </div>

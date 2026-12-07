@@ -37,6 +37,17 @@ describe('parseData', () => {
     })
   })
 
+  it('accepts records without a best time and progress with hints', () => {
+    const { data } = parseData({
+      schemaVersion: 1,
+      records: { p01: { completedAt: 'x' } },
+      progress: { p02: { ...progress, hintsUsed: 3 }, p03: { ...progress, hintsUsed: -1 } },
+    })
+    expect(data.records.p01).toEqual({ completedAt: 'x' })
+    expect(data.progress.p02!.hintsUsed).toBe(3)
+    expect(data.progress.p03).toBeUndefined()
+  })
+
   it('drops only the invalid entries', () => {
     const { data } = parseData({
       schemaVersion: 1,

@@ -25,7 +25,10 @@ async function tap(w: Wrapper, r: number, c: number) {
 
 async function solve(w: Wrapper, id: string) {
   for (const [r, row] of getPuzzleById(id)!.solution.entries()) {
-    for (const [c, filled] of row.entries()) if (filled) await tap(w, r, c)
+    for (const [c, filled] of row.entries()) {
+      const cell = w.get(`[data-row="${r}"][data-col="${c}"]`)
+      if (filled && !cell.classes('filled')) await tap(w, r, c)
+    }
   }
 }
 
@@ -132,5 +135,47 @@ describe('GameView', () => {
     await solve(w, 'p01')
     expect(w.find('#result-title').exists()).toBe(false)
     expect(w.text()).toContain('需標記空白格')
+  })
+
+  it('undoes and redoes with the toolbar and keyboard shortcuts', async () => {
+    const w = await mountGame('p01')
+    const undoBtn = () => w.get('button[aria-label="復原"]')
+    expect(undoBtn().attributes('disabled')).toBeDefined()
+    await tap(w, 2, 2)
+    expect(undoBtn().attributes('disabled')).toBeUndefined()
+
+    await undoBtn().trigger('click')
+    expect(w.findAll('.cell.filled')).toHaveLength(0)
+    await w.get('button[aria-label="重做"]').trigger('click')
+    expect(w.findAll('.cell.filled')).toHaveLength(1)
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }))
+    await w.vm.$nextTick()
+    expect(w.findAll('.cell.filled')).toHaveLength(0)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', metaKey: true, shiftKey: true }))
+    await w.vm.$nextTick()
+    expect(w.findAll('.cell.filled')).toHaveLength(1)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true }))
+    await w.vm.$nextTick()
+    expect(w.findAll('.cell.filled')).toHaveLength(1)
+    w.unmount()
+  })
+
+  it('reveals a cell with a hint, saves the count and skips the best time', async () => {
+    const w = await mountGame('p01')
+    await button(w, '💡 提示').trigger('click')
+    expect(w.findAll('.hint-dot')).toHaveLength(1)
+    expect(w.text()).toContain('已用 1')
+    expect(useProgress().progress.value.p01!.hintsUsed).toBe(1)
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' }))
+    await w.vm.$nextTick()
+    expect(w.findAll('.hint-dot')).toHaveLength(2)
+
+    await solve(w, 'p01')
+    expect(w.text()).toContain('使用提示 2 次，不計入最佳時間')
+    expect(useProgress().records.value.p01).toEqual({ completedAt: expect.any(String) })
+    w.unmount()
   })
 })

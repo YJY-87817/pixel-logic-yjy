@@ -32,16 +32,48 @@ const game =
         requireMarkingEmptyCells: settings.value.requireMarkingEmptyCells,
         initialBoard: saved?.board,
         initialElapsedSeconds: saved?.elapsedSeconds,
+        initialHintsUsed: saved?.hintsUsed,
         onChange: () => save(),
-        onComplete: (seconds) => {
-          isNewBest.value = progress.recordCompletion(puzzle.id, seconds).isNewBest
+        onComplete: ({ elapsedSeconds, hintsUsed }) => {
+          isNewBest.value = progress.recordCompletion(
+            puzzle.id,
+            elapsedSeconds,
+            hintsUsed,
+          ).isNewBest
         },
       })
     : null
 
 function save() {
   if (!puzzle || !game || game.completed.value) return
-  progress.saveProgress(puzzle.id, game.board.value, game.elapsedSeconds.value)
+  progress.saveProgress(
+    puzzle.id,
+    game.board.value,
+    game.elapsedSeconds.value,
+    game.hintsUsed.value,
+  )
+}
+
+/** Undo, redo and hint work anywhere on the page, not only on the board. */
+function onKeydown(event: KeyboardEvent) {
+  if (!game || event.altKey) return
+  const target = event.target
+  if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) {
+    return
+  }
+  const key = event.key.toLowerCase()
+  const command = event.ctrlKey || event.metaKey
+  if (command && key === 'z') {
+    event.preventDefault()
+    if (event.shiftKey) game.redo()
+    else game.undo()
+  } else if (command && key === 'y') {
+    event.preventDefault()
+    game.redo()
+  } else if (!command && !event.shiftKey && key === 'h') {
+    event.preventDefault()
+    game.hint()
+  }
 }
 
 /** Keep the elapsed time when the tab is hidden or closed. */
@@ -51,11 +83,13 @@ function onVisibilityChange() {
 
 onMounted(() => {
   window.addEventListener('pagehide', save)
+  window.addEventListener('keydown', onKeydown)
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('pagehide', save)
+  window.removeEventListener('keydown', onKeydown)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   save()
 })
@@ -99,6 +133,7 @@ const unlockHint = computed(() => {
 
       <GameBoard
         :board="game.board.value"
+        :hinted="game.hinted.value"
         :clues="game.clues"
         :cursor="game.cursor.value"
         :mode="game.mode.value"
@@ -118,6 +153,7 @@ const unlockHint = computed(() => {
           :elapsed-seconds="game.elapsedSeconds.value"
           :best-seconds="progress.records.value[puzzle.id]?.bestSeconds"
           :is-new-best="isNewBest"
+          :hints-used="game.hintsUsed.value"
           :next-puzzle-id="nextPuzzleId"
           @restart="game.reset"
         />
@@ -126,13 +162,20 @@ const unlockHint = computed(() => {
       <GameToolbar
         v-if="!game.completed.value"
         :mode="game.mode.value"
+        :can-undo="game.canUndo.value"
+        :can-redo="game.canRedo.value"
+        :hints-used="game.hintsUsed.value"
         @set-mode="game.setMode"
+        @undo="game.undo"
+        @redo="game.redo"
+        @hint="game.hint"
         @reset="game.reset"
       />
 
       <p class="hint">
         滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式。進度會自動保存。
+        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
+        重做。進度會自動保存。
       </p>
     </main>
 

@@ -38,7 +38,9 @@ defineProps<{
     </span>
     <span class="meta">
       <span>{{ puzzle.width }} × {{ puzzle.height }}</span>
-      <span v-if="record">最佳 {{ formatDuration(record.bestSeconds) }}</span>
+      <span v-if="record?.bestSeconds !== undefined"
+        >最佳 {{ formatDuration(record.bestSeconds) }}</span
+      >
     </span>
     <span class="status">
       <span v-if="status === 'completed'" aria-hidden="true">✓ </span>{{ STATUS_LABEL[status] }}

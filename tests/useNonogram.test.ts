@@ -241,13 +241,159 @@ describe('useNonogram', () => {
       vi.advanceTimersByTime(4000)
       game.applyAction(1, 1, 'fill')
       expect(onComplete).toHaveBeenCalledTimes(1)
-      expect(onComplete).toHaveBeenCalledWith(4)
+      expect(onComplete).toHaveBeenCalledWith({ elapsedSeconds: 4, hintsUsed: 0 })
       expect(onChange).toHaveBeenCalledTimes(2)
       game.applyAction(1, 1, 'fill')
       expect(onComplete).toHaveBeenCalledTimes(1)
 
       game.reset()
       expect(onChange).toHaveBeenCalledTimes(3)
+    })
+  })
+
+  describe('undo and redo', () => {
+    const wide = parsePuzzleSource({
+      id: 'w',
+      title: 'W',
+      difficulty: 'easy',
+      rows: ['#####', '.....', '.....'],
+    })
+    const row = (game: ReturnType<typeof useNonogram>, r: number) =>
+      game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
+
+    it('undoes and redoes a whole drag as one step', () => {
+      const onChange = vi.fn()
+      const game = useNonogram(wide, { onChange })
+      expect(game.canUndo.value).toBe(false)
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 3)
+      game.endStroke()
+      game.applyAction(2, 0, 'mark')
+      expect(row(game, 1)).toBe('####.')
+
+      game.undo()
+      expect(row(game, 2)).toBe('.....')
+      game.undo()
+      expect(row(game, 1)).toBe('.....')
+      expect(game.canUndo.value).toBe(false)
+      expect(game.canRedo.value).toBe(true)
+
+      game.redo()
+      expect(row(game, 1)).toBe('####.')
+      expect(onChange).toHaveBeenCalledTimes(5)
+    })
+
+    it('clears redo after a new action', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 0, 'fill')
+      game.undo()
+      game.applyAction(2, 0, 'fill')
+      expect(game.canRedo.value).toBe(false)
+      game.redo()
+      expect(row(game, 1)).toBe('.....')
+    })
+
+    it('restores a cell changed several times in one stroke', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 1, 'mark')
+      game.startStroke(1, 0, 'fill')
+      game.continueStroke(1, 4)
+      game.endStroke()
+      expect(row(game, 1)).toBe('#x###')
+      game.undo()
+      expect(row(game, 1)).toBe('.x...')
+    })
+
+    it('is disabled during a drag and after completion', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 0, 'fill')
+      game.startStroke(2, 0, 'fill')
+      game.undo()
+      expect(row(game, 1)).toBe('#....')
+      game.endStroke()
+      game.undo()
+      game.undo()
+      game.startStroke(0, 0, 'fill')
+      game.continueStroke(0, 4)
+      game.endStroke()
+      expect(game.completed.value).toBe(true)
+      expect(game.canUndo.value).toBe(false)
+      game.undo()
+      expect(row(game, 0)).toBe('#####')
+    })
+
+    it('reset clears the history', () => {
+      const game = useNonogram(wide)
+      game.applyAction(1, 0, 'fill')
+      game.reset()
+      expect(game.canUndo.value).toBe(false)
+      expect(game.canRedo.value).toBe(false)
+    })
+  })
+
+  describe('hints', () => {
+    it('reveals a wrong cell, marks it and counts the hint', () => {
+      const onChange = vi.fn()
+      const game = useNonogram(puzzle, { onChange })
+      game.applyAction(0, 1, 'fill') // wrong
+      game.setCursor(0, 0)
+      expect(game.hint()).toEqual({ row: 0, col: 0 })
+      expect(game.board.value[0]![0]).toBe('filled')
+      expect(game.hinted.value[0]![0]).toBe(true)
+      expect(game.hintsUsed.value).toBe(1)
+      expect(game.hint()).toEqual({ row: 0, col: 1 })
+      expect(game.board.value[0]![1]).toBe('marked')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
+    it('can be undone but keeps the count', () => {
+      const game = useNonogram(puzzle)
+      game.hint()
+      game.undo()
+      expect(game.board.value[0]![0]).toBe('unknown')
+      expect(game.hinted.value[0]![0]).toBe(false)
+      expect(game.hintsUsed.value).toBe(1)
+      game.redo()
+      expect(game.hinted.value[0]![0]).toBe(true)
+    })
+
+    it('clears the hint marker when the cell changes', () => {
+      const game = useNonogram(puzzle)
+      game.hint()
+      game.applyAction(0, 0, 'mark')
+      expect(game.hinted.value[0]![0]).toBe(false)
+    })
+
+    it('completes the puzzle and reports the hints used', () => {
+      const onComplete = vi.fn()
+      const game = useNonogram(puzzle, { onComplete })
+      game.applyAction(0, 0, 'fill')
+      game.hint()
+      expect(game.completed.value).toBe(true)
+      expect(onComplete).toHaveBeenCalledWith({ elapsedSeconds: 0, hintsUsed: 1 })
+      expect(game.hint()).toBeNull()
+    })
+
+    it('keeps the count through a reset until the puzzle is completed', () => {
+      const game = useNonogram(puzzle)
+      game.hint()
+      game.reset()
+      expect(game.hintsUsed.value).toBe(1)
+      game.applyAction(0, 0, 'fill')
+      game.applyAction(1, 1, 'fill')
+      game.reset()
+      expect(game.hintsUsed.value).toBe(0)
+    })
+
+    it('restores the hint count with a saved board', () => {
+      const game = useNonogram(puzzle, {
+        initialBoard: [
+          ['filled', 'unknown'],
+          ['unknown', 'unknown'],
+        ],
+        initialHintsUsed: 2,
+      })
+      expect(game.hintsUsed.value).toBe(2)
     })
   })
 })
