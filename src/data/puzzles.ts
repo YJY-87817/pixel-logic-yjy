@@ -4,22 +4,23 @@ import { loadPuzzles } from './puzzleLoader'
 /**
  * Built-in puzzles. `#` = filled, `.` = empty.
  * Every puzzle must have exactly one solution: check new ones before adding them.
+ * IDs appear in URLs, so they must not hint at the picture; the title is only shown once solved.
  */
 export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
-    id: 'heart-5',
+    id: 'p01',
     title: '愛心',
     difficulty: 'easy',
     rows: ['.#.#.', '#####', '#####', '.###.', '..#..'],
   },
   {
-    id: 'diamond-5',
+    id: 'p02',
     title: '菱形',
     difficulty: 'easy',
     rows: ['..#..', '.###.', '##.##', '.###.', '..#..'],
   },
   {
-    id: 'cat-10',
+    id: 'p03',
     title: '貓咪',
     difficulty: 'normal',
     rows: [
@@ -36,7 +37,7 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
     ],
   },
   {
-    id: 'squares-10',
+    id: 'p04',
     title: '同心方框',
     difficulty: 'normal',
     rows: [
@@ -53,7 +54,7 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
     ],
   },
   {
-    id: 'house-15',
+    id: 'p05',
     title: '小屋',
     difficulty: 'hard',
     rows: [
@@ -75,7 +76,7 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
     ],
   },
   {
-    id: 'spiral-15',
+    id: 'p06',
     title: '螺旋',
     difficulty: 'hard',
     rows: [

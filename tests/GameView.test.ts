@@ -19,6 +19,13 @@ async function mountGame(id: string) {
   return w
 }
 
+/** Press and release on a cell, as a click or tap does. */
+async function tap(w: Awaited<ReturnType<typeof mountGame>>, r: number, c: number) {
+  await w.get(`[data-row="${r}"][data-col="${c}"]`).trigger('pointerdown', { button: 0 })
+  window.dispatchEvent(new MouseEvent('pointerup'))
+  await w.vm.$nextTick()
+}
+
 describe('GameView', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
@@ -29,25 +36,33 @@ describe('GameView', () => {
   })
 
   it('switches touch mode via the toolbar and applies it', async () => {
-    const w = await mountGame('heart-5')
+    const w = await mountGame('p01')
     await w.get('button[aria-pressed="false"]').trigger('click') // 標記
-    await w.get('[data-row="0"][data-col="0"]').trigger('click')
+    await tap(w, 0, 0)
     expect(w.get('[data-row="0"][data-col="0"]').classes()).toContain('marked')
   })
 
+  it('hides the puzzle title until it is solved', async () => {
+    const w = await mountGame('p01')
+    const title = getPuzzleById('p01')!.title
+    expect(w.get('h1').text()).toBe('關卡 1')
+    expect(w.text()).not.toContain(title)
+  })
+
   it('shows the result exactly once when solved and locks the board', async () => {
-    const w = await mountGame('heart-5')
-    const solution = getPuzzleById('heart-5')!.solution
+    const w = await mountGame('p01')
+    const { solution, title } = getPuzzleById('p01')!
     for (const [r, row] of solution.entries()) {
       for (const [c, filled] of row.entries()) {
-        if (filled) await w.get(`[data-row="${r}"][data-col="${c}"]`).trigger('click')
+        if (filled) await tap(w, r, c)
       }
     }
     expect(w.findAll('#result-title')).toHaveLength(1)
     expect(w.text()).toContain('完成')
     expect(w.text()).toContain('下一關')
+    expect(w.get('h1').text()).toBe(title)
 
-    await w.get('[data-row="0"][data-col="1"]').trigger('click')
+    await tap(w, 0, 1)
     expect(w.get('[data-row="0"][data-col="1"]').classes()).toContain('filled')
     expect(w.findAll('#result-title')).toHaveLength(1)
 
@@ -60,8 +75,8 @@ describe('GameView', () => {
   })
 
   it('reset clears the board', async () => {
-    const w = await mountGame('heart-5')
-    await w.get('[data-row="2"][data-col="2"]').trigger('click')
+    const w = await mountGame('p01')
+    await tap(w, 2, 2)
     expect(w.findAll('.cell.filled')).toHaveLength(1)
     await w
       .findAll('button')

@@ -10,7 +10,9 @@ defineEmits<{ restart: [] }>()
   <section class="result" aria-labelledby="result-title">
     <h2 id="result-title"><span aria-hidden="true">✓</span> 完成！</h2>
     <p>
-      「{{ title }}」用時 <strong>{{ formatDuration(elapsedSeconds) }}</strong>
+      這是「<strong>{{ title }}</strong
+      >」，用時
+      <strong>{{ formatDuration(elapsedSeconds) }}</strong>
     </p>
     <div class="actions">
       <RouterLink

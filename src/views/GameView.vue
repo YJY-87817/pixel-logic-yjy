@@ -15,9 +15,13 @@ const props = defineProps<{ id: string }>()
 const puzzle = getPuzzleById(props.id)
 const game = puzzle ? useNonogram(puzzle) : null
 
-const nextPuzzleId = computed(() => {
-  const index = puzzles.findIndex((p) => p.id === props.id)
-  return puzzles[index + 1]?.id
+const index = puzzles.findIndex((p) => p.id === props.id)
+const nextPuzzleId = puzzles[index + 1]?.id
+
+/** The title gives the picture away, so it is shown only after the puzzle is solved. */
+const heading = computed(() => {
+  if (!puzzle || !game) return '找不到關卡'
+  return game.completed.value ? puzzle.title : `關卡 ${index + 1}`
 })
 </script>
 
@@ -27,7 +31,7 @@ const nextPuzzleId = computed(() => {
       <RouterLink class="btn" :to="{ name: 'home' }" aria-label="返回首頁">
         <span aria-hidden="true">←</span><span class="back-text">返回</span>
       </RouterLink>
-      <h1>{{ puzzle ? puzzle.title : '找不到關卡' }}</h1>
+      <h1>{{ heading }}</h1>
       <div class="header-end">
         <span v-if="game" class="timer" aria-label="經過時間">
           {{ formatDuration(game.elapsedSeconds.value) }}
@@ -46,7 +50,9 @@ const nextPuzzleId = computed(() => {
         :mode="game.mode.value"
         :disabled="game.completed.value"
         @action="game.applyAction"
-        @cursor="game.setCursor"
+        @stroke-start="game.startStroke"
+        @stroke-move="game.continueStroke"
+        @stroke-end="game.endStroke"
         @move="game.moveCursor"
         @toggle-mode="game.toggleMode"
       />
@@ -69,7 +75,7 @@ const nextPuzzleId = computed(() => {
       />
 
       <p class="hint">
-        滑鼠：左鍵依目前模式、右鍵標記。觸控：用「填滿／標記」切換。<br />
+        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳。<br />
         鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式。
       </p>
     </main>

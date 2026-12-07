@@ -25,7 +25,7 @@ const difficultyLabel: Record<Difficulty, string> = {
         <li v-for="(p, i) in puzzles" :key="p.id">
           <RouterLink class="puzzle-card" :to="{ name: 'game', params: { id: p.id } }">
             <span class="number">{{ i + 1 }}</span>
-            <span class="title">{{ p.title }}</span>
+            <span class="title">關卡 {{ i + 1 }}</span>
             <span class="meta">{{ p.width }} × {{ p.height }}</span>
             <span class="difficulty" :class="p.difficulty">{{
               difficultyLabel[p.difficulty]
