@@ -47,3 +47,18 @@
 - 最終決策。
 - 原因及影響。
 - 日期與狀態。
+
+### D-004：Phase 0 專案結構與工具鏈
+狀態：Accepted（2026-12-07）
+
+背景：`docs/README.md` 的啟動指令會在子資料夾建立 `pixel-logic/`，但 repository 根目錄已放置 `docs/`；Phase 0 的 lint／格式化工具與路由方案未指定。
+
+決策：
+- Vue 專案直接放在 repository 根目錄，與 `docs/` 並列。
+- 使用 ESLint（eslint-plugin-vue + typescript-eslint）與 Prettier；`docs/` 不納入 Prettier 格式化。
+- 安裝 vue-router 處理首頁、遊戲頁、關卡選擇、設定等頁面切換。
+- 路徑別名 `@/` 指向 `src/`；測試放在 `tests/`，Vitest 使用 jsdom 環境。
+
+影響：
+- 啟動方式改為在 repository 根目錄執行 `npm install`、`npm run dev`。
+- 新增 `typecheck`、`test`、`lint`、`format` 等 npm scripts。
