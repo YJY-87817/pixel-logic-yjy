@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getColumn } from '@/algorithms/clueGenerator'
 import { isLineSatisfied } from '@/algorithms/hints'
-import type { CellAction, CellState, Clues } from '@/types/game'
+import type { CellAction, CellState, Clues, InputMode } from '@/types/game'
 import ColumnClues from './ColumnClues.vue'
 import PuzzleCell from './PuzzleCell.vue'
 import RowClues from './RowClues.vue'
@@ -18,7 +18,7 @@ const props = withDefaults(
     knownEmpty?: readonly (readonly boolean[])[]
     clues: Clues
     cursor: { row: number; col: number }
-    mode: CellAction
+    mode: InputMode
     disabled: boolean
     /** "Move" mode: touches scroll the board instead of painting. */
     panning?: boolean
@@ -120,8 +120,8 @@ let activePointer: number | null = null
 const pointerIdOf = (event: PointerEvent) => event.pointerId ?? 0
 
 /**
- * Mouse and touch share one path. Primary button / touch uses the toolbar tool,
- * the right button always clears. Holding and dragging paints along a row or column.
+ * Mouse and touch share one path. Primary button / touch uses the toolbar mode,
+ * the right button always marks. Holding and dragging paints along a row or column.
  */
 function onPointerDown(event: PointerEvent) {
   if (props.disabled || props.panning || activePointer !== null) return
@@ -132,7 +132,7 @@ function onPointerDown(event: PointerEvent) {
   event.preventDefault()
   ;(event.target as HTMLElement).closest<HTMLElement>('[data-row]')?.focus({ preventScroll: true })
   activePointer = pointerIdOf(event)
-  emit('strokeStart', cell.row, cell.col, event.button === 2 ? 'clear' : props.mode)
+  emit('strokeStart', cell.row, cell.col, event.button === 2 ? 'mark' : props.mode)
   window.addEventListener('pointermove', onPointerMove)
   window.addEventListener('pointerup', onPointerEnd)
   window.addEventListener('pointercancel', onPointerEnd)
@@ -187,7 +187,7 @@ function onKeydown(event: KeyboardEvent) {
   const key = event.key.toLowerCase()
   let action: CellAction | null = null
   if (event.key === ' ' || event.key === 'Enter') action = 'fill'
-  else if (key === 'x' || event.key === 'Delete' || event.key === 'Backspace') action = 'clear'
+  else if (key === 'x') action = 'mark'
   else if (key === 'm') {
     event.preventDefault()
     emit('toggleMode')

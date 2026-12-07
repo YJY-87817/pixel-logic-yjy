@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { CellAction } from '@/types/game'
+import type { InputMode } from '@/types/game'
 
 withDefaults(
   defineProps<{
-    mode: CellAction
+    mode: InputMode
     canUndo: boolean
     canRedo: boolean
     hintsUsed: number
@@ -16,7 +16,7 @@ withDefaults(
   { allowHints: true },
 )
 defineEmits<{
-  setMode: [mode: CellAction]
+  setMode: [mode: InputMode]
   togglePan: []
   undo: []
   redo: []
@@ -27,7 +27,7 @@ defineEmits<{
 
 <template>
   <div class="toolbar">
-    <div class="modes" role="group" aria-label="工具">
+    <div class="modes" role="group" aria-label="操作模式">
       <button
         type="button"
         class="btn mode"
@@ -40,11 +40,11 @@ defineEmits<{
       <button
         type="button"
         class="btn mode"
-        :class="{ 'btn-primary': !panning && mode === 'clear' }"
-        :aria-pressed="!panning && mode === 'clear'"
-        @click="$emit('setMode', 'clear')"
+        :class="{ 'btn-primary': !panning && mode === 'mark' }"
+        :aria-pressed="!panning && mode === 'mark'"
+        @click="$emit('setMode', 'mark')"
       >
-        <span aria-hidden="true">□</span> 清除
+        <span aria-hidden="true">×</span> 標記
       </button>
       <button
         v-if="canPan"

@@ -1,6 +1,5 @@
 import { computed, readonly, ref, shallowRef } from 'vue'
 import { createStroke, paintCell, type Stroke } from '@/algorithms/cellActions'
-import type { CellAction } from '@/types/game'
 import { generateClues } from '@/algorithms/clueGenerator'
 import type { Board, CellState } from '@/types/game'
 
@@ -12,8 +11,8 @@ interface Change {
 }
 
 /**
- * Drawing state for the editor. Uses the same tools as play: "fill" draws and "clear" erases,
- * and a drag stays on one row or column.
+ * Drawing state for the editor. Uses the same stroke rule as play: the first cell decides
+ * whether a drag fills or erases, and a drag stays on one row or column.
  */
 export function useEditor(initialRows: readonly string[], onChange: (rows: string[]) => void) {
   const height = initialRows.length
@@ -49,12 +48,12 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     pending.push({ row, col, before, after })
   }
 
-  /** Begin drawing (`fill`) or erasing (`clear`) from a cell. */
-  function startStroke(row: number, col: number, action: CellAction) {
+  /** Any button or mode toggles filled cells; marks have no meaning in a drawing. */
+  function startStroke(row: number, col: number) {
     if (!inBounds(row, col)) return
     pending = []
     stroke = {
-      ...createStroke(action),
+      ...createStroke(board.value[row]![col]!, 'fill'),
       start: { row, col },
       last: { row, col },
       axis: null,
@@ -97,8 +96,8 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     onChange(rows())
   }
 
-  function applyAt(row: number, col: number, action: CellAction) {
-    startStroke(row, col, action)
+  function toggleAt(row: number, col: number) {
+    startStroke(row, col)
     endStroke()
   }
 
@@ -157,7 +156,7 @@ export function useEditor(initialRows: readonly string[], onChange: (rows: strin
     startStroke,
     continueStroke,
     endStroke,
-    applyAt,
+    toggleAt,
     undo,
     redo,
     clear,

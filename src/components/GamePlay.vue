@@ -60,13 +60,15 @@ function setOversized(value: boolean) {
   if (!value) panning.value = false
 }
 
-function setMode(mode: CellAction) {
+function setMode(mode: 'fill' | 'mark') {
   panning.value = false
   game.setMode(mode)
 }
 
+// The win rule is fixed for this game, so changing the setting never alters a game in play.
 const saved = props.autosave ? progress.loadProgress(props.puzzle) : null
 const game = useNonogram(props.puzzle, {
+  requireMarkingEmptyCells: settings.value.requireMarkingEmptyCells,
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
@@ -146,13 +148,13 @@ watch(remaining, (left) => {
 /** Inputs with a sound: the domain actions stay the same for every input. */
 function startStroke(row: number, col: number, action: CellAction) {
   if (game.finished.value) return
-  sound.play(action === 'fill' ? 'fill' : 'clear')
+  sound.play(action === 'fill' ? 'fill' : 'mark')
   game.startStroke(row, col, action)
 }
 
 function applyAction(row: number, col: number, action: CellAction) {
   if (game.finished.value) return
-  sound.play(action === 'fill' ? 'fill' : 'clear')
+  sound.play(action === 'fill' ? 'fill' : 'mark')
   game.applyAction(row, col, action)
 }
 
@@ -196,6 +198,7 @@ const heading = computed(() =>
     <main class="game-main">
       <p class="meta">
         {{ meta }}
+        <template v-if="settings.requireMarkingEmptyCells"> · 需標記空白格</template>
       </p>
 
       <GameBoard
@@ -261,8 +264,8 @@ const heading = computed(() =>
       />
 
       <p class="hint">
-        滑鼠：左鍵使用目前工具、右鍵清除，可按住拖曳。觸控：用「填滿／清除」切換工具，可拖曳；棋盤太大時用「移動」捲動。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X／Delete 清除、M 切換工具{{
+        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳；棋盤太大時用「移動」捲動。<br />
+        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式{{
           allowHints ? '、H 提示' : ''
         }}、Ctrl／⌘+Z 復原、Ctrl／⌘+Y 重做。{{
           autosave ? '進度會自動保存。' : '離開頁面不會保存進度。'
