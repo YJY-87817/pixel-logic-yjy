@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** Files in `public/` that the app needs offline, besides the built bundle. */
@@ -71,13 +73,31 @@ self.addEventListener('fetch', (event) => {
 
 /** Emits `sw.js` listing every built file plus the public files the app needs. */
 export function pwaPlugin(): Plugin {
+  let publicDir = resolve(process.cwd(), 'public')
   return {
     name: 'pixel-logic-pwa',
     apply: 'build',
-    generateBundle(_options, bundle) {
+    configResolved(config) {
+      publicDir = config.publicDir
+    },
+    async generateBundle(_options, bundle) {
       const built = Object.keys(bundle).filter((file) => !file.endsWith('.map'))
       const files = [...new Set([...built, ...PUBLIC_FILES, 'index.html'])].sort()
-      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
+
+      // Include both paths and bytes so edits to an existing filename invalidate the cache.
+      const hash = createHash('sha256')
+      for (const file of files) {
+        hash.update(file).update('\0')
+        const output = bundle[file]
+        if (output) {
+          hash.update(output.type === 'chunk' ? output.code : output.source)
+        } else if (PUBLIC_FILES.includes(file as (typeof PUBLIC_FILES)[number])) {
+          hash.update(await readFile(resolve(publicDir, file)))
+        }
+        hash.update('\0')
+      }
+      const version = hash.digest('hex').slice(0, 12)
+
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
