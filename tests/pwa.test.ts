@@ -12,21 +12,21 @@ describe('service worker generation', () => {
     expect(source).toContain('ignoreVary: true')
   })
 
-  it('emits sw.js with every built file, the public files and index.html', () => {
+  it('emits sw.js with every built file, the public files and index.html', async () => {
     const plugin = pwaPlugin()
     const emitted: { fileName: string; source: string }[] = []
     const generate = plugin.generateBundle as unknown as (
       this: { emitFile: (file: { fileName: string; source: string }) => void },
       options: unknown,
       bundle: Record<string, unknown>,
-    ) => void
-    generate.call(
+    ) => Promise<void>
+    await generate.call(
       { emitFile: (file) => emitted.push(file) },
       {},
       {
-        'assets/index-1.js': {},
-        'assets/index-1.js.map': {},
-        'assets/index-1.css': {},
+        'assets/index-1.js': { type: 'chunk', code: 'console.log("app")' },
+        'assets/index-1.js.map': { type: 'asset', source: '{}' },
+        'assets/index-1.css': { type: 'asset', source: 'body {}' },
       },
     )
     expect(emitted).toHaveLength(1)
@@ -38,18 +38,42 @@ describe('service worker generation', () => {
     for (const f of PUBLIC_FILES) expect(files).toContain(f)
   })
 
-  it('changes the cache version when the files change', () => {
-    const versionOf = (bundle: Record<string, unknown>) => {
+  it('changes the cache version when a built file content changes without a path change', async () => {
+    const versionOf = async (content: string) => {
       let source = ''
       const generate = pwaPlugin().generateBundle as unknown as (
         this: { emitFile: (file: { source: string }) => void },
         options: unknown,
         bundle: Record<string, unknown>,
-      ) => void
-      generate.call({ emitFile: (file) => (source = file.source) }, {}, bundle)
+      ) => Promise<void>
+      await generate.call(
+        { emitFile: (file) => (source = file.source) },
+        {},
+        { 'assets/a.js': { type: 'chunk', code: content } },
+      )
       return /pixel-logic-([0-9a-f]+)/.exec(source)![1]
     }
-    expect(versionOf({ 'assets/a.js': {} })).not.toBe(versionOf({ 'assets/b.js': {} }))
+    expect(await versionOf('console.log("first")')).not.toBe(
+      await versionOf('console.log("second")'),
+    )
+  })
+
+  it('changes the cache version when the file paths change', async () => {
+    const versionOf = async (file: string) => {
+      let source = ''
+      const generate = pwaPlugin().generateBundle as unknown as (
+        this: { emitFile: (file: { source: string }) => void },
+        options: unknown,
+        bundle: Record<string, unknown>,
+      ) => Promise<void>
+      await generate.call(
+        { emitFile: (asset) => (source = asset.source) },
+        {},
+        { [file]: { type: 'chunk', code: 'console.log("same")' } },
+      )
+      return /pixel-logic-([0-9a-f]+)/.exec(source)![1]
+    }
+    expect(await versionOf('assets/a.js')).not.toBe(await versionOf('assets/b.js'))
   })
 })
 
