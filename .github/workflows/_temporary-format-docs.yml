@@ -1,7 +1,11 @@
 name: Temporary format documentation
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - chore/add-agent-security-guidelines
+    paths:
+      - ".github/workflows/_temporary-format-docs.yml"
 
 permissions:
   contents: write
