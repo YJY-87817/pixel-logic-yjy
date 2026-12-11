@@ -22,6 +22,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # Shipped dependencies must have no high or critical advisories; dev-tool advisories are left to Dependabot.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check

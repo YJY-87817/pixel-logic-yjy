@@ -119,6 +119,6 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMa
 | `/achievements`、`/settings` | 成就、設定 |
 
 ## 9. 建置與部署
-- GitHub Actions：`ci.yml` 在 PR 與 `main` 執行完整檢查；`deploy.yml` 只在 `main` 上的 CI 成功後（`workflow_run`）才觸發，並以 CI 檢查過的同一個 commit、`VITE_BASE=/<repo>/` 建置並部署到 GitHub Pages（手動 `workflow_dispatch` 不受此限，但會先跑測試），並複製 `404.html` 支援 SPA 路由。
+- GitHub Actions：`ci.yml` 在 PR 與 `main` 執行完整檢查（含正式依賴的 `npm audit --audit-level=high`）；`dependabot.yml` 每週更新 npm 與 Actions 版本；`deploy.yml` 只在 `main` 上的 CI 成功後（`workflow_run`）才觸發，並以 CI 檢查過的同一個 commit、`VITE_BASE=/<repo>/` 建置並部署到 GitHub Pages（手動 `workflow_dispatch` 不受此限，但會先跑測試），並複製 `404.html` 支援 SPA 路由。
 - PWA：`build/pwa.ts` 產生 `sw.js` 預先快取所有檔案，離線可玩（D-010）。
 - 唯一解檢查在 Web Worker 執行，避免編輯器卡頓。
