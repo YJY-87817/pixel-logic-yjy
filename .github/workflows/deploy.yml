@@ -1,7 +1,11 @@
 name: Deploy to GitHub Pages
 
+# Deploys only after the CI workflow succeeded for a push to main.
+# workflow_dispatch is a manual redeploy of the chosen ref and skips that gate.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,9 +20,19 @@ concurrency:
 
 jobs:
   build:
+    # CI already ran typecheck, lint, format, test and build; only deploy what it approved.
+    # head_sha must still be the tip of main, so re-running an old CI run cannot roll the site back.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_sha == github.sha)
     runs-on: ubuntu-latest
     steps:
+      # Build the exact commit CI checked, not whatever main points to by now.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -26,7 +40,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run test
+
+      # A manual deploy skips the CI gate, so it runs the tests itself.
+      - if: github.event_name == 'workflow_dispatch'
+        run: npm run test
 
       - name: Build
         run: npm run build
