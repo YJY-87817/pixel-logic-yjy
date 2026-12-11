@@ -26,6 +26,11 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
+      - name: Inspect formatted UI output
+        run: |
+          npx prettier --write src/components/GameToolbar.vue src/views/HomeView.vue src/views/LevelSelectView.vue
+          git --no-pager diff -- src/components/GameToolbar.vue src/views/HomeView.vue src/views/LevelSelectView.vue
+
       - run: npm run format:check
       - run: npm run test
       - run: npm run build
