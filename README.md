@@ -82,7 +82,7 @@ tests/            Vitest 測試
 ## CI／CD
 
 - `.github/workflows/ci.yml`：push 到 `main` 及每個 PR 時，執行 typecheck、lint、format:check、test、build。
-- `.github/workflows/deploy.yml`：push 到 `main`（或手動執行）時，測試並建置後部署到 GitHub Pages。
+- `.github/workflows/deploy.yml`：`main` 上的 CI 成功後才建置並部署到 GitHub Pages；手動執行時會先跑測試再部署。
   - 建置時以 `VITE_BASE=/<repo 名稱>/` 設定子路徑；本機開發維持 `/`。
   - 會把 `index.html` 複製成 `404.html`，讓 vue-router 的路由在重新整理後仍可載入。
 
