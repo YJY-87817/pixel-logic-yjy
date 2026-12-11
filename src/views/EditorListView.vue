@@ -95,16 +95,17 @@ function remove(id: string) {
 
 <style scoped>
 .page {
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 0.75rem 1rem 2rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .page-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 h1 {
@@ -118,11 +119,12 @@ h2 {
 }
 
 .panel {
-  margin-top: 1rem;
-  padding: 0.25rem 1rem 1rem;
+  margin-top: 0.9rem;
+  padding: 1.1rem 1.25rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .sizes,
@@ -130,7 +132,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .muted {
@@ -139,7 +141,7 @@ h2 {
 
 .list {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.8rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -149,11 +151,12 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .info {
@@ -161,6 +164,7 @@ h2 {
   flex: 1;
   flex-direction: column;
   min-width: 8rem;
+  gap: 0.1rem;
 }
 
 .danger {
@@ -169,8 +173,20 @@ h2 {
 }
 
 @media (max-width: 480px) {
+  .page {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+
   .back-text {
     display: none;
+  }
+
+  .item {
+    align-items: flex-start;
+  }
+
+  .item .actions {
+    width: 100%;
   }
 }
 </style>

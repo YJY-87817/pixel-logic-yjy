@@ -26,7 +26,7 @@ const themes: { value: Theme; label: string }[] = [
 </script>
 
 <template>
-  <div class="page">
+  <div class="page settings-page">
     <header class="page-header">
       <RouterLink class="btn" :to="{ name: 'home' }" aria-label="返回首頁">
         <span aria-hidden="true">←</span><span class="back-text">首頁</span>
@@ -122,16 +122,17 @@ const themes: { value: Theme; label: string }[] = [
 
 <style scoped>
 .page {
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 0.75rem 1rem 2rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .page-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 h1 {
@@ -141,42 +142,60 @@ h1 {
 }
 
 .panel {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem 1rem;
+  margin-top: 0.9rem;
+  padding: 1.1rem 1.25rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 h2 {
-  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.8rem;
   font-size: 1.05rem;
 }
 
 .option {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.4rem 0;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
   cursor: pointer;
+}
+
+.option:first-of-type {
+  border-top: 0;
 }
 
 .option.inline {
   display: inline-flex;
-  margin-right: 1.25rem;
+  margin-right: 1rem;
+  border-top: 0;
 }
 
 .option input {
-  width: 1.15rem;
-  height: 1.15rem;
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.2rem;
   margin-top: 0.2rem;
   accent-color: var(--accent);
 }
 
+.option span {
+  min-width: 0;
+  font-weight: 600;
+}
+
 .option small {
   display: block;
+  margin-top: 0.12rem;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 400;
 }
 
 .themes {
@@ -188,17 +207,24 @@ h2 {
 .themes legend {
   padding: 0;
   margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .muted {
-  color: var(--muted);
   margin-top: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 .confirm {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
 }
 
 .confirm p {
@@ -213,11 +239,20 @@ h2 {
 
 .done {
   color: var(--success);
+  font-weight: 700;
 }
 
 @media (max-width: 480px) {
+  .page {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+
   .back-text {
     display: none;
+  }
+
+  .panel {
+    padding: 0.9rem 1rem 1rem;
   }
 }
 </style>

@@ -46,16 +46,17 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('zh-TW')
 
 <style scoped>
 .page {
-  max-width: 760px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 0.75rem 1rem 2rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .page-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 h1 {
@@ -65,14 +66,20 @@ h1 {
 }
 
 .summary {
+  display: inline-flex;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--muted);
-  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 0.8rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -80,33 +87,43 @@ h1 {
 
 .card {
   display: flex;
-  gap: 0.75rem;
-  padding: 0.8rem 0.9rem;
+  gap: 0.8rem;
+  min-height: 6.1rem;
+  padding: 0.95rem;
   border: 1px dashed var(--line);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--surface);
   color: var(--muted);
 }
 
 .card.unlocked {
-  border: 2px solid var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 55%, var(--line));
+  background: color-mix(in srgb, var(--success) 5%, var(--surface));
   color: var(--text);
 }
 
 .icon {
-  font-size: 1.7rem;
+  display: grid;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: var(--surface-soft);
+  font-size: 1.35rem;
   line-height: 1;
 }
 
 .info {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.18rem;
 }
 
 .desc,
 .state {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .unlocked .state {
@@ -120,6 +137,10 @@ progress {
 }
 
 @media (max-width: 480px) {
+  .page {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+
   .back-text {
     display: none;
   }
