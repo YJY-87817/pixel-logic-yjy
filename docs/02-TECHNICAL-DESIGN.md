@@ -45,7 +45,7 @@ pixel-logic-yjy/
 │   ├── workers/uniqueness.worker.ts
 │   ├── components/         # GamePlay（共用遊戲畫面）、GameBoard、PuzzleCell、提示、工具列等
 │   ├── views/              # 各頁面（見第 8 節路由）
-│   ├── data/               # 內建 20 關、載入驗證、標籤文字
+│   ├── data/               # 內建 33 關、載入驗證、標籤文字
 │   ├── router/ · styles/ · types/ · pwa.ts · App.vue · main.ts
 ├── tests/                  # Vitest（見 05-TEST-PLAN）
 └── docs/
