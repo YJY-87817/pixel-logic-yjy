@@ -20,9 +20,7 @@ const streak = computed(() => dailyStreaks(today))
 const startId = computed(() => findStartPuzzle(puzzles, records.value)?.id)
 const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continuePuzzleId.value) + 1)
 const progressPercent = computed(() =>
-  puzzles.length
-    ? Math.round((completedCount.value / puzzles.length) * 100)
-    : 0,
+  puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
 )
 </script>
 
@@ -140,25 +138,36 @@ const progressPercent = computed(() =>
             :class="{ 'menu-daily': dailyDone }"
             :to="{ name: 'daily' }"
           >
-            <span class="menu-copy" :data-description="dailyDone ? '今天已完成 ✓' : '每天一題，挑戰連續紀錄'">
+            <span
+              class="menu-copy"
+              :data-description="dailyDone ? '今天已完成 ✓' : '每天一題，挑戰連續紀錄'"
+            >
               <strong>每日挑戰</strong>
             </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
-            <span class="menu-copy" data-description="依難度探索 33 道題目"><strong>關卡選擇</strong></span>
+            <span class="menu-copy" data-description="依難度探索 33 道題目"
+              ><strong>關卡選擇</strong></span
+            >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="random" :to="{ name: 'random' }">
-            <span class="menu-copy" data-description="每次生成不同的唯一解"><strong>隨機題目</strong></span>
+            <span class="menu-copy" data-description="每次生成不同的唯一解"
+              ><strong>隨機題目</strong></span
+            >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="challenge" :to="{ name: 'challenge' }">
-            <span class="menu-copy" data-description="無盡與限時玩法"><strong>挑戰模式</strong></span>
+            <span class="menu-copy" data-description="無盡與限時玩法"
+              ><strong>挑戰模式</strong></span
+            >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="editor" :to="{ name: 'editor-list' }">
-            <span class="menu-copy" data-description="設計自己的數織題目"><strong>關卡編輯器</strong></span>
+            <span class="menu-copy" data-description="設計自己的數織題目"
+              ><strong>關卡編輯器</strong></span
+            >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink

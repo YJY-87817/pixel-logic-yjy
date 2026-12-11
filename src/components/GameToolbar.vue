@@ -100,13 +100,7 @@ defineEmits<{
           提示
           <span v-if="hintsUsed > 0" class="count">已用 {{ hintsUsed }}</span>
         </button>
-        <button
-          type="button"
-          class="btn reset-button"
-          @click="$emit('reset')"
-        >
-          重置
-        </button>
+        <button type="button" class="btn reset-button" @click="$emit('reset')">重置</button>
       </div>
     </div>
   </div>
