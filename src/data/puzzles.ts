@@ -419,7 +419,7 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   },
   {
     id: 'p23',
-    title: '小屋',
+    title: '帳篷',
     difficulty: 'easy',
     rows: ['..#..', '.###.', '#####', '##.##', '##.##'],
   },
@@ -582,7 +582,7 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   },
   {
     id: 'p33',
-    title: '蝴蝶',
+    title: '蝶翼',
     difficulty: 'hard',
     rows: [
       '...###.....###.',
