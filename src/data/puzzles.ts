@@ -602,7 +602,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
       '....#######....',
     ],
   },
-
 ]
 
 export const puzzles: readonly PuzzleDefinition[] = loadPuzzles(PUZZLE_SOURCES)
