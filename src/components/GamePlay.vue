@@ -225,22 +225,22 @@ const heading = computed(() =>
 
       <div class="board-card">
         <GameBoard
-        :board="game.board.value"
-        :hinted="game.hinted.value"
-        :clues="game.clues"
-        :cursor="game.cursor.value"
-        :mode="game.mode.value"
-        :disabled="game.finished.value"
-        :panning="panning"
-        @oversized="setOversized"
-        :celebrate="game.completed.value"
-        @action="applyAction"
-        @stroke-start="startStroke"
-        @stroke-move="game.continueStroke"
-        @stroke-end="game.endStroke"
-        @move="game.moveCursor"
-        @focus-cell="game.setCursor"
-        @toggle-mode="toggleMode"
+          :board="game.board.value"
+          :hinted="game.hinted.value"
+          :clues="game.clues"
+          :cursor="game.cursor.value"
+          :mode="game.mode.value"
+          :disabled="game.finished.value"
+          :panning="panning"
+          @oversized="setOversized"
+          :celebrate="game.completed.value"
+          @action="applyAction"
+          @stroke-start="startStroke"
+          @stroke-move="game.continueStroke"
+          @stroke-end="game.endStroke"
+          @move="game.moveCursor"
+          @focus-cell="game.setCursor"
+          @toggle-mode="toggleMode"
         />
       </div>
 

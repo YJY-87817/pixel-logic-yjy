@@ -121,7 +121,11 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 34rem),
+    radial-gradient(
+      ellipse at 8% 0%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 34rem
+    ),
     var(--bg);
 }
 

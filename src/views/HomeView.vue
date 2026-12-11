@@ -20,7 +20,9 @@ const streak = computed(() => dailyStreaks(today))
 const startId = computed(() => findStartPuzzle(puzzles, records.value)?.id)
 const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continuePuzzleId.value) + 1)
 const progressPercent = computed(() =>
-  puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
+  puzzles.length
+    ? Math.round((completedCount.value / puzzles.length) * 100)
+    : 0,
 )
 </script>
 
@@ -51,7 +53,13 @@ const progressPercent = computed(() =>
         <div class="hero-art" aria-hidden="true">
           <div class="art-caption">LOGIC IN EVERY PIXEL</div>
           <div class="mini-board">
-            <span v-for="cell in 25" :key="cell" :class="{ filled: [2, 4, 6, 7, 8, 10, 12, 13, 14, 16, 18, 20, 22, 24].includes(cell) }"></span>
+            <span
+              v-for="cell in 25"
+              :key="cell"
+              :class="{
+                filled: [2, 4, 6, 7, 8, 10, 12, 13, 14, 16, 18, 20, 22, 24].includes(cell),
+              }"
+            ></span>
           </div>
           <span class="art-spark spark-one">✦</span>
           <span class="art-spark spark-two">✳</span>
@@ -120,7 +128,12 @@ const progressPercent = computed(() =>
             </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-          <RouterLink class="btn menu-link" data-icon="daily" :class="{ 'menu-daily': dailyDone }" :to="{ name: 'daily' }">
+          <RouterLink
+            class="btn menu-link"
+            data-icon="daily"
+            :class="{ 'menu-daily': dailyDone }"
+            :to="{ name: 'daily' }"
+          >
             <span class="menu-copy" :data-description="dailyDone ? '今天已完成 ✓' : '每天一題，挑戰連續紀錄'">
               <strong>每日挑戰</strong>
             </span>
@@ -142,22 +155,45 @@ const progressPercent = computed(() =>
             <span class="menu-copy" data-description="設計自己的數織題目"><strong>關卡編輯器</strong></span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-          <RouterLink class="btn menu-link compact-link" data-icon="achievements" :to="{ name: 'achievements' }">
-            <span class="menu-copy" data-description="探索並解鎖遊戲目標"><strong>成就（{{ unlockedCount }} / {{ achievements.length }}）</strong></span>
+          <RouterLink
+            class="btn menu-link compact-link"
+            data-icon="achievements"
+            :to="{ name: 'achievements' }"
+          >
+            <span class="menu-copy" data-description="探索並解鎖遊戲目標">
+              <strong>成就（{{ unlockedCount }} / {{ achievements.length }}）</strong>
+            </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-          <RouterLink class="btn menu-link compact-link" data-icon="settings" :to="{ name: 'settings' }">
-            <span class="menu-copy" data-description="外觀與遊戲偏好"><strong>設定</strong></span>
+          <RouterLink
+            class="btn menu-link compact-link"
+            data-icon="settings"
+            :to="{ name: 'settings' }"
+          >
+            <span class="menu-copy" data-description="外觀與遊戲偏好">
+              <strong>設定</strong>
+            </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-          <button v-if="canInstall" type="button" class="btn menu-link install-link" data-icon="install" @click="install">
-            <span class="menu-copy"><strong>安裝 App</strong><small>加入主畫面，支援離線遊玩</small></span>
+          <button
+            v-if="canInstall"
+            type="button"
+            class="btn menu-link install-link"
+            data-icon="install"
+            @click="install"
+          >
+            <span class="menu-copy">
+              <strong>安裝 App</strong>
+              <small>加入主畫面，支援離線遊玩</small>
+            </span>
             <span class="menu-arrow" aria-hidden="true">↓</span>
           </button>
         </nav>
       </section>
 
-      <footer class="home-footer">PIXEL LOGIC <span>·</span> THINK IN CLUES, REVEAL THE PIXELS.</footer>
+      <footer class="home-footer">
+        PIXEL LOGIC <span>·</span> THINK IN CLUES, REVEAL THE PIXELS.
+      </footer>
     </main>
   </div>
 </template>
@@ -234,7 +270,11 @@ const progressPercent = computed(() =>
   border: 1px solid var(--line);
   border-radius: 1.6rem;
   background:
-    radial-gradient(circle at 86% 25%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 16rem),
+    radial-gradient(
+      circle at 86% 25%,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 16rem
+    ),
     var(--surface);
   box-shadow: var(--shadow-floating);
 }
@@ -584,7 +624,7 @@ h1 span {
   color: inherit;
 }
 
- .menu .menu-featured .menu-copy::after,
+.menu .menu-featured .menu-copy::after,
 .menu .menu-featured .menu-arrow::before {
   color: color-mix(in srgb, var(--accent-text) 75%, transparent);
 }

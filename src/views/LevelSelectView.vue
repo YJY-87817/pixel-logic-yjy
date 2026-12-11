@@ -32,7 +32,9 @@ const groups = computed(() =>
 )
 
 const completionPercent = computed(() =>
-  puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
+  puzzles.length
+    ? Math.round((completedCount.value / puzzles.length) * 100)
+    : 0,
 )
 </script>
 
@@ -49,7 +51,9 @@ const completionPercent = computed(() =>
       <section class="progress-overview" aria-label="關卡完成進度">
         <div>
           <span class="eyebrow">YOUR COLLECTION</span>
-          <p class="summary">已完成 <strong>{{ completedCount }}</strong> / {{ puzzles.length }} 關</p>
+          <p class="summary">
+            已完成 <strong>{{ completedCount }}</strong> / {{ puzzles.length }} 關
+          </p>
         </div>
         <strong class="progress-percent">{{ completionPercent }}%</strong>
         <div
@@ -79,7 +83,9 @@ const completionPercent = computed(() =>
               <small v-if="!group.unlocked">🔒 {{ group.hint }}</small>
             </h2>
           </div>
-          <span class="section-progress">{{ group.completed }} / {{ group.items.length }} 完成</span>
+          <span class="section-progress">
+            {{ group.completed }} / {{ group.items.length }} 完成
+          </span>
         </div>
         <ul class="levels">
           <li v-for="item in group.items" :key="item.puzzle.id">

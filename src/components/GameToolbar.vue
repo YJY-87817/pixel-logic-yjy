@@ -24,7 +24,7 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="toolbar" aria-label="遊戲操作">
+  <div class="toolbar" role="group" aria-label="遊戲操作">
     <div class="toolbar-group mode-group" role="group" aria-label="操作模式">
       <span class="group-label">作答模式</span>
       <div class="modes">
@@ -89,12 +89,24 @@ defineEmits<{
     <div class="toolbar-group utility-group">
       <span class="group-label">其他</span>
       <div class="utilities">
-        <button v-if="allowHints" type="button" class="btn hint-button" title="揭示一格（H）" @click="$emit('hint')">
+        <button
+          v-if="allowHints"
+          type="button"
+          class="btn hint-button"
+          title="揭示一格（H）"
+          @click="$emit('hint')"
+        >
           <span aria-hidden="true">✦</span>
           提示
           <span v-if="hintsUsed > 0" class="count">已用 {{ hintsUsed }}</span>
         </button>
-        <button type="button" class="btn reset-button" @click="$emit('reset')">重置</button>
+        <button
+          type="button"
+          class="btn reset-button"
+          @click="$emit('reset')"
+        >
+          重置
+        </button>
       </div>
     </div>
   </div>
