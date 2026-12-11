@@ -6,9 +6,9 @@
   --surface-soft: #f7f8fd;
   --surface-raised: #ffffff;
   --text: #20283a;
-  --muted: #68738a;
+  --muted: #5d6880;
   --line: #e0e5ef;
-  --line-strong: #aeb8ca;
+  --line-strong: #76829a;
   --cell-bg: #ffffff;
   --cell-hover: #edf0fb;
   --cell-filled: #30394e;
@@ -19,7 +19,7 @@
   --accent-soft: #eeefff;
   --focus: #df7b20;
   --success: #16845d;
-  --danger: #d34d61;
+  --danger: #b8334a;
   --shadow-card: 0 8px 28px rgb(37 48 83 / 6%);
   --shadow-floating: 0 16px 42px rgb(37 48 83 / 12%);
   --radius-card: 1.15rem;
