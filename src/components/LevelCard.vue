@@ -51,23 +51,30 @@ defineProps<{
 <style scoped>
 .level-card {
   display: grid;
-  grid-template-columns: 3rem 1fr auto;
+  grid-template-columns: 3.1rem minmax(0, 1fr) auto;
   grid-template-areas:
     'icon name status'
     'icon meta status';
   align-items: center;
-  column-gap: 0.75rem;
-  min-height: 4.5rem;
-  padding: 0.65rem 0.9rem;
+  column-gap: 0.8rem;
+  min-height: 5.1rem;
+  padding: 0.8rem 0.95rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
 a.level-card:hover {
   border-color: var(--accent);
+  box-shadow: var(--shadow-floating);
+  transform: translateY(-2px);
 }
 
 .icon {

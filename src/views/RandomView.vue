@@ -65,16 +65,17 @@ function start(size: RandomSize) {
 
 <style scoped>
 .page {
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 0.75rem 1rem 2rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .page-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 h1 {
@@ -84,35 +85,38 @@ h1 {
 }
 
 .intro {
+  max-width: 38rem;
+  margin: 0 auto 1.15rem;
   color: var(--muted);
   text-align: center;
 }
 
 .sizes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .size-card {
-  padding: 0.9rem 1rem;
+  padding: 1.1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
 }
 
 .stats {
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.35rem 0 0.9rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .actions {
@@ -120,9 +124,21 @@ h2 {
   gap: 0.5rem;
 }
 
+.actions .btn {
+  flex: 1;
+}
+
 @media (max-width: 480px) {
+  .page {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+
   .back-text {
     display: none;
+  }
+
+  .sizes {
+    grid-template-columns: 1fr;
   }
 }
 </style>

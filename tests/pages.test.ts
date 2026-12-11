@@ -54,6 +54,28 @@ describe('HomeView', () => {
     expect(w.get('nav a').attributes('href')).toBe('/play/p02')
     expect(w.text()).toContain(`已完成 1 / ${puzzles.length}`)
   })
+
+  it('reports progress through an accessible progress bar', async () => {
+    useProgress().recordCompletion('p01', 10)
+    const w = await mountPage(HomeView, '/')
+    const bar = w.get('[role="progressbar"]')
+    expect(bar.attributes('aria-valuenow')).toBe('1')
+    expect(bar.attributes('aria-valuemin')).toBe('0')
+    expect(bar.attributes('aria-valuemax')).toBe(String(puzzles.length))
+  })
+
+  it('describes the level list with the real number of puzzles', async () => {
+    const w = await mountPage(HomeView, '/')
+    const copy = w.get('a[href="/levels"] .menu-copy')
+    expect(copy.attributes('data-description')).toBe(`依難度探索 ${puzzles.length} 道題目`)
+  })
+
+  it('names the brand lockup for assistive technology', async () => {
+    const w = await mountPage(HomeView, '/')
+    const brand = w.get('.brand-lockup')
+    expect(brand.attributes('role')).toBe('img')
+    expect(brand.attributes('aria-label')).toContain('Pixel Logic')
+  })
 })
 
 describe('HomeView daily challenge', () => {
@@ -66,6 +88,16 @@ describe('HomeView daily challenge', () => {
     const w = await mountPage(HomeView, '/')
     expect(w.text()).toContain('今天已完成 ✓')
     expect(w.text()).toContain('每日挑戰連續 2 天')
+  })
+})
+
+describe('LevelSelectView progress', () => {
+  it('shows overall progress and per-difficulty completion counts', async () => {
+    useProgress().recordCompletion('p01', 10)
+    const w = await mountPage(LevelSelectView, '/levels')
+    expect(w.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
+    const easy = puzzles.filter((p) => p.difficulty === 'easy').length
+    expect(w.text()).toContain(`1 / ${easy} 完成`)
   })
 })
 

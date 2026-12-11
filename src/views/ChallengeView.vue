@@ -75,16 +75,17 @@ function startTimed(size: number) {
 
 <style scoped>
 .page {
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 0.75rem 1rem 2rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .page-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 h1 {
@@ -94,20 +95,22 @@ h1 {
 }
 
 .panel {
-  margin-top: 1rem;
-  padding: 0.25rem 1rem 1rem;
+  margin-top: 0.9rem;
+  padding: 1.1rem 1.25rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 h2 {
-  font-size: 1.15rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.12rem;
 }
 
 h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .muted {
@@ -122,7 +125,7 @@ h3 {
 
 .sizes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -130,19 +133,37 @@ h3 {
 }
 
 .size-card {
-  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: 0.9rem;
+  background: var(--surface-soft);
 }
 
 .size-card p {
-  margin: 0.25rem 0 0.6rem;
-  font-size: 0.9rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 @media (max-width: 480px) {
+  .page {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+
   .back-text {
     display: none;
+  }
+
+  .panel {
+    padding: 0.9rem;
+  }
+
+  .sizes {
+    grid-template-columns: 1fr;
   }
 }
 </style>

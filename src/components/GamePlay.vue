@@ -223,24 +223,26 @@ const heading = computed(() =>
         <template v-if="requireMarkingEmptyCells"> · 需標記空白格</template>
       </p>
 
-      <GameBoard
-        :board="game.board.value"
-        :hinted="game.hinted.value"
-        :clues="game.clues"
-        :cursor="game.cursor.value"
-        :mode="game.mode.value"
-        :disabled="game.finished.value"
-        :panning="panning"
-        @oversized="setOversized"
-        :celebrate="game.completed.value"
-        @action="applyAction"
-        @stroke-start="startStroke"
-        @stroke-move="game.continueStroke"
-        @stroke-end="game.endStroke"
-        @move="game.moveCursor"
-        @focus-cell="game.setCursor"
-        @toggle-mode="toggleMode"
-      />
+      <div class="board-card">
+        <GameBoard
+          :board="game.board.value"
+          :hinted="game.hinted.value"
+          :clues="game.clues"
+          :cursor="game.cursor.value"
+          :mode="game.mode.value"
+          :disabled="game.finished.value"
+          :panning="panning"
+          @oversized="setOversized"
+          :celebrate="game.completed.value"
+          @action="applyAction"
+          @stroke-start="startStroke"
+          @stroke-move="game.continueStroke"
+          @stroke-end="game.endStroke"
+          @move="game.moveCursor"
+          @focus-cell="game.setCursor"
+          @toggle-mode="toggleMode"
+        />
+      </div>
 
       <div aria-live="polite">
         <section v-if="game.locked.value" class="timeout" aria-labelledby="timeout-title">
@@ -303,23 +305,31 @@ const heading = computed(() =>
 
 <style scoped>
 .game-page {
-  max-width: 900px;
+  width: min(100% - 1.5rem, 1040px);
   margin: 0 auto;
-  padding: 0.75rem 0.5rem 2rem;
+  padding: 1rem 0 2.5rem;
 }
 
 .game-header {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  min-height: 3.8rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 h1 {
+  min-width: 0;
   margin: 0;
-  font-size: 1.3rem;
-  text-align: center;
   overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -327,30 +337,80 @@ h1 {
 .header-end {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .timer {
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.7rem;
+  background: var(--surface-soft);
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .countdown.urgent {
+  background: color-mix(in srgb, var(--danger) 13%, var(--surface));
   color: var(--danger);
 }
 
+.game-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.8rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.board-card {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(0.35rem, 1.8vw, 1rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.board-card :deep(.board-scroll) {
+  max-width: 100%;
+}
+
+.timeout,
+.result {
+  width: min(100%, 40rem);
+}
+
 .timeout {
-  padding: 1rem 1.25rem;
-  border: 2px solid var(--danger);
-  border-radius: 0.75rem;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+  border-radius: 1rem;
   background: var(--surface);
   text-align: center;
+  box-shadow: var(--shadow-card);
 }
 
 .timeout h2 {
   margin: 0;
   color: var(--danger);
-  font-size: 1.4rem;
+  font-size: 1.35rem;
 }
 
 .timeout p {
@@ -364,27 +424,59 @@ h1 {
   gap: 0.5rem;
 }
 
-.game-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-}
-
-.meta {
-  margin: 0;
-  color: var(--muted);
-}
-
 .hint {
+  max-width: 54rem;
+  padding: 0.8rem 1rem;
   margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface-soft);
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
   text-align: center;
 }
 
-@media (max-width: 480px) {
+.hint a {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .game-page {
+    width: min(100% - 1rem, 560px);
+    padding: 0.55rem 0 1.5rem;
+  }
+
+  .game-header {
+    gap: 0.35rem;
+    padding: 0.4rem;
+  }
+
+  h1 {
+    font-size: 0.95rem;
+  }
+
+  .header-end {
+    gap: 0.3rem;
+  }
+
+  .timer {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .board-card {
+    padding: 0.3rem;
+    border-radius: 0.85rem;
+  }
+
+  .hint {
+    width: 100%;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 380px) {
   .back-text {
     display: none;
   }
