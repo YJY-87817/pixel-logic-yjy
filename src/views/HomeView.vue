@@ -27,7 +27,7 @@ const progressPercent = computed(() =>
 <template>
   <div class="home">
     <header class="home-header">
-      <div class="brand-lockup" aria-label="Pixel Logic 數織遊戲">
+      <div class="brand-lockup" role="img" aria-label="Pixel Logic 數織遊戲">
         <span class="brand-mark" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </span>
@@ -147,7 +147,7 @@ const progressPercent = computed(() =>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
-            <span class="menu-copy" data-description="依難度探索 33 道題目"
+            <span class="menu-copy" :data-description="`依難度探索 ${puzzles.length} 道題目`"
               ><strong>關卡選擇</strong></span
             >
             <span class="menu-arrow" aria-hidden="true"></span>
@@ -268,7 +268,7 @@ const progressPercent = computed(() =>
 
 .brand-name small {
   color: var(--muted);
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -356,7 +356,7 @@ h1 span {
 
 .art-caption {
   color: var(--muted);
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.16em;
 }
@@ -505,7 +505,7 @@ h1 span {
 
 .section-heading .eyebrow {
   margin-bottom: 0.1rem;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
 }
 
 .section-heading h2 {
@@ -519,7 +519,7 @@ h1 span {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -661,7 +661,7 @@ h1 span {
 .home-footer {
   margin-top: 2.25rem;
   color: var(--muted);
-  font-size: 0.58rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-align: center;
@@ -715,7 +715,7 @@ h1 span {
   }
 
   .menu-copy::after {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
   }
 
   .compact-link {

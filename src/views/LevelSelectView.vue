@@ -137,7 +137,7 @@ h1 {
 
 .eyebrow {
   color: var(--accent);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.15em;
 }

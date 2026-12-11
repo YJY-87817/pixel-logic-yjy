@@ -130,7 +130,7 @@ defineEmits<{
 .group-label {
   padding-left: 0.2rem;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -187,13 +187,19 @@ defineEmits<{
     backdrop-filter: blur(14px);
   }
 
+  .group-label {
+    display: none;
+  }
+
   .mode-group {
     grid-column: 1 / -1;
   }
 
+  /* One row for 填滿／標記（／移動）, so the sticky bar stays short on large boards. */
   .modes {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
   }
 
   .mode {
