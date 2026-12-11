@@ -96,7 +96,7 @@ defineEmits<{
           title="揭示一格（H）"
           @click="$emit('hint')"
         >
-          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">💡</span>
           提示
           <span v-if="hintsUsed > 0" class="count">已用 {{ hintsUsed }}</span>
         </button>

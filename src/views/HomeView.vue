@@ -70,7 +70,7 @@ const progressPercent = computed(() =>
         <div class="progress-card">
           <div class="stat-heading">
             <span>關卡進度</span>
-            <strong>{{ completedCount }} <small>/ {{ puzzles.length }}</small></strong>
+            <strong>已完成 {{ completedCount }} / {{ puzzles.length }}</strong>
           </div>
           <div
             class="progress-track"
@@ -89,7 +89,13 @@ const progressPercent = computed(() =>
           <div>
             <span class="stat-label">每日挑戰連續天數</span>
             <strong>{{ streak.current }} <small>天</small></strong>
-            <p v-if="streak.best > streak.current">最長紀錄 {{ streak.best }} 天</p>
+            <p v-if="dailyDone">
+              今天已完成 ✓ · 每日挑戰連續 {{ streak.current }} 天
+              <template v-if="streak.best > streak.current">
+                · 最長紀錄 {{ streak.best }} 天
+              </template>
+            </p>
+            <p v-else-if="streak.best > streak.current">最長紀錄 {{ streak.best }} 天</p>
             <p v-else>每天解一題，保持手感。</p>
           </div>
         </div>

@@ -32,9 +32,7 @@ const groups = computed(() =>
 )
 
 const completionPercent = computed(() =>
-  puzzles.length
-    ? Math.round((completedCount.value / puzzles.length) * 100)
-    : 0,
+  puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
 )
 </script>
 
