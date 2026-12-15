@@ -71,7 +71,13 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     title: '大棋盤征服者',
     description: '完成一個 25×25 關卡。',
     progress: (d, p) => [
-      Math.min(completed(d, p.filter((x) => x.width >= 25)), 1),
+      Math.min(
+        completed(
+          d,
+          p.filter((x) => x.width >= 25),
+        ),
+        1,
+      ),
       1,
     ],
   },
