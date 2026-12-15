@@ -36,17 +36,15 @@
 - 關卡可直接進入。
 
 ## Phase 3：遊戲便利性
-> 依 D-008 調整：解題器核心（解數檢查）提前至本階段，供每日挑戰、隨機題目與編輯器使用。每個功能群組各自一個 PR。
+> 依 D-008 調整：解題器核心（解數檢查）提前至本階段，供關卡編輯器使用。
 
 1. Undo／Redo、提示（揭示一格）、已滿足列／欄提示淡化。
 2. 20×20、25×25 棋盤與手機「移動」模式；擴充內建關卡至約 20 關（20×20、25×25 各 3 關，並補充 5～15 關卡）。
 3. 解題器核心與唯一解檢查、隨機題目。
-4. 每日挑戰。
 5. 關卡編輯器（我的關卡、分享連結）。
 
 ## Phase 4：演算法與內容擴充
 1. 解題步驟展示。
-2. 無盡模式與限時模式。
 3. 高對比主題、動畫、音效。
 4. 成就。
 5. PWA（可安裝、離線遊玩）。
@@ -69,11 +67,9 @@
 | Phase 3-1 Undo／Redo、提示、提示淡化 | [#4](https://github.com/YJY-87817/pixel-logic-yjy/pull/4) |
 | Phase 3-2 解題器核心、隨機題目 | [#5](https://github.com/YJY-87817/pixel-logic-yjy/pull/5) |
 | Phase 3-3 大棋盤、移動模式、20 關 | [#6](https://github.com/YJY-87817/pixel-logic-yjy/pull/6) |
-| Phase 3-4 每日挑戰 | [#7](https://github.com/YJY-87817/pixel-logic-yjy/pull/7) |
 | Phase 3-5 關卡編輯器、分享連結 | [#8](https://github.com/YJY-87817/pixel-logic-yjy/pull/8) |
 | 操作改為填滿／清除工具（後於 [#15](https://github.com/YJY-87817/pixel-logic-yjy/pull/15) 還原） | [#9](https://github.com/YJY-87817/pixel-logic-yjy/pull/9) |
 | Phase 4-1 解題步驟 | [#10](https://github.com/YJY-87817/pixel-logic-yjy/pull/10) |
-| Phase 4-2 無盡、限時模式 | [#11](https://github.com/YJY-87817/pixel-logic-yjy/pull/11) |
 | Phase 4-3 高對比、動畫、音效 | [#12](https://github.com/YJY-87817/pixel-logic-yjy/pull/12) |
 | Phase 4-4 成就 | [#13](https://github.com/YJY-87817/pixel-logic-yjy/pull/13) |
 | Phase 4-5 PWA | [#14](https://github.com/YJY-87817/pixel-logic-yjy/pull/14) |
