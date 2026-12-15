@@ -1,6 +1,6 @@
 import { useSettings } from './useSettings'
 
-export type SoundName = 'fill' | 'mark' | 'hint' | 'complete' | 'timeout'
+export type SoundName = 'fill' | 'mark' | 'hint' | 'complete'
 
 interface Note {
   /** Frequency in Hz. */
