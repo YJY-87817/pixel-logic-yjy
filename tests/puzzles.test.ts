@@ -24,13 +24,13 @@ describe('parsePuzzleSource', () => {
 
   it('rejects unknown characters', () => {
     expect(() =>
-      parsePuzzleSource({ id: 'a', title: 'A', difficulty: 'easy', rows: ['#x'] }),
+      parsePuzzleSource({ id: 'a', title: 'A', rows: ['#x'] }),
     ).toThrow(/invalid character/)
   })
 })
 
 describe('loadPuzzles', () => {
-  const ok: PuzzleSource = { id: 'a', title: 'A', difficulty: 'easy', rows: ['#.', '.#'] }
+  const ok: PuzzleSource = { id: 'a', title: 'A', rows: ['#.', '.#'] }
 
   it('rejects ragged rows', () => {
     expect(() => loadPuzzles([{ ...ok, rows: ['#.', '#'] }])).toThrow(/row 1/)

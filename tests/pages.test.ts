@@ -112,7 +112,7 @@ describe('LevelSelectView', () => {
     expect(w.get('h2').text()).toBe('10×10')
     expect(w.findAll('a.level-card')).toHaveLength(50)
     await w.get('button.page-button:last-child').trigger('click')
-    expect(w.text()).toContain('第 2 / 40 頁')
+    expect(w.text()).toContain('第 2 / 41 頁')
   })
 
   it('reveals title, thumbnail and best time only for completed puzzles', async () => {
