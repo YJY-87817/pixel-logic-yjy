@@ -25,10 +25,6 @@ pixel-logic-yjy/
 │   │   ├── puzzleSolver.ts     # 單行推理、傳播、回溯、解數
 │   │   ├── solutionSteps.ts    # 可讀的解題步驟
 │   │   ├── uniqueness.ts       # 編輯器用唯一解檢查
-│   │   ├── puzzleGenerator.ts  # 種子隨機唯一解題目
-│   │   ├── random.ts           # mulberry32、FNV-1a
-│   │   ├── daily.ts            # 每日題目、連續天數
-│   │   ├── challenges.ts       # 無盡／限時模式設定
 │   │   ├── progression.ts      # 關卡狀態、開始／下一關
 │   │   ├── boardCodec.ts       # 存檔棋盤編碼
 │   │   ├── shareCode.ts        # 分享連結編碼
@@ -39,7 +35,6 @@ pixel-logic-yjy/
 │   │   ├── useGameStorage.ts   # 單一 reactive 存檔狀態、驗證、讀寫
 │   │   ├── useProgress.ts      # 紀錄、中途存檔、隨機／每日紀錄
 │   │   ├── useSettings.ts / useTheme.ts / useSound.ts
-│   │   ├── useChallenges.ts / useAchievements.ts / useCustomPuzzles.ts
 │   │   ├── useEditor.ts        # 編輯器繪圖狀態
 │   │   └── useUniquenessCheck.ts  # 以 Web Worker 執行唯一解檢查
 │   ├── workers/uniqueness.worker.ts
@@ -54,7 +49,7 @@ pixel-logic-yjy/
 ## 3. 分層責任
 - `algorithms/`：純函式演算法，可直接單元測試，也可在 Web Worker 中執行。
 - `composables/`：遊戲狀態與存檔；所有輸入（滑鼠、觸控、鍵盤）最後都呼叫 `useNonogram` 的同一組 domain action。
-- `components/`：呈現與輸入轉換；`GamePlay` 是內建關卡、隨機、每日、無盡、限時、自訂與分享題目共用的遊戲畫面。
+- `components/`：呈現與輸入轉換；`GamePlay` 是內建關卡、自訂與分享題目共用的遊戲畫面。
 - `views/`：依路由組合頁面，決定題目來源、紀錄方式與返回／下一題目標。
 - `data/`：內建關卡定義，載入時驗證；唯一解由測試保證。
 - `types/`：跨模組共用型別。
@@ -88,7 +83,6 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMa
 | `records` | 內建關卡完成時間與最佳時間 |
 | `progress` | 未完成棋盤（`#`／`x`／`.` 字串）、用時、提示次數、該局的勝利規則 |
 | `lastPlayedId` | 首頁「繼續遊戲」 |
-| `randomStats`、`daily`、`endless`、`timed` | 各模式紀錄（隨機題另記最近 50 個已計入的種子） |
 | `custom` | 編輯器的自訂關卡 |
 | `achievements` | 成就解鎖時間 |
 
@@ -107,14 +101,11 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMa
 ## 8. 路由
 | 路徑 | 頁面 |
 |---|---|
-| `/` | 首頁：繼續、開始、每日挑戰、關卡選擇、隨機題目、挑戰模式、關卡編輯器、成就、設定、安裝 App |
+| `/` | 首頁：繼續、開始、關卡選擇、關卡編輯器、成就、設定、安裝 App |
 | `/levels`、`/play/:id` | 關卡選擇、內建關卡 |
-| `/daily` | 每日挑戰 |
-| `/random`、`/random/:size/:seed` | 隨機題目 |
-| `/challenge`、`/endless`、`/timed/:size/:seed` | 挑戰模式 |
 | `/editor`、`/editor/:id`、`/editor/:id/play` | 關卡編輯器 |
 | `/shared/:code` | 分享連結 |
-| `/solve/:source/:id` | 解題步驟（source：builtin、custom、random、daily） |
+| `/solve/:source/:id` | 解題步驟（source：builtin、custom） |
 | `/achievements`、`/settings` | 成就、設定 |
 
 ## 9. 建置與部署
