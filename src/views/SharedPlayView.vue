@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { hashSeed } from '@/algorithms/random'
 import { decodeShareCode } from '@/algorithms/shareCode'
 import { computed, onMounted } from 'vue'
 import GamePlay from '@/components/GamePlay.vue'
@@ -11,10 +10,14 @@ const props = defineProps<{ code: string }>()
 
 const shared = decodeShareCode(props.code)
 const hasCells = shared?.solution.some((row) => row.some(Boolean)) ?? false
+const shareId = [...props.code].reduce((hash, char) => {
+  hash ^= char.charCodeAt(0)
+  return Math.imul(hash, 0x01000193)
+}, 0x811c9dc5) >>> 0
 const puzzle: PuzzleDefinition | null =
   shared && hasCells
     ? {
-        id: `shared-${hashSeed(props.code)}`,
+        id: `shared-${shareId.toString(36)}`,
         title: shared.title,
         width: shared.solution[0]!.length,
         height: shared.solution.length,
@@ -53,7 +56,6 @@ const complete = () => ({ isNewBest: false })
     :meta="meta"
     :back="back"
     :complete="complete"
-    replace-saves-with-prefix="shared-"
   />
   <MessagePage v-else title="無法開啟題目" :to="{ name: 'home' }" link-text="回首頁">
     這個分享連結已損壞或不完整。
