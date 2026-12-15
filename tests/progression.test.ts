@@ -29,11 +29,11 @@ describe('findStartPuzzle', () => {
 
 describe('findNextPuzzle', () => {
   it('returns the next puzzle in board-size order', () => {
-    expect(findNextPuzzle('p1', puzzles, { p1: done })?.id).toBe('p2')
-    expect(findNextPuzzle('p2', puzzles, { p2: done })?.id).toBe('p3')
+    expect(findNextPuzzle('p1', puzzles)?.id).toBe('p2')
+    expect(findNextPuzzle('p2', puzzles)?.id).toBe('p3')
   })
   it('returns undefined at the end or for an unknown id', () => {
-    expect(findNextPuzzle('p3', puzzles, {})).toBeUndefined()
-    expect(findNextPuzzle('missing', puzzles, {})).toBeUndefined()
+    expect(findNextPuzzle('p3', puzzles)).toBeUndefined()
+    expect(findNextPuzzle('missing', puzzles)).toBeUndefined()
   })
 })

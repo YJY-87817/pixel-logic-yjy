@@ -15,7 +15,7 @@ export function findStartPuzzle(puzzles: readonly PuzzleDefinition[], records: R
 }
 
 /** Next puzzle in board-size order after currentId, if any. */
-export function findNextPuzzle(currentId: string, puzzles: readonly PuzzleDefinition[], _records: Records): PuzzleDefinition | undefined {
+export function findNextPuzzle(currentId: string, puzzles: readonly PuzzleDefinition[]): PuzzleDefinition | undefined {
   const index = puzzles.findIndex((p) => p.id === currentId)
   return index < 0 ? undefined : puzzles[index + 1]
 }

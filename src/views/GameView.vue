@@ -15,7 +15,7 @@ const index = puzzles.findIndex((p) => p.id === props.id)
 const back = { to: { name: 'levels' }, text: '關卡', label: '返回關卡選擇' }
 
 const next = computed(() => {
-  const nextPuzzle = findNextPuzzle(props.id, puzzles, progress.records.value)
+  const nextPuzzle = findNextPuzzle(props.id, puzzles)
   return nextPuzzle
     ? { to: { name: 'game', params: { id: nextPuzzle.id } }, text: '下一關' }
     : undefined
