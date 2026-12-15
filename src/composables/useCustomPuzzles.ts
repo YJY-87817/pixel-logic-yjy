@@ -84,7 +84,6 @@ export function useCustomPuzzles() {
       width: puzzle.rows[0]!.length,
       height: puzzle.rows.length,
       solution: rowsToSolution(puzzle.rows),
-      difficulty: 'normal',
     }
   }
 

@@ -6,7 +6,7 @@ import type { Board } from '@/types/game'
 const puzzle = parsePuzzleSource({
   id: 't',
   title: 'T',
-  difficulty: 'easy',
+
   rows: ['#.', '.#'],
 })
 
@@ -132,7 +132,7 @@ describe('useNonogram', () => {
     const wide = parsePuzzleSource({
       id: 'w',
       title: 'W',
-      difficulty: 'easy',
+
       rows: ['#####', '.....', '.....'],
     })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
@@ -276,7 +276,7 @@ describe('useNonogram', () => {
     const wide = parsePuzzleSource({
       id: 'w',
       title: 'W',
-      difficulty: 'easy',
+
       rows: ['#####', '.....', '.....'],
     })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
