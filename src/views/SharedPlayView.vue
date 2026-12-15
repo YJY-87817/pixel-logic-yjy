@@ -19,7 +19,6 @@ const puzzle: PuzzleDefinition | null =
         width: shared.solution[0]!.length,
         height: shared.solution.length,
         solution: shared.solution,
-        difficulty: 'normal',
       }
     : null
 // Links can be edited by hand, so the editor's uniqueness promise is checked again here,

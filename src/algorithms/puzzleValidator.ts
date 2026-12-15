@@ -13,10 +13,6 @@ export function validatePuzzleDefinition(puzzle: unknown): string[] {
   if (typeof p.title !== 'string' || p.title.trim() === '') {
     errors.push('title must be a non-empty string')
   }
-  if (!['easy', 'normal', 'hard'].includes(p.difficulty as string)) {
-    errors.push('difficulty must be easy, normal or hard')
-  }
-
   const widthOk = Number.isInteger(p.width) && (p.width as number) > 0
   const heightOk = Number.isInteger(p.height) && (p.height as number) > 0
   if (!widthOk) errors.push('width must be a positive integer')

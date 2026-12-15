@@ -45,7 +45,6 @@ describe('validatePuzzleDefinition', () => {
   const valid = {
     id: 'p1',
     title: 'Test',
-    difficulty: 'easy',
     width: 2,
     height: 2,
     solution,

@@ -1,4 +1,4 @@
-import type { Difficulty, PuzzleDefinition } from '@/types/game'
+import type { PuzzleDefinition } from '@/types/game'
 import { generateClues } from './clueGenerator'
 import { solvePuzzle } from './puzzleSolver'
 import { createRng } from './random'
@@ -14,8 +14,6 @@ export interface GenerateOptions {
   /** Candidates to try before giving up. */
   maxAttempts?: number
 }
-
-const DIFFICULTY_BY_SIZE: Readonly<Record<number, Difficulty>> = { 5: 'easy', 10: 'normal' }
 
 /**
  * A random square puzzle with exactly one solution. The same size and seed always give the
@@ -39,7 +37,6 @@ export function generateRandomPuzzle(options: GenerateOptions): PuzzleDefinition
       width: size,
       height: size,
       solution,
-      difficulty: DIFFICULTY_BY_SIZE[size] ?? 'hard',
     }
   }
   throw new Error(`no unique ${size}×${size} puzzle found for seed ${seed}`)

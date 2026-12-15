@@ -1,5 +1,6 @@
 import type { PuzzleDefinition, PuzzleSource } from '@/types/game'
 import { loadPuzzles } from './puzzleLoader'
+import etcherData from './etcherPuzzles.json'
 
 /**
  * Built-in puzzles, in play order (by size). `#` = filled, `.` = empty.
@@ -11,31 +12,26 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p01',
     title: '愛心',
-    difficulty: 'easy',
     rows: ['.#.#.', '#####', '#####', '.###.', '..#..'],
   },
   {
     id: 'p02',
     title: '菱形',
-    difficulty: 'easy',
     rows: ['..#..', '.###.', '##.##', '.###.', '..#..'],
   },
   {
     id: 'p07',
     title: '笑臉',
-    difficulty: 'easy',
     rows: ['.#.#.', '.#.#.', '.....', '#...#', '.###.'],
   },
   {
     id: 'p08',
     title: '箭頭',
-    difficulty: 'easy',
     rows: ['..#..', '.###.', '#####', '..#..', '..#..'],
   },
   {
     id: 'p03',
     title: '貓咪',
-    difficulty: 'normal',
     rows: [
       '#........#',
       '##......##',
@@ -52,7 +48,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p04',
     title: '同心方框',
-    difficulty: 'normal',
     rows: [
       '##########',
       '#........#',
@@ -69,7 +64,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p09',
     title: '蘑菇',
-    difficulty: 'normal',
     rows: [
       '...####...',
       '.########.',
@@ -86,7 +80,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p10',
     title: '小魚',
-    difficulty: 'normal',
     rows: [
       '..........',
       '....###...',
@@ -103,7 +96,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p11',
     title: '交錯',
-    difficulty: 'normal',
     rows: [
       '##......##',
       '###....###',
@@ -120,7 +112,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p05',
     title: '小屋',
-    difficulty: 'hard',
     rows: [
       '.......#.......',
       '......###......',
@@ -142,7 +133,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p06',
     title: '螺旋',
-    difficulty: 'hard',
     rows: [
       '###############',
       '..............#',
@@ -164,7 +154,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p12',
     title: '帆船',
-    difficulty: 'hard',
     rows: [
       '.......#.......',
       '.......##......',
@@ -186,7 +175,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p13',
     title: '雨傘',
-    difficulty: 'hard',
     rows: [
       '.......#.......',
       '.....#####.....',
@@ -208,7 +196,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p14',
     title: '光芒',
-    difficulty: 'hard',
     rows: [
       '.......#.......',
       '.......#.......',
@@ -230,7 +217,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p15',
     title: '松樹',
-    difficulty: 'hard',
     rows: [
       '.........##.........',
       '........####........',
@@ -257,7 +243,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p16',
     title: '企鵝',
-    difficulty: 'hard',
     rows: [
       '.......######.......',
       '.....##########.....',
@@ -284,7 +269,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p17',
     title: '菱格',
-    difficulty: 'hard',
     rows: [
       '##....##....##....##',
       '###..####..####..###',
@@ -311,7 +295,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p18',
     title: '城堡',
-    difficulty: 'hard',
     rows: [
       '#.#.#.............#.#.#..',
       '#####.............#####..',
@@ -343,7 +326,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p19',
     title: '同心圓',
-    difficulty: 'hard',
     rows: [
       '.........#######.........',
       '......##.........##......',
@@ -375,7 +357,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p20',
     title: '花朵',
-    difficulty: 'hard',
     rows: [
       '.........................',
       '.........#####...........',
@@ -408,31 +389,26 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p21',
     title: '小船',
-    difficulty: 'easy',
     rows: ['..#..', '.###.', '#####', '..#..', '.#.#.'],
   },
   {
     id: 'p22',
     title: '皇冠',
-    difficulty: 'easy',
     rows: ['#.#.#', '#####', '.###.', '.#.#.', '.#.#.'],
   },
   {
     id: 'p23',
     title: '帳篷',
-    difficulty: 'easy',
     rows: ['..#..', '.###.', '#####', '##.##', '##.##'],
   },
   {
     id: 'p24',
     title: '星星',
-    difficulty: 'easy',
     rows: ['..#..', '#.#.#', '.###.', '#.#.#', '..#..'],
   },
   {
     id: 'p25',
     title: '蝴蝶',
-    difficulty: 'normal',
     rows: [
       '..##..##..',
       '.########.',
@@ -449,7 +425,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p26',
     title: '火箭',
-    difficulty: 'normal',
     rows: [
       '....##....',
       '...####...',
@@ -466,7 +441,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p27',
     title: '幽靈',
-    difficulty: 'normal',
     rows: [
       '..######..',
       '.########.',
@@ -483,7 +457,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p28',
     title: '樹',
-    difficulty: 'normal',
     rows: [
       '....##....',
       '...####...',
@@ -500,7 +473,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p29',
     title: '茶杯',
-    difficulty: 'normal',
     rows: [
       '..........',
       '..######..',
@@ -517,7 +489,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p30',
     title: '貓頭鷹',
-    difficulty: 'hard',
     rows: [
       '......#####....',
       '....#########..',
@@ -539,7 +510,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p31',
     title: '燈塔',
-    difficulty: 'hard',
     rows: [
       '......###......',
       '.....#####.....',
@@ -561,7 +531,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p32',
     title: '獎盃',
-    difficulty: 'hard',
     rows: [
       '....#######....',
       '...#########...',
@@ -583,7 +552,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   {
     id: 'p33',
     title: '蝶翼',
-    difficulty: 'hard',
     rows: [
       '...###.....###.',
       '..#####...#####',
@@ -604,7 +572,15 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   },
 ]
 
-export const puzzles: readonly PuzzleDefinition[] = loadPuzzles(PUZZLE_SOURCES)
+export const ETCHER_PUZZLE_SOURCES: readonly PuzzleSource[] = etcherData as PuzzleSource[]
+
+/** All levels are ordered by board area, then height and width. Original IDs remain unchanged. */
+export const puzzles: readonly PuzzleDefinition[] = loadPuzzles([
+  ...PUZZLE_SOURCES,
+  ...ETCHER_PUZZLE_SOURCES,
+]).sort(
+  (a, b) => a.width * a.height - b.width * b.height || a.height - b.height || a.width - b.width,
+)
 
 export function getPuzzleById(id: string): PuzzleDefinition | undefined {
   return puzzles.find((p) => p.id === id)

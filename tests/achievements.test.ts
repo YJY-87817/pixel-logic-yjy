@@ -22,7 +22,7 @@ describe('evaluateAchievements', () => {
 
   it('derives progress from saved data', () => {
     const data = emptyData()
-    for (const p of puzzles.filter((x) => x.difficulty === 'easy')) {
+    for (const p of puzzles.filter((x) => x.width === 5 && x.height === 5)) {
       data.records[p.id] = { bestSeconds: 25, completedAt: 'x' }
     }
     data.records.p18 = { completedAt: 'x' } // 25x25 with hints
@@ -43,11 +43,11 @@ describe('evaluateAchievements', () => {
     data.custom = { c1: { title: 'a', rows: ['#.'], createdAt: 'x', updatedAt: 'x' } }
     const a = byId(data)
     expect(a['first-clear']!.unlocked).toBe(true)
-    expect(a['easy-all']!.unlocked).toBe(true)
+    expect(a['size-5-all']!.unlocked).toBe(true)
     expect(a['speed-5']!.unlocked).toBe(true)
     expect(a['big-board']!.unlocked).toBe(true)
     // The hard puzzle was finished with hints only.
-    expect(a['hard-no-hint']!.unlocked).toBe(false)
+    expect(a['size-25-no-hint']!.unlocked).toBe(false)
     expect(a['daily-7']!.unlocked).toBe(true)
     expect(a['random-10']!.unlocked).toBe(true)
     expect(a['endless-10']).toMatchObject({ unlocked: false, current: 9 })

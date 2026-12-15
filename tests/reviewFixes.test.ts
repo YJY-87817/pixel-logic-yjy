@@ -117,7 +117,7 @@ describe('timer pauses while the page is hidden', () => {
     const puzzle = parsePuzzleSource({
       id: 't',
       title: 'T',
-      difficulty: 'easy',
+
       rows: ['#.', '.#'],
     })
     const game = useNonogram(puzzle)

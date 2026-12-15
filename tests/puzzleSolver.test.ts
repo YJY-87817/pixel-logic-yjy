@@ -9,7 +9,8 @@ import {
   UNKNOWN,
   type SolverCell,
 } from '@/algorithms/puzzleSolver'
-import { puzzles } from '@/data/puzzles'
+import { PUZZLE_SOURCES } from '@/data/puzzles'
+import { parsePuzzleSource } from '@/data/puzzleLoader'
 
 const line = (s: string): SolverCell[] =>
   [...s].map((ch) => (ch === '#' ? FILLED : ch === 'x' ? EMPTY : UNKNOWN))
@@ -80,7 +81,8 @@ describe('solvePuzzle', () => {
   })
 
   it('confirms every built-in puzzle has exactly one solution', () => {
-    for (const p of puzzles) {
+    for (const source of PUZZLE_SOURCES) {
+      const p = parsePuzzleSource(source)
       const result = solvePuzzle(generateClues(p.solution))
       expect(result.status, p.id).toBe('unique')
       expect(result.solutions[0], p.id).toEqual(p.solution)

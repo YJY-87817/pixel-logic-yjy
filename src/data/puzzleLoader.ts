@@ -16,7 +16,6 @@ export function parsePuzzleSource(source: PuzzleSource): PuzzleDefinition {
   return {
     id: source.id,
     title: source.title,
-    difficulty: source.difficulty,
     width: solution[0]?.length ?? 0,
     height: solution.length,
     solution,

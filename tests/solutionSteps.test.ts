@@ -4,7 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { generateClues } from '@/algorithms/clueGenerator'
 import { describeStep, explainSolution, knowledgeAfter } from '@/algorithms/solutionSteps'
 import { useProgress } from '@/composables/useProgress'
-import { puzzles } from '@/data/puzzles'
+import { PUZZLE_SOURCES, puzzles } from '@/data/puzzles'
+import { parsePuzzleSource } from '@/data/puzzleLoader'
 import { routes } from '@/router'
 import SolveView from '@/views/SolveView.vue'
 
@@ -12,7 +13,8 @@ const grid = (...rows: string[]) => rows.map((r) => [...r].map((ch) => ch === '#
 
 describe('explainSolution', () => {
   it('reaches the full answer for every built-in puzzle without revealing', () => {
-    for (const p of puzzles) {
+    for (const source of PUZZLE_SOURCES) {
+      const p = parsePuzzleSource(source)
       const steps = explainSolution(generateClues(p.solution), p.solution)
       expect(knowledgeAfter(steps, steps.length, p.width, p.height), p.id).toEqual(p.solution)
       expect(
