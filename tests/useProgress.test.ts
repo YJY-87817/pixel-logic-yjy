@@ -89,9 +89,9 @@ describe('useProgress', () => {
     expect(loadProgress(p01)?.hintsUsed).toBe(2)
   })
 
-  it('unlocks normal puzzles after an easy one is completed', () => {
+  it('makes puzzles of every board size available immediately', () => {
     const { recordCompletion, statusOf } = useProgress()
-    expect(statusOf(p03)).toBe('locked')
+    expect(statusOf(p03)).toBe('new')
     recordCompletion('p01', 10)
     expect(statusOf(p03)).toBe('new')
   })

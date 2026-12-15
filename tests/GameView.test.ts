@@ -66,7 +66,7 @@ describe('GameView', () => {
     expect(w.get('.cells').classes()).toContain('celebrate')
     expect(useProgress().records.value.p01).toBeDefined()
     expect(useProgress().progress.value.p01).toBeUndefined()
-    // The next easy puzzle is offered.
+    // The next puzzle in board-size order is offered.
     expect(w.get('a.btn-primary').attributes('href')).toContain('/play/p02')
 
     await tap(w, 0, 1)
@@ -120,10 +120,11 @@ describe('GameView', () => {
     w.unmount()
   })
 
-  it('blocks locked puzzles', async () => {
+  it('allows puzzles of every board size without unlocking earlier levels', async () => {
     const w = await mountGame('p03')
-    expect(w.text()).toContain('尚未解鎖')
-    expect(w.find('[role="grid"]').exists()).toBe(false)
+    expect(w.get('h1').text()).toBe('關卡 2009')
+    expect(w.find('[role="grid"]').exists()).toBe(true)
+    expect(w.text()).not.toContain('尚未解鎖')
   })
 
   it('hides the timer when the setting is off', async () => {
