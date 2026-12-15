@@ -33,7 +33,7 @@ pixel-logic-yjy/
 │   │   ├── useNonogram.ts      # 一局遊戲：筆劃、Undo／Redo、提示、計時、完成
 │   │   ├── useGameTimer.ts
 │   │   ├── useGameStorage.ts   # 單一 reactive 存檔狀態、驗證、讀寫
-│   │   ├── useProgress.ts      # 紀錄、中途存檔、隨機／每日紀錄
+│   │   ├── useProgress.ts      # 完成紀錄與中途存檔
 │   │   ├── useSettings.ts / useTheme.ts / useSound.ts
 │   │   ├── useEditor.ts        # 編輯器繪圖狀態
 │   │   └── useUniquenessCheck.ts  # 以 Web Worker 執行唯一解檢查
