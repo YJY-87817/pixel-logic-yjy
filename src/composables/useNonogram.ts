@@ -26,8 +26,6 @@ export interface NonogramOptions extends SolveOptions {
   initialBoard?: Board
   initialElapsedSeconds?: number
   initialHintsUsed?: number
-  /** Start the timer right away instead of on the first move (timed games). */
-  autoStart?: boolean
   /** Called after a stroke, undo, redo, hint or reset changed the board, for saving. */
   onChange?: () => void
   /** Called once when the puzzle is solved. */
@@ -67,12 +65,9 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   const mode = ref<InputMode>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
-  /** Locked from outside (e.g. time ran out): no more input, timer stopped. */
-  const locked = ref(false)
-  const finished = computed(() => completed.value || locked.value)
+  const finished = computed(() => completed.value)
   const hintsUsed = ref(restored ? Math.max(0, Math.floor(options.initialHintsUsed ?? 0)) : 0)
   const timer = useGameTimer(restored ? (options.initialElapsedSeconds ?? 0) : 0)
-  if (options.autoStart) timer.start()
 
   const undoStack = shallowRef<CellChange[][]>([])
   const redoStack = shallowRef<CellChange[][]>([])
@@ -255,7 +250,6 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     undoStack.value = []
     redoStack.value = []
     completed.value = false
-    locked.value = false
     timer.reset()
     options.onChange?.()
   }
@@ -272,15 +266,6 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     if (!finished.value) timer.start()
   }
 
-  /** Stop the game without completing it, e.g. when a time limit runs out. */
-  function lock() {
-    if (finished.value) return
-    stroke = null
-    pending = []
-    locked.value = true
-    timer.stop()
-  }
-
   return {
     puzzle,
     clues,
@@ -289,7 +274,6 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     mode: readonly(mode),
     cursor: readonly(cursor),
     completed: readonly(completed),
-    locked: readonly(locked),
     finished,
     hintsUsed: readonly(hintsUsed),
     filledCount,
@@ -309,7 +293,6 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     setMode,
     toggleMode,
     reset,
-    lock,
     pauseTimer,
     resumeTimer,
   }
