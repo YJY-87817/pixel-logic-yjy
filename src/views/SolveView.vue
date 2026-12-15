@@ -41,7 +41,6 @@ function resolve(): Resolved | null {
         ? { puzzle, back: { name: 'editor', params: { id: props.id } }, safe: true }
         : null
     }
-    }
     default:
       return null
   }
