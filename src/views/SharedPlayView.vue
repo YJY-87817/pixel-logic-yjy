@@ -10,10 +10,11 @@ const props = defineProps<{ code: string }>()
 
 const shared = decodeShareCode(props.code)
 const hasCells = shared?.solution.some((row) => row.some(Boolean)) ?? false
-const shareId = [...props.code].reduce((hash, char) => {
-  hash ^= char.charCodeAt(0)
-  return Math.imul(hash, 0x01000193)
-}, 0x811c9dc5) >>> 0
+const shareId =
+  [...props.code].reduce((hash, char) => {
+    hash ^= char.charCodeAt(0)
+    return Math.imul(hash, 0x01000193)
+  }, 0x811c9dc5) >>> 0
 const puzzle: PuzzleDefinition | null =
   shared && hasCells
     ? {
