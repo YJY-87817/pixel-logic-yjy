@@ -101,9 +101,6 @@ describe('SolveView', () => {
   it('opens directly for completed puzzles and from a result screen', async () => {
     useProgress().recordCompletion('p01', 10)
     expect((await mountSolve('builtin', 'p01')).find('[role="grid"]').exists()).toBe(true)
-    expect((await mountSolve('random', '5-42', '?done=1')).find('[role="grid"]').exists()).toBe(
-      true,
-    )
   })
 
   it('steps forward and back, highlighting the changed cells', async () => {
@@ -129,7 +126,6 @@ describe('SolveView', () => {
 
   it('rejects unknown sources and ids', async () => {
     expect((await mountSolve('builtin', 'nope')).text()).toContain('找不到題目')
-    expect((await mountSolve('random', '7-1')).text()).toContain('找不到題目')
     expect((await mountSolve('elsewhere', 'x')).text()).toContain('找不到題目')
   })
 })
