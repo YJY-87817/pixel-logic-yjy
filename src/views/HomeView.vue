@@ -147,7 +147,7 @@ const progressPercent = computed(() =>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
-            <span class="menu-copy" :data-description="`依難度探索 ${puzzles.length} 道題目`"
+            <span class="menu-copy" :data-description="`依棋盤尺寸探索 ${puzzles.length} 道題目`"
               ><strong>關卡選擇</strong></span
             >
             <span class="menu-arrow" aria-hidden="true"></span>

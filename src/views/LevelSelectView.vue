@@ -1,35 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import {
-  DIFFICULTY_ORDER,
-  isDifficultyUnlocked,
-  UNLOCK_REQUIREMENT,
-} from '@/algorithms/progression'
 import LevelCard from '@/components/LevelCard.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useProgress } from '@/composables/useProgress'
-import { DIFFICULTY_LABEL } from '@/data/labels'
 import { puzzles } from '@/data/puzzles'
 
 const { records, statusOf, completedCount } = useProgress()
 
-const groups = computed(() =>
-  DIFFICULTY_ORDER.map((difficulty) => {
-    const required = UNLOCK_REQUIREMENT[difficulty]
-    const items = puzzles
-      .map((puzzle, index) => ({ puzzle, number: index + 1 }))
-      .filter(({ puzzle }) => puzzle.difficulty === difficulty)
-      .map((item) => ({ ...item, status: statusOf(item.puzzle) }))
-    return {
-      difficulty,
-      unlocked: isDifficultyUnlocked(difficulty, puzzles, records.value),
-      hint: required ? `完成任 1 個「${DIFFICULTY_LABEL[required]}」關卡後解鎖` : '',
-      items,
-      completed: items.filter((item) => item.status === 'completed').length,
+const groups = computed(() => {
+  const result: Array<{
+    id: string
+    size: string
+    items: Array<{ puzzle: (typeof puzzles)[number]; number: number; status: ReturnType<typeof statusOf> }>
+    completed: number
+  }> = []
+
+  puzzles.forEach((puzzle, index) => {
+    const size = puzzle.width + '×' + puzzle.height
+    let group = result.find((item) => item.size === size)
+    if (!group) {
+      group = { id: puzzle.width + 'x' + puzzle.height, size, items: [], completed: 0 }
+      result.push(group)
     }
-  }).filter((group) => group.items.length > 0),
-)
+    const status = statusOf(puzzle)
+    group.items.push({ puzzle, number: index + 1, status })
+    if (status === 'completed') group.completed += 1
+  })
+  return result
+})
 
 const completionPercent = computed(() =>
   puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
@@ -66,33 +65,17 @@ const completionPercent = computed(() =>
         </div>
       </section>
 
-      <section
-        v-for="group in groups"
-        :key="group.difficulty"
-        class="difficulty-section"
-        :class="{ 'is-locked': !group.unlocked }"
-        :aria-labelledby="`group-${group.difficulty}`"
-      >
+      <section v-for="group in groups" :key="group.id" class="size-section" :aria-labelledby="'group-' + group.id">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">DIFFICULTY</span>
-            <h2 :id="`group-${group.difficulty}`">
-              {{ DIFFICULTY_LABEL[group.difficulty] }}
-              <small v-if="!group.unlocked">🔒 {{ group.hint }}</small>
-            </h2>
+            <span class="eyebrow">BOARD SIZE</span>
+            <h2 :id="'group-' + group.id">{{ group.size }}</h2>
           </div>
-          <span class="section-progress">
-            {{ group.completed }} / {{ group.items.length }} 完成
-          </span>
+          <span class="section-progress">{{ group.completed }} / {{ group.items.length }} 完成</span>
         </div>
         <ul class="levels">
           <li v-for="item in group.items" :key="item.puzzle.id">
-            <LevelCard
-              :puzzle="item.puzzle"
-              :number="item.number"
-              :status="item.status"
-              :record="records[item.puzzle.id]"
-            />
+            <LevelCard :puzzle="item.puzzle" :number="item.number" :status="item.status" :record="records[item.puzzle.id]" />
           </li>
         </ul>
       </section>
@@ -175,7 +158,7 @@ h1 {
   transition: width 220ms ease;
 }
 
-.difficulty-section {
+.size-section {
   margin-top: 1.7rem;
 }
 
@@ -194,12 +177,6 @@ h1 {
   gap: 0.5rem;
   margin: 0.15rem 0 0;
   font-size: 1.3rem;
-}
-
-.section-heading h2 small {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 400;
 }
 
 .section-progress {

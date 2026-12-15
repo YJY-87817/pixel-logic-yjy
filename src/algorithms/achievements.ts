@@ -23,8 +23,8 @@ interface Definition {
 const completed = (data: GameData, list: readonly PuzzleDefinition[]) =>
   list.filter((p) => data.records[p.id] !== undefined).length
 
-const byDifficulty = (puzzles: readonly PuzzleDefinition[], d: PuzzleDefinition['difficulty']) =>
-  puzzles.filter((p) => p.difficulty === d)
+const bySize = (puzzles: readonly PuzzleDefinition[], size: number) =>
+  puzzles.filter((p) => p.width === size && p.height === size)
 
 /** Achievements are computed from saved data, so they never drift out of sync with it. */
 export const ACHIEVEMENTS: readonly Definition[] = [
@@ -36,18 +36,18 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     progress: (d, p) => [Math.min(completed(d, p), 1), 1],
   },
   {
-    id: 'easy-all',
+    id: 'size-5-all',
     icon: '🌱',
-    title: '簡單畢業',
-    description: '完成所有簡單關卡。',
-    progress: (d, p) => [completed(d, byDifficulty(p, 'easy')), byDifficulty(p, 'easy').length],
+    title: '5×5 全收集',
+    description: '完成所有 5×5 關卡。',
+    progress: (d, p) => [completed(d, bySize(p, 5)), bySize(p, 5).length],
   },
   {
-    id: 'normal-all',
+    id: 'size-10-all',
     icon: '🌿',
-    title: '普通畢業',
-    description: '完成所有普通關卡。',
-    progress: (d, p) => [completed(d, byDifficulty(p, 'normal')), byDifficulty(p, 'normal').length],
+    title: '10×10 全收集',
+    description: '完成所有 10×10 關卡。',
+    progress: (d, p) => [completed(d, bySize(p, 10)), bySize(p, 10).length],
   },
   {
     id: 'all-clear',
@@ -57,12 +57,12 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     progress: (d, p) => [completed(d, p), p.length],
   },
   {
-    id: 'hard-no-hint',
+    id: 'size-25-no-hint',
     icon: '🧠',
-    title: '不靠提示',
-    description: '不使用提示完成一個困難關卡。',
+    title: '25×25 不靠提示',
+    description: '不使用提示完成一個 25×25 關卡。',
     progress: (d, p) => [
-      byDifficulty(p, 'hard').some((x) => d.records[x.id]?.bestSeconds !== undefined) ? 1 : 0,
+      p.some((x) => x.width === 25 && x.height === 25 && d.records[x.id]?.bestSeconds !== undefined) ? 1 : 0,
       1,
     ],
   },

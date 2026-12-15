@@ -7,8 +7,6 @@ export type CellAction = 'fill' | 'mark'
 /** Current tool selected in the toolbar; touch and primary click use it. */
 export type InputMode = CellAction
 
-export type Difficulty = 'easy' | 'normal' | 'hard'
-
 export type Theme = 'light' | 'dark' | 'contrast'
 
 /** Read-only answer matrix: `true` = filled, `false` = empty. Indexed `[row][column]`. */
@@ -21,7 +19,6 @@ export type Board = CellState[][]
 export interface PuzzleSource {
   id: string
   title: string
-  difficulty: Difficulty
   rows: readonly string[]
 }
 
@@ -31,7 +28,6 @@ export interface PuzzleDefinition {
   width: number
   height: number
   solution: Solution
-  difficulty: Difficulty
 }
 
 /** Clues for every row (left to right) and column (top to bottom). An empty line is `[0]`. */
@@ -117,7 +113,7 @@ export interface TimedStats {
 }
 
 /** How a puzzle appears on the level select page. */
-export type PuzzleStatus = 'locked' | 'new' | 'inProgress' | 'completed'
+export type PuzzleStatus = 'new' | 'inProgress' | 'completed'
 
 /** Everything the game keeps in the browser. Settings only hold values the player chose. */
 export interface GameData {

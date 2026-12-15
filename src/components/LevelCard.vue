@@ -14,37 +14,15 @@ defineProps<{
 </script>
 
 <template>
-  <div v-if="status === 'locked'" class="level-card locked" aria-disabled="true">
-    <span class="icon" aria-hidden="true">🔒</span>
-    <span class="name">關卡 {{ number }}</span>
-    <span class="meta">{{ puzzle.width }} × {{ puzzle.height }}</span>
-    <span class="status">{{ STATUS_LABEL.locked }}</span>
-  </div>
-  <RouterLink
-    v-else
-    class="level-card"
-    :class="status"
-    :to="{ name: 'game', params: { id: puzzle.id } }"
-  >
-    <PuzzleThumbnail
-      v-if="status === 'completed'"
-      class="icon"
-      :solution="puzzle.solution"
-      :label="`${puzzle.title} 的圖案`"
-    />
+  <RouterLink class="level-card" :class="status" :to="{ name: 'game', params: { id: puzzle.id } }">
+    <PuzzleThumbnail v-if="status === 'completed'" class="icon" :solution="puzzle.solution" :label="puzzle.title + ' 的圖案'" />
     <span v-else class="icon number" aria-hidden="true">{{ number }}</span>
-    <span class="name">
-      {{ status === 'completed' ? puzzle.title : `關卡 ${number}` }}
-    </span>
+    <span class="name">{{ status === 'completed' ? puzzle.title : '關卡 ' + number }}</span>
     <span class="meta">
       <span>{{ puzzle.width }} × {{ puzzle.height }}</span>
-      <span v-if="record?.bestSeconds !== undefined"
-        >最佳 {{ formatDuration(record.bestSeconds) }}</span
-      >
+      <span v-if="record?.bestSeconds !== undefined">最佳 {{ formatDuration(record.bestSeconds) }}</span>
     </span>
-    <span class="status">
-      <span v-if="status === 'completed'" aria-hidden="true">✓ </span>{{ STATUS_LABEL[status] }}
-    </span>
+    <span class="status"><span v-if="status === 'completed'" aria-hidden="true">✓ </span>{{ STATUS_LABEL[status] }}</span>
   </RouterLink>
 </template>
 
@@ -129,15 +107,5 @@ a.level-card:hover {
 
 .completed .status {
   color: var(--success);
-}
-
-.locked {
-  border-style: dashed;
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
-.locked .icon {
-  font-size: 1.2rem;
 }
 </style>
