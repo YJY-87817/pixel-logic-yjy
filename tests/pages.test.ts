@@ -28,10 +28,7 @@ describe('HomeView', () => {
     const links = w.findAll('nav a').map((a) => a.text().replace(/（.*）/, ''))
     expect(links).toEqual([
       '開始遊戲',
-      '每日挑戰',
       '關卡選擇',
-      '隨機題目',
-      '挑戰模式',
       '關卡編輯器',
       '成就',
       '設定',
