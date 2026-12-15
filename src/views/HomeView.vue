@@ -573,7 +573,6 @@ h1 span {
     display: none;
   }
 
-
   .menu {
     grid-template-columns: 1fr 1fr;
     gap: 0.55rem;
