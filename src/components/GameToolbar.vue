@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import type { InputMode } from '@/types/game'
 
-withDefaults(
-  defineProps<{
+defineProps<{
     mode: InputMode
     canUndo: boolean
     canRedo: boolean
     hintsUsed: number
     canPan?: boolean
     panning?: boolean
-  }>(),
-)
+}>()
 defineEmits<{
   setMode: [mode: InputMode]
   togglePan: []
