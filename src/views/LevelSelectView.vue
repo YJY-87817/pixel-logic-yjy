@@ -149,7 +149,12 @@ function nextPage() {
           </li>
         </ul>
         <nav class="page-controls" aria-label="關卡分頁">
-          <button type="button" class="btn page-button" :disabled="currentPage === 1" @click="previousPage">
+          <button
+            type="button"
+            class="btn page-button"
+            :disabled="currentPage === 1"
+            @click="previousPage"
+          >
             上一頁
           </button>
           <span>

@@ -74,7 +74,13 @@ describe('built-in puzzles', () => {
       counts.set(puzzle.rows.length, (counts.get(puzzle.rows.length) ?? 0) + 1)
       expect('difficulty' in puzzle).toBe(false)
     }
-    expect([...counts.entries()].sort((a, b) => a[0] - b[0])).toEqual([[5, 2000], [10, 2000], [15, 2000], [20, 2000], [25, 1000]])
+    expect([...counts.entries()].sort((a, b) => a[0] - b[0])).toEqual([
+      [5, 2000],
+      [10, 2000],
+      [15, 2000],
+      [20, 2000],
+      [25, 1000],
+    ])
   })
 
   it.each([5, 10, 15, 20, 25])('has a unique imported sample for size %i', (size) => {

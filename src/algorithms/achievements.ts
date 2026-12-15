@@ -62,7 +62,14 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     title: '25×25 不靠提示',
     description: '不使用提示完成一個 25×25 關卡。',
     progress: (d, p) => [
-      p.some((x) => x.width === 25 && x.height === 25 && d.records[x.id]?.bestSeconds !== undefined) ? 1 : 0,
+      p.some(
+        (x) =>
+          x.width === 25 &&
+          x.height === 25 &&
+          d.records[x.id]?.bestSeconds !== undefined,
+      )
+        ? 1
+        : 0,
       1,
     ],
   },
