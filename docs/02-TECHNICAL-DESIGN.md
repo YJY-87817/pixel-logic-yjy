@@ -29,7 +29,7 @@ pixel-logic-yjy/
 │   │   ├── random.ts           # mulberry32、FNV-1a
 │   │   ├── daily.ts            # 每日題目、連續天數
 │   │   ├── challenges.ts       # 無盡／限時模式設定
-│   │   ├── progression.ts      # 解鎖、關卡狀態、開始／下一關
+│   │   ├── progression.ts      # 關卡狀態、開始／下一關
 │   │   ├── boardCodec.ts       # 存檔棋盤編碼
 │   │   ├── shareCode.ts        # 分享連結編碼
 │   │   └── achievements.ts     # 成就（由存檔計算）
@@ -45,7 +45,7 @@ pixel-logic-yjy/
 │   ├── workers/uniqueness.worker.ts
 │   ├── components/         # GamePlay（共用遊戲畫面）、GameBoard、PuzzleCell、提示、工具列等
 │   ├── views/              # 各頁面（見第 8 節路由）
-│   ├── data/               # 內建 33 關、載入驗證、標籤文字
+│   ├── data/               # 內建與外部題庫、載入驗證、標籤文字
 │   ├── router/ · styles/ · types/ · pwa.ts · App.vue · main.ts
 ├── tests/                  # Vitest（見 05-TEST-PLAN）
 └── docs/
@@ -63,11 +63,10 @@ pixel-logic-yjy/
 ```ts
 type CellState = 'unknown' | 'filled' | 'marked'
 type CellAction = 'fill' | 'mark'          // 工具列模式即 CellAction
-type Difficulty = 'easy' | 'normal' | 'hard'
 type Theme = 'light' | 'dark' | 'contrast'
 
-interface PuzzleSource { id; title; difficulty; rows: string[] }      // '#' 填滿、'.' 空白
-interface PuzzleDefinition { id; title; width; height; solution: boolean[][]; difficulty }
+interface PuzzleSource { id; title; rows: string[] }      // '#' 填滿、'.' 空白
+interface PuzzleDefinition { id; title; width; height; solution: boolean[][] }
 interface GameSettings { theme; showTimer; requireMarkingEmptyCells; soundEnabled }
 interface PuzzleRecord { completedAt: string; bestSeconds?: number }  // 用過提示則無最佳時間
 interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMarkingEmptyCells?; updatedAt }

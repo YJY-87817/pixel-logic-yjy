@@ -67,7 +67,7 @@ describe('HomeView', () => {
   it('describes the level list with the real number of puzzles', async () => {
     const w = await mountPage(HomeView, '/')
     const copy = w.get('a[href="/levels"] .menu-copy')
-    expect(copy.attributes('data-description')).toBe(`依難度探索 ${puzzles.length} 道題目`)
+    expect(copy.attributes('data-description')).toBe(`依棋盤尺寸探索 ${puzzles.length} 道題目`)
   })
 
   it('names the brand lockup for assistive technology', async () => {
@@ -92,23 +92,27 @@ describe('HomeView daily challenge', () => {
 })
 
 describe('LevelSelectView progress', () => {
-  it('shows overall progress and per-difficulty completion counts', async () => {
+  it('shows overall progress and per-size completion counts', async () => {
     useProgress().recordCompletion('p01', 10)
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
-    const easy = puzzles.filter((p) => p.difficulty === 'easy').length
-    expect(w.text()).toContain(`1 / ${easy} 完成`)
+    const size5 = puzzles.filter((p) => p.width === 5 && p.height === 5).length
+    expect(w.text()).toContain(`1 / ${size5} 完成`)
   })
 })
 
 describe('LevelSelectView', () => {
-  it('groups by difficulty and locks later groups', async () => {
+  it('groups levels by board size and keeps every level available', async () => {
     const w = await mountPage(LevelSelectView, '/levels')
-    expect(w.findAll('h2').map((h) => h.text().split(' ')[0])).toEqual(['簡單', '普通', '困難'])
-    const easy = puzzles.filter((p) => p.difficulty === 'easy').length
-    expect(w.findAll('a.level-card')).toHaveLength(easy)
-    expect(w.findAll('.level-card.locked')).toHaveLength(puzzles.length - easy)
-    expect(w.text()).toContain('完成任 1 個「簡單」關卡後解鎖')
+    expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual(['5x5', '10x10', '15x15', '20x20', '25x25'])
+    expect(w.get('h2').text()).toBe('5×5')
+    expect(w.findAll('a.level-card')).toHaveLength(50)
+    expect(w.findAll('.level-card.locked')).toHaveLength(0)
+    await w.get('[data-size="10x10"]').trigger('click')
+    expect(w.get('h2').text()).toBe('10×10')
+    expect(w.findAll('a.level-card')).toHaveLength(50)
+    await w.get('button.page-button:last-child').trigger('click')
+    expect(w.text()).toContain('第 2 / 40 頁')
   })
 
   it('reveals title, thumbnail and best time only for completed puzzles', async () => {
@@ -122,8 +126,7 @@ describe('LevelSelectView', () => {
     expect(cards[0]!.find('svg[role="img"]').exists()).toBe(true)
     expect(cards[1]!.text()).toContain('進行中')
     expect(cards[1]!.text()).not.toContain('菱形')
-    const hard = puzzles.filter((p) => p.difficulty === 'hard').length
-    expect(w.findAll('.level-card.locked')).toHaveLength(hard)
+    expect(w.findAll('.level-card.locked')).toHaveLength(0)
   })
 })
 

@@ -1,38 +1,84 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import LevelCard from '@/components/LevelCard.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 
+const PAGE_SIZE = 50
 const { records, statusOf, completedCount } = useProgress()
 
 const groups = computed(() => {
-  const result: Array<{
-    id: string
-    size: string
-    items: Array<{ puzzle: (typeof puzzles)[number]; number: number; status: ReturnType<typeof statusOf> }>
-    completed: number
-  }> = []
+  const grouped = new Map<
+    string,
+    {
+      id: string
+      size: string
+      items: Array<{
+        puzzle: (typeof puzzles)[number]
+        number: number
+        status: ReturnType<typeof statusOf>
+      }>
+      completed: number
+    }
+  >()
 
   puzzles.forEach((puzzle, index) => {
-    const size = puzzle.width + '×' + puzzle.height
-    let group = result.find((item) => item.size === size)
+    const id = puzzle.width + 'x' + puzzle.height
+    let group = grouped.get(id)
     if (!group) {
-      group = { id: puzzle.width + 'x' + puzzle.height, size, items: [], completed: 0 }
-      result.push(group)
+      group = {
+        id,
+        size: puzzle.width + '×' + puzzle.height,
+        items: [],
+        completed: 0,
+      }
+      grouped.set(id, group)
     }
+
     const status = statusOf(puzzle)
     group.items.push({ puzzle, number: index + 1, status })
     if (status === 'completed') group.completed += 1
   })
-  return result
+
+  return Array.from(grouped.values())
 })
 
+const selectedSize = ref('5x5')
+const currentPage = ref(1)
+const activeGroup = computed(
+  () => groups.value.find((group) => group.id === selectedSize.value) ?? groups.value[0],
+)
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil((activeGroup.value?.items.length ?? 0) / PAGE_SIZE)),
+)
+const visibleItems = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE
+  return activeGroup.value?.items.slice(start, start + PAGE_SIZE) ?? []
+})
+const rangeStart = computed(() =>
+  activeGroup.value?.items.length ? (currentPage.value - 1) * PAGE_SIZE + 1 : 0,
+)
+const rangeEnd = computed(() =>
+  Math.min(currentPage.value * PAGE_SIZE, activeGroup.value?.items.length ?? 0),
+)
 const completionPercent = computed(() =>
   puzzles.length ? Math.round((completedCount.value / puzzles.length) * 100) : 0,
 )
+
+function selectSize(id: string) {
+  selectedSize.value = id
+  currentPage.value = 1
+}
+
+function previousPage() {
+  if (currentPage.value > 1) currentPage.value -= 1
+}
+
+function nextPage() {
+  if (currentPage.value < pageCount.value) currentPage.value += 1
+}
 </script>
 
 <template>
@@ -65,19 +111,59 @@ const completionPercent = computed(() =>
         </div>
       </section>
 
-      <section v-for="group in groups" :key="group.id" class="size-section" :aria-labelledby="'group-' + group.id">
+      <nav class="size-selector" aria-label="依棋盤尺寸篩選">
+        <button
+          v-for="group in groups"
+          :key="group.id"
+          type="button"
+          class="size-option"
+          :class="{ active: activeGroup?.id === group.id }"
+          :data-size="group.id"
+          :aria-pressed="activeGroup?.id === group.id"
+          @click="selectSize(group.id)"
+        >
+          <strong>{{ group.size }}</strong>
+          <span>{{ group.items.length.toLocaleString() }} 題</span>
+          <small>{{ group.completed }} 完成</small>
+        </button>
+      </nav>
+
+      <section v-if="activeGroup" class="size-section" :aria-labelledby="'group-' + activeGroup.id">
         <div class="section-heading">
           <div>
             <span class="eyebrow">BOARD SIZE</span>
-            <h2 :id="'group-' + group.id">{{ group.size }}</h2>
+            <h2 :id="'group-' + activeGroup.id">{{ activeGroup.size }}</h2>
           </div>
-          <span class="section-progress">{{ group.completed }} / {{ group.items.length }} 完成</span>
+          <span class="section-progress">
+            {{ activeGroup.completed }} / {{ activeGroup.items.length }} 完成
+          </span>
         </div>
         <ul class="levels">
-          <li v-for="item in group.items" :key="item.puzzle.id">
-            <LevelCard :puzzle="item.puzzle" :number="item.number" :status="item.status" :record="records[item.puzzle.id]" />
+          <li v-for="item in visibleItems" :key="item.puzzle.id">
+            <LevelCard
+              :puzzle="item.puzzle"
+              :number="item.number"
+              :status="item.status"
+              :record="records[item.puzzle.id]"
+            />
           </li>
         </ul>
+        <nav class="page-controls" aria-label="關卡分頁">
+          <button type="button" class="btn page-button" :disabled="currentPage === 1" @click="previousPage">
+            上一頁
+          </button>
+          <span>
+            第 {{ currentPage }} / {{ pageCount }} 頁 · {{ rangeStart }}–{{ rangeEnd }}
+          </span>
+          <button
+            type="button"
+            class="btn page-button"
+            :disabled="currentPage >= pageCount"
+            @click="nextPage"
+          >
+            下一頁
+          </button>
+        </nav>
       </section>
     </main>
   </div>
@@ -111,7 +197,7 @@ h1 {
   align-items: end;
   gap: 0.35rem 1rem;
   padding: 1.2rem 1.35rem;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -158,8 +244,48 @@ h1 {
   transition: width 220ms ease;
 }
 
+.size-selector {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.size-option {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.size-option:hover,
+.size-option.active {
+  border-color: var(--accent);
+}
+
+.size-option.active {
+  background: var(--accent-soft);
+}
+
+.size-option strong {
+  font-size: 1rem;
+}
+
+.size-option span,
+.size-option small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .size-section {
-  margin-top: 1.7rem;
+  margin-top: 1.25rem;
 }
 
 .section-heading {
@@ -171,10 +297,6 @@ h1 {
 }
 
 .section-heading h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
   margin: 0.15rem 0 0;
   font-size: 1.3rem;
 }
@@ -194,6 +316,35 @@ h1 {
   list-style: none;
 }
 
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.page-button {
+  min-width: 5rem;
+}
+
+.page-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .size-selector {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .levels {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 480px) {
   .page {
     padding: 0.75rem 0.75rem 2rem;
@@ -203,12 +354,18 @@ h1 {
     display: none;
   }
 
-  .levels {
-    grid-template-columns: 1fr;
-  }
-
   .section-heading {
     align-items: flex-start;
+  }
+
+  .page-controls {
+    gap: 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .page-button {
+    min-width: auto;
+    padding-inline: 0.7rem;
   }
 }
 </style>
