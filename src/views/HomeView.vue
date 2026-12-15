@@ -113,13 +113,13 @@ const progressPercent = computed(() =>
             </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-                    <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
+          <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
             <span class="menu-copy" :data-description="`依棋盤尺寸探索 ${puzzles.length} 道題目`"
               ><strong>關卡選擇</strong></span
             >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-                              <RouterLink class="btn menu-link" data-icon="editor" :to="{ name: 'editor-list' }">
+          <RouterLink class="btn menu-link" data-icon="editor" :to="{ name: 'editor-list' }">
             <span class="menu-copy" data-description="設計自己的數織題目"
               ><strong>關卡編輯器</strong></span
             >
