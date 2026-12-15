@@ -113,7 +113,6 @@ describe('useProgress', () => {
   })
 })
 
-
 describe('useSettings', () => {
   it('applies defaults and saves only changed values', () => {
     const { settings, updateSettings } = useSettings()
