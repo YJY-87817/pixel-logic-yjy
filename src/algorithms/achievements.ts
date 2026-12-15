@@ -1,5 +1,4 @@
 import type { GameData, PuzzleDefinition } from '@/types/game'
-import { computeStreaks } from './daily'
 
 export interface AchievementStatus {
   id: string
