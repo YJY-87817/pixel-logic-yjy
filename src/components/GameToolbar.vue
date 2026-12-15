@@ -7,11 +7,9 @@ withDefaults(
     canUndo: boolean
     canRedo: boolean
     hintsUsed: number
-    allowHints?: boolean
     canPan?: boolean
     panning?: boolean
   }>(),
-  { allowHints: true },
 )
 defineEmits<{
   setMode: [mode: InputMode]
@@ -90,7 +88,6 @@ defineEmits<{
       <span class="group-label">其他</span>
       <div class="utilities">
         <button
-          v-if="allowHints"
           type="button"
           class="btn hint-button"
           title="揭示一格（H）"
