@@ -15,7 +15,6 @@ interface Definition {
   icon: string
   title: string
   description: string
-  /** Progress toward the goal, from saved data. */
   progress: (data: GameData, puzzles: readonly PuzzleDefinition[]) => [number, number]
 }
 
@@ -25,7 +24,6 @@ const completed = (data: GameData, list: readonly PuzzleDefinition[]) =>
 const bySize = (puzzles: readonly PuzzleDefinition[], size: number) =>
   puzzles.filter((p) => p.width === size && p.height === size)
 
-/** Achievements are computed from saved data, so they never drift out of sync with it. */
 export const ACHIEVEMENTS: readonly Definition[] = [
   {
     id: 'first-clear',
@@ -73,13 +71,7 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     title: '大棋盤征服者',
     description: '完成一個 25×25 關卡。',
     progress: (d, p) => [
-      Math.min(
-        completed(
-          d,
-          p.filter((x) => x.width >= 25),
-        ),
-        1,
-      ),
+      Math.min(completed(d, p.filter((x) => x.width >= 25)), 1),
       1,
     ],
   },
@@ -92,40 +84,6 @@ export const ACHIEVEMENTS: readonly Definition[] = [
       p.some((x) => x.width === 5 && (d.records[x.id]?.bestSeconds ?? Infinity) <= 30) ? 1 : 0,
       1,
     ],
-  },
-  {
-    id: 'daily-7',
-    icon: '📅',
-    title: '每日七連',
-    description: '每日挑戰連續完成 7 天。',
-    progress: (d) => [Math.min(computeStreaks(Object.keys(d.daily), '0000-00-00').best, 7), 7],
-  },
-  {
-    id: 'random-10',
-    icon: '🎲',
-    title: '隨機玩家',
-    description: '累計完成 10 題隨機題目。',
-    progress: (d) => [
-      Math.min(
-        Object.values(d.randomStats).reduce((sum, s) => sum + s.completed, 0),
-        10,
-      ),
-      10,
-    ],
-  },
-  {
-    id: 'endless-10',
-    icon: '♾',
-    title: '無盡十題',
-    description: '無盡模式一輪連續解 10 題。',
-    progress: (d) => [Math.min(d.endless.best, 10), 10],
-  },
-  {
-    id: 'timed-15',
-    icon: '⏱',
-    title: '極限挑戰',
-    description: '在限時模式中成功完成一題 15×15。',
-    progress: (d) => [Math.min(d.timed[15]?.successes ?? 0, 1), 1],
   },
   {
     id: 'creator',
