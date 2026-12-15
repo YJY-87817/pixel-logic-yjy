@@ -85,12 +85,7 @@ defineEmits<{
     <div class="toolbar-group utility-group">
       <span class="group-label">其他</span>
       <div class="utilities">
-        <button
-          type="button"
-          class="btn hint-button"
-          title="揭示一格（H）"
-          @click="$emit('hint')"
-        >
+        <button type="button" class="btn hint-button" title="揭示一格（H）" @click="$emit('hint')">
           <span aria-hidden="true">💡</span>
           提示
           <span v-if="hintsUsed > 0" class="count">已用 {{ hintsUsed }}</span>
