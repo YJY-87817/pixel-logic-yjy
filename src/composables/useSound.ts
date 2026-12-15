@@ -25,7 +25,6 @@ const SOUNDS: Readonly<Record<SoundName, Note[]>> = {
     { freq: 784, at: 0.2, duration: 0.12 },
     { freq: 1047, at: 0.3, duration: 0.3 },
   ],
-
 }
 
 let context: AudioContext | null = null
