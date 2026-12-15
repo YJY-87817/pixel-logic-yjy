@@ -104,9 +104,13 @@ describe('LevelSelectView progress', () => {
 describe('LevelSelectView', () => {
   it('groups levels by board size and keeps every level available', async () => {
     const w = await mountPage(LevelSelectView, '/levels')
-    expect(
-      w.findAll('.size-option').map((button) => button.attributes('data-size')),
-    ).toEqual(['5x5', '10x10', '15x15', '20x20', '25x25'])
+    expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual([
+      '5x5',
+      '10x10',
+      '15x15',
+      '20x20',
+      '25x25',
+    ])
     expect(w.get('h2').text()).toBe('5×5')
     expect(w.findAll('a.level-card')).toHaveLength(50)
     expect(w.findAll('.level-card.locked')).toHaveLength(0)

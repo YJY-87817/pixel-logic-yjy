@@ -579,10 +579,7 @@ export const puzzles: readonly PuzzleDefinition[] = loadPuzzles([
   ...PUZZLE_SOURCES,
   ...ETCHER_PUZZLE_SOURCES,
 ]).sort(
-  (a, b) =>
-    a.width * a.height - b.width * b.height ||
-    a.height - b.height ||
-    a.width - b.width,
+  (a, b) => a.width * a.height - b.width * b.height || a.height - b.height || a.width - b.width,
 )
 
 export function getPuzzleById(id: string): PuzzleDefinition | undefined {

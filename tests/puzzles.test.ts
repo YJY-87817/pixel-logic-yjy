@@ -23,9 +23,9 @@ describe('parsePuzzleSource', () => {
   })
 
   it('rejects unknown characters', () => {
-    expect(() =>
-      parsePuzzleSource({ id: 'a', title: 'A', rows: ['#x'] }),
-    ).toThrow(/invalid character/)
+    expect(() => parsePuzzleSource({ id: 'a', title: 'A', rows: ['#x'] })).toThrow(
+      /invalid character/,
+    )
   })
 })
 

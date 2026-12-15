@@ -14,11 +14,7 @@ defineProps<{
 </script>
 
 <template>
-  <RouterLink
-    class="level-card"
-    :class="status"
-    :to="{ name: 'game', params: { id: puzzle.id } }"
-  >
+  <RouterLink class="level-card" :class="status" :to="{ name: 'game', params: { id: puzzle.id } }">
     <PuzzleThumbnail
       v-if="status === 'completed'"
       class="icon"

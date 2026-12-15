@@ -157,9 +157,7 @@ function nextPage() {
           >
             上一頁
           </button>
-          <span>
-            第 {{ currentPage }} / {{ pageCount }} 頁 · {{ rangeStart }}–{{ rangeEnd }}
-          </span>
+          <span> 第 {{ currentPage }} / {{ pageCount }} 頁 · {{ rangeStart }}–{{ rangeEnd }} </span>
           <button
             type="button"
             class="btn page-button"
@@ -267,7 +265,9 @@ h1 {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
 }
 
 .size-option:hover,
