@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { evaluateAchievements } from '@/algorithms/achievements'
 import AchievementToasts from '@/components/AchievementToasts.vue'
 import { useAchievements } from '@/composables/useAchievements'
-import { useChallenges } from '@/composables/useChallenges'
 import { emptyData, readStorage } from '@/composables/useGameStorage'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
@@ -26,20 +25,6 @@ describe('evaluateAchievements', () => {
       data.records[p.id] = { bestSeconds: 25, completedAt: 'x' }
     }
     data.records.p18 = { completedAt: 'x' } // 25x25 with hints
-    data.daily = Object.fromEntries(
-      [
-        '2026-12-01',
-        '2026-12-02',
-        '2026-12-03',
-        '2026-12-04',
-        '2026-12-05',
-        '2026-12-06',
-        '2026-12-07',
-      ].map((d) => [d, { completedAt: 'x' }]),
-    )
-    data.randomStats = { 5: { completed: 6 }, 10: { completed: 4 } }
-    data.endless = { solved: 0, seed: null, best: 9 }
-    data.timed = { 15: { attempts: 3, successes: 1 } }
     data.custom = { c1: { title: 'a', rows: ['#.'], createdAt: 'x', updatedAt: 'x' } }
     const a = byId(data)
     expect(a['first-clear']!.unlocked).toBe(true)
@@ -48,10 +33,6 @@ describe('evaluateAchievements', () => {
     expect(a['big-board']!.unlocked).toBe(true)
     // The hard puzzle was finished with hints only.
     expect(a['size-25-no-hint']!.unlocked).toBe(false)
-    expect(a['daily-7']!.unlocked).toBe(true)
-    expect(a['random-10']!.unlocked).toBe(true)
-    expect(a['endless-10']).toMatchObject({ unlocked: false, current: 9 })
-    expect(a['timed-15']!.unlocked).toBe(true)
     expect(a.creator!.unlocked).toBe(true)
   })
 })
@@ -83,7 +64,6 @@ describe('useAchievements', () => {
 
 describe('achievement UI', () => {
   it('shows a toast when an achievement unlocks, but not for old ones', async () => {
-    useChallenges().recordTimedSuccess(15, 100)
     const w = mount(AchievementToasts)
     await flushPromises()
     expect(w.findAll('.toast')).toHaveLength(0)
@@ -101,7 +81,7 @@ describe('achievement UI', () => {
     await router.push('/achievements')
     const w = mount(AchievementsView, { global: { plugins: [router] } })
     await flushPromises()
-    expect(w.text()).toContain('已解鎖 1 / 12')
+    expect(w.text()).toContain('已解鎖 1 / 8')
     expect(w.findAll('.card.unlocked')).toHaveLength(1)
     expect(w.findAll('progress').length).toBeGreaterThan(0)
   })
