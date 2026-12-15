@@ -26,13 +26,7 @@ describe('HomeView', () => {
   it('offers start, level select and settings, without continue on a fresh start', async () => {
     const w = await mountPage(HomeView, '/')
     const links = w.findAll('nav a').map((a) => a.text().replace(/（.*）/, ''))
-    expect(links).toEqual([
-      '開始遊戲',
-      '關卡選擇',
-      '關卡編輯器',
-      '成就',
-      '設定',
-    ])
+    expect(links).toEqual(['開始遊戲', '關卡選擇', '關卡編輯器', '成就', '設定'])
     expect(w.get('nav a').attributes('href')).toBe('/play/p01')
   })
 
@@ -73,7 +67,6 @@ describe('HomeView', () => {
     expect(brand.attributes('aria-label')).toContain('Pixel Logic')
   })
 })
-
 
 describe('LevelSelectView progress', () => {
   it('shows overall progress and per-size completion counts', async () => {
@@ -157,4 +150,3 @@ describe('SettingsView', () => {
     expect(readStorage(localStorage).data.settings.showTimer).toBe(false)
   })
 })
-
