@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { dateKey } from '@/algorithms/daily'
 import { findStartPuzzle } from '@/algorithms/progression'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useAchievements } from '@/composables/useAchievements'
@@ -9,13 +8,10 @@ import { useInstallPrompt } from '@/pwa'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 
-const { records, continuePuzzleId, completedCount, daily, dailyStreaks } = useProgress()
+const { records, continuePuzzleId, completedCount } = useProgress()
 
 const { achievements, unlockedCount } = useAchievements()
 const { canInstall, install } = useInstallPrompt()
-const today = dateKey()
-const dailyDone = computed(() => daily.value[today] !== undefined)
-const streak = computed(() => dailyStreaks(today))
 
 const startId = computed(() => findStartPuzzle(puzzles, records.value)?.id)
 const continueNumber = computed(() => puzzles.findIndex((p) => p.id === continuePuzzleId.value) + 1)
@@ -82,21 +78,6 @@ const progressPercent = computed(() =>
           </div>
           <p>{{ progressPercent }}% 已完成，繼續累積你的解謎紀錄。</p>
         </div>
-        <div class="streak-card">
-          <span class="streak-icon" aria-hidden="true">✦</span>
-          <div>
-            <span class="stat-label">每日挑戰連續天數</span>
-            <strong>{{ streak.current }} <small>天</small></strong>
-            <p v-if="dailyDone">
-              今天已完成 ✓ · 每日挑戰連續 {{ streak.current }} 天
-              <template v-if="streak.best > streak.current">
-                · 最長紀錄 {{ streak.best }} 天
-              </template>
-            </p>
-            <p v-else-if="streak.best > streak.current">最長紀錄 {{ streak.best }} 天</p>
-            <p v-else>每天解一題，保持手感。</p>
-          </div>
-        </div>
       </section>
 
       <section class="play-section" aria-labelledby="play-heading">
@@ -132,35 +113,9 @@ const progressPercent = computed(() =>
             </span>
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
-          <RouterLink
-            class="btn menu-link"
-            data-icon="daily"
-            :class="{ 'menu-daily': dailyDone }"
-            :to="{ name: 'daily' }"
-          >
-            <span
-              class="menu-copy"
-              :data-description="dailyDone ? '今天已完成 ✓' : '每天一題，挑戰連續紀錄'"
-            >
-              <strong>每日挑戰</strong>
-            </span>
-            <span class="menu-arrow" aria-hidden="true"></span>
-          </RouterLink>
           <RouterLink class="btn menu-link" data-icon="levels" :to="{ name: 'levels' }">
             <span class="menu-copy" :data-description="`依棋盤尺寸探索 ${puzzles.length} 道題目`"
               ><strong>關卡選擇</strong></span
-            >
-            <span class="menu-arrow" aria-hidden="true"></span>
-          </RouterLink>
-          <RouterLink class="btn menu-link" data-icon="random" :to="{ name: 'random' }">
-            <span class="menu-copy" data-description="每次生成不同的唯一解"
-              ><strong>隨機題目</strong></span
-            >
-            <span class="menu-arrow" aria-hidden="true"></span>
-          </RouterLink>
-          <RouterLink class="btn menu-link" data-icon="challenge" :to="{ name: 'challenge' }">
-            <span class="menu-copy" data-description="無盡與限時玩法"
-              ><strong>挑戰模式</strong></span
             >
             <span class="menu-arrow" aria-hidden="true"></span>
           </RouterLink>
@@ -403,21 +358,12 @@ h1 span {
 
 .overview {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+  grid-template-columns: 1fr;
   gap: 0.8rem;
   margin: 1rem 0 2rem;
 }
 
 .progress-card,
-.streak-card {
-  min-width: 0;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-}
-
 .stat-heading {
   display: flex;
   align-items: baseline;
@@ -433,11 +379,6 @@ h1 span {
 }
 
 .stat-heading small,
-.streak-card strong small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 .progress-track {
   height: 0.55rem;
   margin-top: 0.65rem;
@@ -456,41 +397,6 @@ h1 span {
 }
 
 .progress-card p,
-.streak-card p {
-  margin: 0.55rem 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.streak-card {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.streak-icon {
-  display: grid;
-  flex: 0 0 2.8rem;
-  width: 2.8rem;
-  height: 2.8rem;
-  place-items: center;
-  border-radius: 0.9rem;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 1.35rem;
-}
-
-.stat-label {
-  display: block;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
-.streak-card strong {
-  font-size: 1.35rem;
-  line-height: 1.2;
-}
-
 .play-section {
   padding: 0 0.1rem;
 }
@@ -561,20 +467,8 @@ h1 span {
   content: '▶';
 }
 
-.menu-link[data-icon='daily']::before {
-  content: '✦';
-}
-
 .menu-link[data-icon='levels']::before {
   content: '▦';
-}
-
-.menu-link[data-icon='random']::before {
-  content: '⤨';
-}
-
-.menu-link[data-icon='challenge']::before {
-  content: '◷';
 }
 
 .menu-link[data-icon='editor']::before {
@@ -649,15 +543,6 @@ h1 span {
   filter: brightness(1.06);
 }
 
-.menu .menu-daily {
-  border-color: color-mix(in srgb, var(--success) 32%, var(--line));
-}
-
-.menu .menu-daily::before {
-  background: color-mix(in srgb, var(--success) 12%, var(--surface));
-  color: var(--success);
-}
-
 .home-footer {
   margin-top: 2.25rem;
   color: var(--muted);
@@ -686,10 +571,6 @@ h1 span {
 
   .hero-art {
     display: none;
-  }
-
-  .overview {
-    grid-template-columns: 1fr;
   }
 
   .menu {

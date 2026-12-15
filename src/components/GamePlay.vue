@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
@@ -15,7 +15,7 @@ import ThemeToggle from './ThemeToggle.vue'
 export interface CompletionOutcome {
   isNewBest: boolean
   bestSeconds?: number
-  /** Extra line for the result, e.g. a daily streak. */
+  /** Optional extra result detail. */
   note?: string
 }
 
@@ -31,22 +31,14 @@ const props = withDefaults(
     /** Record the result; called once when the puzzle is solved. */
     complete: (result: { elapsedSeconds: number; hintsUsed: number }) => CompletionOutcome
     next?: { to: RouteLocationRaw; text: string }
-    /** Seconds allowed; the timer counts down and the game is lost when it reaches zero. */
-    timeLimit?: number
-    /** Called once when the time limit runs out. */
-    timeout?: () => void
-    /** Offer hints (off in timed games). */
-    allowHints?: boolean
-    /** Keep unfinished games in storage (off in timed games). */
+    /** Keep unfinished games in storage. */
     autosave?: boolean
-    /** Offer "play again" on the result (off in timed games, where a replay is not fair). */
+    /** Offer "play again" on the result. */
     allowRestart?: boolean
     /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
     solve?: RouteLocationRaw
-    /** Removes other saved games with this id prefix, keeping one per kind. */
-    replaceSavesWithPrefix?: string
   }>(),
-  { allowHints: true, autosave: true, allowRestart: true },
+  { autosave: true, allowRestart: true },
 )
 
 const { settings } = useSettings()
@@ -84,7 +76,6 @@ const game = useNonogram(props.puzzle, {
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
-  autoStart: props.timeLimit !== undefined,
   onChange: () => save(),
   onComplete: (result) => {
     sound.play('complete')
@@ -99,7 +90,7 @@ function save() {
     game.board.value,
     game.elapsedSeconds.value,
     game.hintsUsed.value,
-    { replacePrefix: props.replaceSavesWithPrefix, requireMarkingEmptyCells },
+    { requireMarkingEmptyCells },
   )
 }
 
@@ -119,7 +110,7 @@ function onKeydown(event: KeyboardEvent) {
   } else if (command && key === 'y') {
     event.preventDefault()
     game.redo()
-  } else if (!command && !event.shiftKey && key === 'h' && props.allowHints) {
+  } else if (!command && !event.shiftKey && key === 'h') {
     event.preventDefault()
     hint()
   }
@@ -151,20 +142,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   save()
-})
-
-/** Seconds left in a timed game. */
-const remaining = computed(() =>
-  props.timeLimit === undefined
-    ? undefined
-    : Math.max(0, props.timeLimit - game.elapsedSeconds.value),
-)
-watch(remaining, (left) => {
-  if (left === 0 && !game.finished.value) {
-    game.lock()
-    sound.play('timeout')
-    props.timeout?.()
-  }
 })
 
 /** Inputs with a sound: the domain actions stay the same for every input. */
@@ -202,15 +179,7 @@ const heading = computed(() =>
       </RouterLink>
       <h1>{{ heading }}</h1>
       <div class="header-end">
-        <span
-          v-if="remaining !== undefined"
-          class="timer countdown"
-          :class="{ urgent: remaining <= 10 }"
-          aria-label="剩餘時間"
-        >
-          ⏱ {{ formatDuration(remaining) }}
-        </span>
-        <span v-else-if="settings.showTimer" class="timer" aria-label="經過時間">
+        <span v-if="settings.showTimer" class="timer" aria-label="經過時間">
           {{ formatDuration(game.elapsedSeconds.value) }}
         </span>
         <ThemeToggle />
@@ -245,16 +214,6 @@ const heading = computed(() =>
       </div>
 
       <div aria-live="polite">
-        <section v-if="game.locked.value" class="timeout" aria-labelledby="timeout-title">
-          <h2 id="timeout-title">⏱ 時間到</h2>
-          <p>這題沒能在時限內完成。</p>
-          <div class="actions">
-            <RouterLink v-if="next" class="btn btn-primary" :to="next.to">{{
-              next.text
-            }}</RouterLink>
-            <RouterLink class="btn" :to="back.to">{{ back.text }}</RouterLink>
-          </div>
-        </section>
         <GameResult
           v-if="game.completed.value"
           :title="revealTitle ? puzzle.title : undefined"
@@ -273,7 +232,6 @@ const heading = computed(() =>
 
       <GameToolbar
         v-if="!game.finished.value"
-        :allow-hints="allowHints"
         :mode="game.mode.value"
         :can-undo="game.canUndo.value"
         :can-redo="game.canRedo.value"
@@ -290,11 +248,8 @@ const heading = computed(() =>
 
       <p class="hint">
         滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳；棋盤太大時用「移動」捲動。<br />
-        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式{{
-          allowHints ? '、H 提示' : ''
-        }}、Ctrl／⌘+Z 復原、Ctrl／⌘+Y 重做。{{
-          autosave ? '進度會自動保存。' : '離開頁面不會保存進度。'
-        }}
+        鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
+        重做。{{ autosave ? '進度會自動保存。' : '離開頁面不會保存進度。' }}
         <template v-if="solve && !game.finished.value">
           <br /><RouterLink :to="solve">卡關了？看解題步驟</RouterLink>
         </template>
@@ -350,11 +305,6 @@ h1 {
   white-space: nowrap;
 }
 
-.countdown.urgent {
-  background: color-mix(in srgb, var(--danger) 13%, var(--surface));
-  color: var(--danger);
-}
-
 .game-main {
   display: flex;
   flex-direction: column;
@@ -393,35 +343,8 @@ h1 {
   max-width: 100%;
 }
 
-.timeout,
 .result {
   width: min(100%, 40rem);
-}
-
-.timeout {
-  padding: 1.2rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
-  border-radius: 1rem;
-  background: var(--surface);
-  text-align: center;
-  box-shadow: var(--shadow-card);
-}
-
-.timeout h2 {
-  margin: 0;
-  color: var(--danger);
-  font-size: 1.35rem;
-}
-
-.timeout p {
-  margin: 0.4rem 0 0.8rem;
-}
-
-.timeout .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
 }
 
 .hint {

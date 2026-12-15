@@ -10,7 +10,6 @@ import { parsePuzzleSource } from '@/data/puzzleLoader'
 import { getPuzzleById } from '@/data/puzzles'
 import router, { routes } from '@/router'
 import GameView from '@/views/GameView.vue'
-import TimedView from '@/views/TimedView.vue'
 
 async function mountAt(component: Parameters<typeof mount>[0], path: string, props = {}) {
   const r = createRouter({ history: createMemoryHistory(), routes })
@@ -75,29 +74,6 @@ describe('win rule per game', () => {
   })
 })
 
-describe('replays do not count again', () => {
-  it('ignores a recently counted random seed', () => {
-    const { recordRandomCompletion, randomStats } = useProgress()
-    expect(recordRandomCompletion(5, 30, 0, 'random-5-9', 9).repeated).toBe(false)
-    const again = recordRandomCompletion(5, 3, 0, 'random-5-9', 9)
-    expect(again.repeated).toBe(true)
-    expect(randomStats.value[5]).toMatchObject({ completed: 1, bestSeconds: 30 })
-    recordRandomCompletion(5, 20, 0, 'random-5-10', 10)
-    expect(randomStats.value[5]).toMatchObject({ completed: 2, bestSeconds: 20 })
-  })
-
-  it('offers no replay after a timed success', async () => {
-    const { generateRandomPuzzle } = await import('@/algorithms/puzzleGenerator')
-    const w = await mountAt(TimedView, '/timed/5/7', { size: '5', seed: '7' })
-    for (const [r, row] of generateRandomPuzzle({ size: 5, seed: 7 }).solution.entries()) {
-      for (const [c, filled] of row.entries()) if (filled) await tap(w, r, c)
-    }
-    expect(w.text()).toContain('挑戰成功')
-    expect(w.findAll('button').some((b) => b.text() === '再玩一次')).toBe(false)
-    w.unmount()
-  })
-})
-
 describe('share titles', () => {
   it('never splits an emoji', () => {
     const title = '貓'.repeat(29) + '🐱🐶'
@@ -117,7 +93,6 @@ describe('timer pauses while the page is hidden', () => {
     const puzzle = parsePuzzleSource({
       id: 't',
       title: 'T',
-
       rows: ['#.', '.#'],
     })
     const game = useNonogram(puzzle)

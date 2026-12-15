@@ -5,7 +5,7 @@
 - 先讀 `docs/README.md`、其引用文件、`docs/07-CLAUDE-CODE-GUIDE.md` 與相關原始碼，再決定修改方式。
 - 遊戲規則維持在純 TypeScript 模組；不要把核心演算法放進 Vue template、元件或 DOM 操作。
 - 分清楚正解、玩家狀態與顯示狀態；不允許提示、復原、重置或 UI 操作修改解答資料。
-- 遵循既有棋盤尺寸、線索、Solver、Generator、每日挑戰與存檔決策；規格未定義時先提出問題，不自行加規則。
+- 遵循既有棋盤尺寸、線索、Solver 與存檔決策；規格未定義時先提出問題，不自行加規則。
 - LocalStorage 與分享碼都視為不可信輸入；先驗證版本、形狀、尺寸、值域與資料完整性，再載入。
 - 修改 PWA／Service Worker 時，確認 cache version 反映實際資產內容，並考慮舊 cache 清除與離線更新。
 - 桌面滑鼠、鍵盤、手機觸控及無障礙操作應使用一致的 domain action。

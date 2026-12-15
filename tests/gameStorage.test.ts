@@ -11,13 +11,17 @@ const record = { bestSeconds: 42, completedAt: '2026-01-01T00:00:00Z' }
 const progress = { cells: ['#x.', '...'], elapsedSeconds: 7, updatedAt: '2026-01-01T00:00:00Z' }
 
 describe('parseData', () => {
-  it('accepts well-formed data', () => {
+  it('accepts well-formed data and ignores removed mode data', () => {
     const data = {
       schemaVersion: 1,
       settings: { theme: 'dark', showTimer: false, requireMarkingEmptyCells: true },
       records: { p01: record },
       progress: { p02: progress },
       lastPlayedId: 'p02',
+      randomStats: { 5: { completed: 1 } },
+      daily: { '2026-12-07': { completedAt: 'x' } },
+      endless: { solved: 1, seed: 9, best: 1 },
+      timed: { 5: { attempts: 1, successes: 1 } },
     }
     expect(parseData(data)).toEqual({
       data: {
@@ -25,11 +29,7 @@ describe('parseData', () => {
         records: data.records,
         progress: data.progress,
         lastPlayedId: 'p02',
-        randomStats: {},
-        daily: {},
         custom: {},
-        endless: { solved: 0, seed: null, best: 0 },
-        timed: {},
         achievements: {},
       },
       writable: true,
@@ -52,31 +52,6 @@ describe('parseData', () => {
     expect(data.records.p01).toEqual({ completedAt: 'x' })
     expect(data.progress.p02!.hintsUsed).toBe(3)
     expect(data.progress.p03).toBeUndefined()
-  })
-
-  it('reads random stats and drops invalid ones', () => {
-    const { data } = parseData({
-      schemaVersion: 1,
-      randomStats: {
-        5: { completed: 2, bestSeconds: 9 },
-        10: { completed: 1 },
-        15: { completed: -1 },
-      },
-    })
-    expect(data.randomStats).toEqual({ 5: { completed: 2, bestSeconds: 9 }, 10: { completed: 1 } })
-  })
-
-  it('reads daily records keyed by date only', () => {
-    const { data } = parseData({
-      schemaVersion: 1,
-      daily: {
-        '2026-12-07': { completedAt: 'x', bestSeconds: 60 },
-        '2026-12-08': { completedAt: 'x' },
-        tomorrow: { completedAt: 'x' },
-        '2026-12-09': { bestSeconds: 3 },
-      },
-    })
-    expect(Object.keys(data.daily)).toEqual(['2026-12-07', '2026-12-08'])
   })
 
   it('reads the high-contrast theme and sound setting', () => {

@@ -1,6 +1,6 @@
 import { useSettings } from './useSettings'
 
-export type SoundName = 'fill' | 'mark' | 'hint' | 'complete' | 'timeout'
+export type SoundName = 'fill' | 'mark' | 'hint' | 'complete'
 
 interface Note {
   /** Frequency in Hz. */
@@ -24,10 +24,6 @@ const SOUNDS: Readonly<Record<SoundName, Note[]>> = {
     { freq: 659, at: 0.1, duration: 0.12 },
     { freq: 784, at: 0.2, duration: 0.12 },
     { freq: 1047, at: 0.3, duration: 0.3 },
-  ],
-  timeout: [
-    { freq: 220, at: 0, duration: 0.25, type: 'sawtooth' },
-    { freq: 165, at: 0.25, duration: 0.35, type: 'sawtooth' },
   ],
 }
 

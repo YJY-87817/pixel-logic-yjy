@@ -9,7 +9,6 @@ import { puzzles } from '@/data/puzzles'
 import { routes } from '@/router'
 import HomeView from '@/views/HomeView.vue'
 import LevelSelectView from '@/views/LevelSelectView.vue'
-import RandomView from '@/views/RandomView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
 async function mountPage(component: Component, path: string) {
@@ -27,16 +26,7 @@ describe('HomeView', () => {
   it('offers start, level select and settings, without continue on a fresh start', async () => {
     const w = await mountPage(HomeView, '/')
     const links = w.findAll('nav a').map((a) => a.text().replace(/（.*）/, ''))
-    expect(links).toEqual([
-      '開始遊戲',
-      '每日挑戰',
-      '關卡選擇',
-      '隨機題目',
-      '挑戰模式',
-      '關卡編輯器',
-      '成就',
-      '設定',
-    ])
+    expect(links).toEqual(['開始遊戲', '關卡選擇', '關卡編輯器', '成就', '設定'])
     expect(w.get('nav a').attributes('href')).toBe('/play/p01')
   })
 
@@ -75,19 +65,6 @@ describe('HomeView', () => {
     const brand = w.get('.brand-lockup')
     expect(brand.attributes('role')).toBe('img')
     expect(brand.attributes('aria-label')).toContain('Pixel Logic')
-  })
-})
-
-describe('HomeView daily challenge', () => {
-  it('shows when today is done and the streak', async () => {
-    const { dateKey, shiftDateKey } = await import('@/algorithms/daily')
-    const today = dateKey()
-    const { recordDailyCompletion } = useProgress()
-    recordDailyCompletion(shiftDateKey(today, -1), 50)
-    recordDailyCompletion(today, 40)
-    const w = await mountPage(HomeView, '/')
-    expect(w.text()).toContain('今天已完成 ✓')
-    expect(w.text()).toContain('每日挑戰連續 2 天')
   })
 })
 
@@ -171,24 +148,5 @@ describe('SettingsView', () => {
     expect(useProgress().records.value).toEqual({})
     expect(w.text()).toContain('已清除所有進度')
     expect(readStorage(localStorage).data.settings.showTimer).toBe(false)
-  })
-})
-
-describe('RandomView', () => {
-  it('shows stats per size and offers to continue an unfinished game', async () => {
-    const { recordRandomCompletion, saveProgress } = useProgress()
-    recordRandomCompletion(5, 30)
-    const board = Array.from({ length: 10 }, (_, r) =>
-      Array.from({ length: 10 }, (_, c) =>
-        r + c === 0 ? ('filled' as const) : ('unknown' as const),
-      ),
-    )
-    saveProgress('random-10-77', board, 3, 0, { replacePrefix: 'random-10-' })
-    const w = await mountPage(RandomView, '/random')
-    const cards = w.findAll('.size-card')
-    expect(cards[0]!.text()).toContain('已完成 1 題')
-    expect(cards[0]!.text()).toContain('最佳 00:30')
-    expect(cards[1]!.get('a').attributes('href')).toBe('/random/10/77')
-    expect(cards[2]!.find('a').exists()).toBe(false)
   })
 })

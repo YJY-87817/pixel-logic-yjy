@@ -2,8 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router'
 import { generateClues } from '@/algorithms/clueGenerator'
-import { dailyPuzzle } from '@/algorithms/daily'
-import { generateRandomPuzzle, RANDOM_SIZES } from '@/algorithms/puzzleGenerator'
 import { describeStep, explainSolution, knowledgeAfter } from '@/algorithms/solutionSteps'
 import GameBoard from '@/components/GameBoard.vue'
 import MessagePage from '@/components/MessagePage.vue'
@@ -42,26 +40,6 @@ function resolve(): Resolved | null {
       return puzzle
         ? { puzzle, back: { name: 'editor', params: { id: props.id } }, safe: true }
         : null
-    }
-    case 'random': {
-      const match = /^(\d+)-(\d+)$/.exec(props.id)
-      const size = Number(match?.[1])
-      const seed = Number(match?.[2])
-      if (!match || !(RANDOM_SIZES as readonly number[]).includes(size) || seed > 0xffffffff)
-        return null
-      return {
-        puzzle: generateRandomPuzzle({ size, seed }),
-        back: { name: 'random-play', params: { size, seed } },
-        safe: false,
-      }
-    }
-    case 'daily': {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(props.id)) return null
-      return {
-        puzzle: dailyPuzzle(props.id),
-        back: { name: 'daily' },
-        safe: progress.daily.value[props.id] !== undefined,
-      }
     }
     default:
       return null
