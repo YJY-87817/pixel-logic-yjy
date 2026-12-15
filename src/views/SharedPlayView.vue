@@ -18,7 +18,7 @@ const shareId =
 const puzzle: PuzzleDefinition | null =
   shared && hasCells
     ? {
-        id: `shared-${shareId.toString(36)}`,
+        id: `shared-${shareId}`,
         title: shared.title,
         width: shared.solution[0]!.length,
         height: shared.solution.length,
