@@ -2,12 +2,12 @@
 import type { InputMode } from '@/types/game'
 
 defineProps<{
-    mode: InputMode
-    canUndo: boolean
-    canRedo: boolean
-    hintsUsed: number
-    canPan?: boolean
-    panning?: boolean
+  mode: InputMode
+  canUndo: boolean
+  canRedo: boolean
+  hintsUsed: number
+  canPan?: boolean
+  panning?: boolean
 }>()
 defineEmits<{
   setMode: [mode: InputMode]
