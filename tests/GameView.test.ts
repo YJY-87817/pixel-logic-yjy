@@ -181,4 +181,3 @@ describe('GameView', () => {
     w.unmount()
   })
 })
-
