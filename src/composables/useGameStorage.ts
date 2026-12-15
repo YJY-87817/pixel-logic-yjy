@@ -1,5 +1,11 @@
 import { reactive, toRaw } from 'vue'
-import type { CustomPuzzle, GameData, GameSettings, PuzzleRecord, SavedProgress } from '@/types/game'
+import type {
+  CustomPuzzle,
+  GameData,
+  GameSettings,
+  PuzzleRecord,
+  SavedProgress,
+} from '@/types/game'
 
 export const STORAGE_KEY = 'pixel-logic:v1'
 export const SCHEMA_VERSION = 1
@@ -23,8 +29,7 @@ export function emptyData(): GameData {
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
-const isSeconds = (v: unknown): v is number =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0
+const isSeconds = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
 
 function parseSettings(raw: unknown): Partial<GameSettings> {
   if (!isObject(raw)) return {}
