@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { formatDuration } from '@/composables/useGameTimer'
 import { useNonogram } from '@/composables/useNonogram'
@@ -15,7 +15,7 @@ import ThemeToggle from './ThemeToggle.vue'
 export interface CompletionOutcome {
   isNewBest: boolean
   bestSeconds?: number
-  /** Extra line for the result, e.g. a daily streak. */
+  /** Optional extra result detail. */
   note?: string
 }
 
@@ -31,14 +31,14 @@ const props = withDefaults(
     /** Record the result; called once when the puzzle is solved. */
     complete: (result: { elapsedSeconds: number; hintsUsed: number }) => CompletionOutcome
     next?: { to: RouteLocationRaw; text: string }
-    /** Keep unfinished games in storage (off in timed games). */
+    /** Keep unfinished games in storage. */
     autosave?: boolean
-    /** Offer "play again" on the result (off in timed games, where a replay is not fair). */
+    /** Offer "play again" on the result. */
     allowRestart?: boolean
     /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
     solve?: RouteLocationRaw
   }>(),
-  { allowHints: true, autosave: true, allowRestart: true },
+  { autosave: true, allowRestart: true },
 )
 
 const { settings } = useSettings()
@@ -143,8 +143,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   save()
 })
-
-/** Seconds left in a timed game. */
 
 /** Inputs with a sound: the domain actions stay the same for every input. */
 function startStroke(row: number, col: number, action: CellAction) {
@@ -310,11 +308,6 @@ h1 {
   white-space: nowrap;
 }
 
-.countdown.urgent {
-  background: color-mix(in srgb, var(--danger) 13%, var(--surface));
-  color: var(--danger);
-}
-
 .game-main {
   display: flex;
   flex-direction: column;
@@ -353,35 +346,8 @@ h1 {
   max-width: 100%;
 }
 
-.timeout,
 .result {
   width: min(100%, 40rem);
-}
-
-.timeout {
-  padding: 1.2rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
-  border-radius: 1rem;
-  background: var(--surface);
-  text-align: center;
-  box-shadow: var(--shadow-card);
-}
-
-.timeout h2 {
-  margin: 0;
-  color: var(--danger);
-  font-size: 1.35rem;
-}
-
-.timeout p {
-  margin: 0.4rem 0 0.8rem;
-}
-
-.timeout .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
 }
 
 .hint {
