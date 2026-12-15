@@ -405,11 +405,6 @@ h1 span {
 }
 
 .stat-heading small,
-.streak-card strong small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 .progress-track {
   height: 0.55rem;
   margin-top: 0.65rem;
@@ -428,18 +423,6 @@ h1 span {
 }
 
 .progress-card p,
-.streak-card p {
-  margin: 0.55rem 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.streak-card {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
 .play-section {
   padding: 0 0.1rem;
 }
