@@ -74,7 +74,6 @@ describe('win rule per game', () => {
   })
 })
 
-
 describe('share titles', () => {
   it('never splits an emoji', () => {
     const title = '貓'.repeat(29) + '🐱🐶'
