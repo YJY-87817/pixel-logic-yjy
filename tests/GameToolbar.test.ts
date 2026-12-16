@@ -25,4 +25,18 @@ describe('GameToolbar', () => {
     expect(w.get('button[aria-label="重做"]').attributes('disabled')).toBeDefined()
     expect(w.text()).toContain('已用 3')
   })
+
+  it('collapses and expands, keeping the mode buttons', async () => {
+    const w = mount(GameToolbar, { props: base })
+    const toggle = w.get('.collapse-toggle')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(w.get('.toolbar').classes()).toContain('collapsed')
+    expect(w.findAll('.mode')).toHaveLength(2)
+
+    await toggle.trigger('click')
+    expect(w.get('.toolbar').classes()).not.toContain('collapsed')
+  })
 })
