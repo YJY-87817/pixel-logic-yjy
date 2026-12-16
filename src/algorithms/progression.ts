@@ -6,7 +6,6 @@ export type ProgressMap = Readonly<Record<string, SavedProgress>>
 /** Every built-in puzzle is available immediately; grouping is based only on board size. */
 export function getPuzzleStatus(
   puzzle: PuzzleDefinition,
-  _puzzles: readonly PuzzleDefinition[],
   records: Records,
   progress: ProgressMap,
 ): PuzzleStatus {

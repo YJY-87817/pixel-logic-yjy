@@ -51,3 +51,12 @@ describe('share codes', () => {
     expect(() => encodeShareCode({ title: '', solution: big })).toThrow()
   })
 })
+
+describe('hashShareCode', () => {
+  it('is stable and differs between codes', async () => {
+    const { hashShareCode } = await import('@/algorithms/shareCode')
+    expect(hashShareCode('abc')).toBe(hashShareCode('abc'))
+    expect(hashShareCode('abc')).not.toBe(hashShareCode('abd'))
+    expect(hashShareCode('abc')).toBe(0x1a47e90b)
+  })
+})

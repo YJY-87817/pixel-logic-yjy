@@ -67,7 +67,7 @@ npm run build
 | 演算法 | `clueGenerator`、`puzzleValidator`、`cellActions`、`hints`、`puzzleSolver`（含內建關卡唯一解）、`solutionSteps`、`progression`、`boardCodec`、`shareCode` |
 | 關卡資料 | `puzzles`（格式、尺寸、提示一致性） |
 | Composables | `useNonogram`（筆劃、Undo／Redo、提示、鎖定、還原）、`useGameTimer`、`useProgress`、`gameStorage`（驗證與相容）、`useTheme`、`useSound`、`achievements` |
-| 元件／頁面 | `GameBoard`、`GameToolbar`、`GameView`（含隨機、每日）、`pages`（首頁、關卡選擇、設定、隨機）、`editor`、`solutionSteps`（SolveView） |
+| 元件／頁面 | `GameBoard`、`GameToolbar`、`GameView`、`pages`（首頁、關卡選擇、設定）、`editor`、`solutionSteps`（SolveView） |
 | 建置 | `pwa`（service worker 產生、安裝提示） |
 | 審查修正 | `reviewFixes`（捲動、每局規則、重玩不計入、標題截斷、背景暫停、移動模式） |
 

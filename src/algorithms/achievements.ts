@@ -15,6 +15,7 @@ interface Definition {
   icon: string
   title: string
   description: string
+  /** Progress toward the goal, from saved data. */
   progress: (data: GameData, puzzles: readonly PuzzleDefinition[]) => [number, number]
 }
 
@@ -24,6 +25,11 @@ const completed = (data: GameData, list: readonly PuzzleDefinition[]) =>
 const bySize = (puzzles: readonly PuzzleDefinition[], size: number) =>
   puzzles.filter((p) => p.width === size && p.height === size)
 
+/** Goals stay reachable however many puzzles the library holds. */
+const SIZE_GOAL = 50
+const TOTAL_GOAL = 500
+
+/** Achievements are computed from saved data, so they never drift out of sync with it. */
 export const ACHIEVEMENTS: readonly Definition[] = [
   {
     id: 'first-clear',
@@ -33,25 +39,25 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     progress: (d, p) => [Math.min(completed(d, p), 1), 1],
   },
   {
-    id: 'size-5-all',
+    id: 'size-5-collector',
     icon: '🌱',
-    title: '5×5 全收集',
-    description: '完成所有 5×5 關卡。',
-    progress: (d, p) => [completed(d, bySize(p, 5)), bySize(p, 5).length],
+    title: '5×5 收集家',
+    description: `完成 ${SIZE_GOAL} 個 5×5 關卡。`,
+    progress: (d, p) => [Math.min(completed(d, bySize(p, 5)), SIZE_GOAL), SIZE_GOAL],
   },
   {
-    id: 'size-10-all',
+    id: 'size-10-collector',
     icon: '🌿',
-    title: '10×10 全收集',
-    description: '完成所有 10×10 關卡。',
-    progress: (d, p) => [completed(d, bySize(p, 10)), bySize(p, 10).length],
+    title: '10×10 收集家',
+    description: `完成 ${SIZE_GOAL} 個 10×10 關卡。`,
+    progress: (d, p) => [Math.min(completed(d, bySize(p, 10)), SIZE_GOAL), SIZE_GOAL],
   },
   {
-    id: 'all-clear',
+    id: 'clear-500',
     icon: '🏆',
-    title: '全部制霸',
-    description: '完成所有內建關卡。',
-    progress: (d, p) => [completed(d, p), p.length],
+    title: '五百關達人',
+    description: `累計完成 ${TOTAL_GOAL} 個內建關卡。`,
+    progress: (d, p) => [Math.min(completed(d, p), TOTAL_GOAL), TOTAL_GOAL],
   },
   {
     id: 'size-25-no-hint',

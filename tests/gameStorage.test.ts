@@ -36,6 +36,23 @@ describe('parseData', () => {
     })
   })
 
+  it('drops saved games and achievements that belonged to removed features', () => {
+    const parsed = parseData({
+      schemaVersion: 1,
+      progress: {
+        p02: progress,
+        'random-5x5-123': progress,
+        'daily-2026-12-07': progress,
+        'endless-9-0': progress,
+        'timed-5-1': progress,
+        'shared-42': progress,
+      },
+      achievements: { 'first-clear': 'x', 'easy-all': 'x', 'daily-7': 'x' },
+    })
+    expect(Object.keys(parsed.data.progress).sort()).toEqual(['p02', 'shared-42'])
+    expect(parsed.data.achievements).toEqual({ 'first-clear': 'x' })
+  })
+
   it('reads Phase 1 data that only has a theme', () => {
     expect(parseData({ schemaVersion: 1, settings: { theme: 'light' } }).data).toEqual({
       ...emptyData(),

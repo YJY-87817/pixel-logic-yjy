@@ -16,7 +16,7 @@ const byId = (data = emptyData()) =>
 describe('evaluateAchievements', () => {
   it('starts with everything locked', () => {
     expect(Object.values(byId()).every((a) => !a.unlocked)).toBe(true)
-    expect(byId()['all-clear']!.target).toBe(puzzles.length)
+    expect(byId()['clear-500']!.target).toBe(500)
   })
 
   it('derives progress from saved data', () => {
@@ -28,7 +28,7 @@ describe('evaluateAchievements', () => {
     data.custom = { c1: { title: 'a', rows: ['#.'], createdAt: 'x', updatedAt: 'x' } }
     const a = byId(data)
     expect(a['first-clear']!.unlocked).toBe(true)
-    expect(a['size-5-all']!.unlocked).toBe(true)
+    expect(a['size-5-collector']!.unlocked).toBe(true)
     expect(a['speed-5']!.unlocked).toBe(true)
     expect(a['big-board']!.unlocked).toBe(true)
     // The hard puzzle was finished with hints only.

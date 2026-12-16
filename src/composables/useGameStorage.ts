@@ -1,4 +1,5 @@
 import { reactive, toRaw } from 'vue'
+import { ACHIEVEMENTS } from '@/algorithms/achievements'
 import type {
   CustomPuzzle,
   GameData,
@@ -13,6 +14,7 @@ export type { GameData } from '@/types/game'
 
 export interface ParsedData {
   data: GameData
+  /** False when the stored data is from a newer schema: it is left untouched. */
   writable: boolean
 }
 
@@ -107,6 +109,7 @@ function parseCustomPuzzle(raw: unknown): CustomPuzzle | null {
   }
 }
 
+/** Keep only the entries that parse; one bad entry does not discard the rest. */
 function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {}
   if (!isObject(raw)) return result
@@ -117,7 +120,13 @@ function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<
   return result
 }
 
-/** Preserve existing level progress while ignoring fields belonging to removed game modes. */
+/**
+ * Validate stored data of unknown shape. Anything unusable falls back to empty data.
+ * Level progress is kept; fields and saved games of removed game modes are ignored.
+ */
+/** Saved-game ids that belonged to removed modes (random, daily, endless, timed). */
+const REMOVED_MODE_PREFIXES = ['random-', 'daily-', 'endless-', 'timed-']
+
 export function parseData(raw: unknown): ParsedData {
   if (!isObject(raw) || typeof raw.schemaVersion !== 'number') {
     return { data: emptyData(), writable: true }
@@ -128,15 +137,25 @@ export function parseData(raw: unknown): ParsedData {
     data: {
       settings: parseSettings(raw.settings),
       records: parseEntries(raw.records, parseRecord),
-      progress: parseEntries(raw.progress, parseProgress),
+      progress: Object.fromEntries(
+        Object.entries(parseEntries(raw.progress, parseProgress)).filter(
+          ([id]) => !REMOVED_MODE_PREFIXES.some((prefix) => id.startsWith(prefix)),
+        ),
+      ),
       lastPlayedId: typeof raw.lastPlayedId === 'string' ? raw.lastPlayedId : null,
       custom: parseEntries(raw.custom, parseCustomPuzzle),
-      achievements: parseEntries(raw.achievements, (v) => (typeof v === 'string' ? v : null)),
+      // Unlock times of achievements that no longer exist are dropped; they are recomputed.
+      achievements: Object.fromEntries(
+        Object.entries(
+          parseEntries(raw.achievements, (v) => (typeof v === 'string' ? v : null)),
+        ).filter(([id]) => ACHIEVEMENTS.some((a) => a.id === id)),
+      ),
     },
     writable: true,
   }
 }
 
+/** LocalStorage, or `null` when the browser blocks it (e.g. some private modes). */
 export function defaultStorage(): Storage | null {
   try {
     return globalThis.localStorage ?? null
@@ -155,6 +174,7 @@ export function readStorage(storage: Storage | null): ParsedData {
   }
 }
 
+/** Returns false when storage is unavailable or full. */
 export function writeStorage(storage: Storage | null, data: GameData): boolean {
   if (!storage) return false
   try {
@@ -170,6 +190,10 @@ const initial = readStorage(storage)
 const state = reactive<GameData>(initial.data)
 let writable = initial.writable
 
+/**
+ * App-wide saved data, loaded once. Change `state`, then call `persist()`.
+ * Without working storage the game still runs; changes just are not kept.
+ */
 export function useGameStorage() {
   return {
     state,
@@ -177,6 +201,7 @@ export function useGameStorage() {
   }
 }
 
+/** Re-read storage into the shared state. Used by tests and after external changes. */
 export function reloadGameStorage() {
   const parsed = readStorage(storage)
   Object.assign(state, parsed.data)

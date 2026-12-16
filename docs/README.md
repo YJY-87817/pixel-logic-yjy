@@ -5,7 +5,7 @@
 ## 專案定位
 - 純前端 Web 遊戲，不建立後端、不呼叫 API、不使用資料庫。
 - 技術：Vue 3、TypeScript、Vite、CSS、LocalStorage、Vitest。
-- 目標：先完成可靠的單人數織玩法，再逐步擴充關卡、每日挑戰、編輯器及解題器。
+- 目標：先完成可靠的單人數織玩法，再逐步擴充關卡、編輯器及解題器。
 - 現況（2026-12-07）：Phase 0～4 全部完成，線上版 https://yjy-87817.github.io/pixel-logic-yjy/ 由 GitHub Actions 自動部署。各階段內容見 [06-ROADMAP.md](./06-ROADMAP.md)，決策見 [08-DECISIONS.md](./08-DECISIONS.md)。
 
 ## 文件索引

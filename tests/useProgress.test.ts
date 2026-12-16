@@ -26,6 +26,14 @@ describe('useProgress', () => {
     expect(loadProgress(p01)).not.toBeNull()
   })
 
+  it('keeps only one saved game for a replace prefix', () => {
+    const { saveProgress, progress } = useProgress()
+    saveProgress('shared-1', boardWith('filled'), 1, 0, { replacePrefix: 'shared-' })
+    saveProgress('p01', boardWith('filled'), 1)
+    saveProgress('shared-2', boardWith('filled'), 1, 0, { replacePrefix: 'shared-' })
+    expect(Object.keys(progress.value).sort()).toEqual(['p01', 'shared-2'])
+  })
+
   it('removes the save when the board is cleared', () => {
     const { saveProgress, progress, continuePuzzleId } = useProgress()
     saveProgress('p01', boardWith('marked'), 3)
