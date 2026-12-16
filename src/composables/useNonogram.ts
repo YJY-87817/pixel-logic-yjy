@@ -10,18 +10,12 @@ import {
 } from '@/algorithms/cellActions'
 import { generateClues } from '@/algorithms/clueGenerator'
 import { findHintCell } from '@/algorithms/hints'
+import { lockedCells, withoutLockedMarks } from '@/algorithms/lineLock'
 import { isSolved } from '@/algorithms/puzzleValidator'
-import type {
-  Board,
-  CellAction,
-  CellState,
-  InputMode,
-  PuzzleDefinition,
-  SolveOptions,
-} from '@/types/game'
+import type { Board, CellAction, CellState, InputMode, PuzzleDefinition } from '@/types/game'
 import { useGameTimer } from './useGameTimer'
 
-export interface NonogramOptions extends SolveOptions {
+export interface NonogramOptions {
   /** Saved board to continue from. Ignored if its size does not match or it is already solved. */
   initialBoard?: Board
   initialElapsedSeconds?: number
@@ -55,17 +49,16 @@ interface CellChange {
  * a click or key press is a stroke of one cell. Each stroke is one undo step.
  */
 export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions = {}) {
-  const solveOptions: SolveOptions = {
-    requireMarkingEmptyCells: options.requireMarkingEmptyCells,
-  }
   const clues = generateClues(puzzle.solution)
-  const restored = usableInitialBoard(puzzle, options.initialBoard, solveOptions)
+  const restored = usableInitialBoard(puzzle, options.initialBoard)
   const board = ref<Board>(restored ?? createEmptyBoard(puzzle.width, puzzle.height))
   const hinted = ref<boolean[][]>(emptyFlags(puzzle))
   const mode = ref<InputMode>('fill')
   const cursor = ref<CursorPosition>({ row: 0, col: 0 })
   const completed = ref(false)
   const finished = computed(() => completed.value)
+  /** Cells of solved lines; they ignore every action until a reset. */
+  const locked = shallowRef<boolean[][]>(emptyFlags(puzzle))
   const hintsUsed = ref(restored ? Math.max(0, Math.floor(options.initialHintsUsed ?? 0)) : 0)
   const timer = useGameTimer(restored ? (options.initialElapsedSeconds ?? 0) : 0)
 
@@ -88,6 +81,27 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   /** Changes made by the stroke in progress. */
   let pending: CellChange[] = []
 
+  const isLocked = (row: number, col: number) => locked.value[row]?.[col] ?? false
+
+  /**
+   * After any board change: lock solved lines, mark their empty cells, and drop the locked
+   * cells from the history so undo and redo cannot change them.
+   */
+  function settle() {
+    locked.value = lockedCells(board.value, puzzle.solution)
+    locked.value.forEach((line, r) =>
+      line.forEach((isCellLocked, c) => {
+        if (isCellLocked && board.value[r]![c] === 'unknown') board.value[r]![c] = 'marked'
+      }),
+    )
+    const open = (steps: CellChange[][]) =>
+      steps
+        .map((step) => step.filter((change) => !isLocked(change.row, change.col)))
+        .filter((step) => step.length > 0)
+    undoStack.value = open(undoStack.value)
+    redoStack.value = open(redoStack.value)
+  }
+
   function setCell(row: number, col: number, state: CellState, hint = false) {
     board.value[row]![col] = state
     hinted.value[row]![col] = hint
@@ -95,7 +109,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Complete the game if the board is solved. Returns whether it just completed. */
   function checkCompletion(): boolean {
-    if (finished.value || !isSolved(board.value, puzzle.solution, solveOptions)) return false
+    if (finished.value || !isSolved(board.value, puzzle.solution)) return false
     completed.value = true
     timer.stop()
     stroke = null
@@ -106,7 +120,8 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
   /** Store a finished step and report it. */
   function commit(step: CellChange[], justCompleted: boolean) {
     if (step.length === 0) return
-    undoStack.value = [...undoStack.value, step]
+    const open = step.filter((change) => !isLocked(change.row, change.col))
+    if (open.length > 0) undoStack.value = [...undoStack.value, open]
     redoStack.value = []
     // A finishing step reports through onComplete instead.
     if (!justCompleted) options.onChange?.()
@@ -114,12 +129,13 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Change one cell with the active stroke, then check for completion. */
   function paint(row: number, col: number) {
-    if (!stroke || finished.value) return
+    if (!stroke || finished.value || isLocked(row, col)) return
     const before = board.value[row]![col]!
     const after = paintCell(before, stroke)
     if (after === before) return
     setCell(row, col, after)
     pending.push({ row, col, before, after })
+    settle()
     timer.start()
     if (checkCompletion()) finishStroke(true)
   }
@@ -133,7 +149,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
 
   /** Begin a drag on a cell; the cell itself changes immediately. */
   function startStroke(row: number, col: number, action: CellAction) {
-    if (finished.value || !inBounds(row, col)) return
+    if (finished.value || !inBounds(row, col) || isLocked(row, col)) return
     pending = []
     stroke = { ...createStroke(board.value[row]![col]!, action), ...beginPath(row, col) }
     cursor.value = { row, col }
@@ -173,8 +189,10 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     undoStack.value = undoStack.value.slice(0, -1)
     for (const change of [...step].reverse()) setCell(change.row, change.col, change.before)
     redoStack.value = [...redoStack.value, step]
+    settle()
     moveCursorTo(step[0]!)
-    options.onChange?.()
+    // Locked cells are not undone, so this can produce a solved board never seen before.
+    if (!checkCompletion()) options.onChange?.()
   }
 
   function redo() {
@@ -183,6 +201,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     redoStack.value = redoStack.value.slice(0, -1)
     for (const change of step) setCell(change.row, change.col, change.after, change.hint)
     undoStack.value = [...undoStack.value, step]
+    settle()
     moveCursorTo(step[0]!)
     if (!checkCompletion()) options.onChange?.()
   }
@@ -193,11 +212,12 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
    */
   function hint(): CursorPosition | null {
     if (stroke || finished.value) return null
-    const found = findHintCell(board.value, puzzle.solution, cursor.value, solveOptions)
+    const found = findHintCell(board.value, puzzle.solution, cursor.value)
     if (!found) return null
     const before = board.value[found.row]![found.col]!
     setCell(found.row, found.col, found.state, true)
     hintsUsed.value += 1
+    settle()
     moveCursorTo(found)
     timer.start()
     commit(
@@ -250,6 +270,7 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     undoStack.value = []
     redoStack.value = []
     completed.value = false
+    settle()
     timer.reset()
     options.onChange?.()
   }
@@ -266,9 +287,15 @@ export function useNonogram(puzzle: PuzzleDefinition, options: NonogramOptions =
     if (!finished.value) timer.start()
   }
 
+  // Lines already solved: restored ones, and lines with nothing to fill.
+  settle()
+
   return {
     puzzle,
     clues,
+    locked,
+    isLocked,
+    savedBoard: () => withoutLockedMarks(board.value, locked.value),
     board: readonly(board),
     hinted: readonly(hinted),
     mode: readonly(mode),
@@ -302,16 +329,12 @@ function emptyFlags(puzzle: PuzzleDefinition): boolean[][] {
   return Array.from({ length: puzzle.height }, () => Array<boolean>(puzzle.width).fill(false))
 }
 
-function usableInitialBoard(
-  puzzle: PuzzleDefinition,
-  board: Board | undefined,
-  solveOptions: SolveOptions,
-): Board | null {
+function usableInitialBoard(puzzle: PuzzleDefinition, board: Board | undefined): Board | null {
   if (
     !board ||
     board.length !== puzzle.height ||
     board.some((row) => row.length !== puzzle.width) ||
-    isSolved(board, puzzle.solution, solveOptions)
+    isSolved(board, puzzle.solution)
   ) {
     return null
   }

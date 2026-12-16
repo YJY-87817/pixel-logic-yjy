@@ -13,6 +13,7 @@ const props = defineProps<{
   disabled: boolean
   hinted: boolean
   knownEmpty?: boolean
+  locked?: boolean
 }>()
 
 const stateLabel: Record<CellState, string> = {
@@ -25,7 +26,8 @@ const label = computed(
   () =>
     `第 ${props.row + 1} 列第 ${props.col + 1} 欄：${stateLabel[props.state]}` +
     (props.knownEmpty ? '（確定空白）' : '') +
-    (props.hinted ? '（提示）' : ''),
+    (props.hinted ? '（提示）' : '') +
+    (props.locked ? '（已鎖定）' : ''),
 )
 </script>
 
@@ -36,13 +38,18 @@ const label = computed(
     class="cell"
     :class="[
       state,
-      { 'thick-right': thickRight, 'thick-bottom': thickBottom, 'known-empty': knownEmpty },
+      {
+        'thick-right': thickRight,
+        'thick-bottom': thickBottom,
+        'known-empty': knownEmpty,
+        locked,
+      },
     ]"
     :data-row="row"
     :data-col="col"
     :tabindex="isCursor ? 0 : -1"
     :aria-label="label"
-    :aria-disabled="disabled || undefined"
+    :aria-disabled="disabled || locked || undefined"
   >
     <span v-if="state === 'marked'" class="mark" aria-hidden="true">×</span>
     <span v-if="hinted" class="hint-dot" aria-hidden="true"></span>
@@ -65,7 +72,7 @@ const label = computed(
   -webkit-tap-highlight-color: transparent;
 }
 
-.cell:not(.filled):hover {
+.cell:not(.filled, .locked):hover {
   background: var(--cell-hover);
 }
 
@@ -100,6 +107,10 @@ const label = computed(
   border-radius: 50%;
   background: var(--muted);
   opacity: 0.7;
+}
+
+.locked .mark {
+  opacity: 0.45;
 }
 
 .mark {

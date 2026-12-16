@@ -131,14 +131,6 @@ describe('GameView', () => {
     expect(w.find('.timer').exists()).toBe(false)
   })
 
-  it('uses the mark-all rule when it is on', async () => {
-    useSettings().updateSettings({ requireMarkingEmptyCells: true })
-    const w = await mountGame('p01')
-    await solve(w, 'p01')
-    expect(w.find('#result-title').exists()).toBe(false)
-    expect(w.text()).toContain('需標記空白格')
-  })
-
   it('undoes and redoes with the toolbar and keyboard shortcuts', async () => {
     const w = await mountGame('p01')
     const undoBtn = () => w.get('button[aria-label="復原"]')

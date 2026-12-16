@@ -62,9 +62,9 @@ type Theme = 'light' | 'dark' | 'contrast'
 
 interface PuzzleSource { id; title; rows: string[] }      // '#' 填滿、'.' 空白
 interface PuzzleDefinition { id; title; width; height; solution: boolean[][] }
-interface GameSettings { theme; showTimer; requireMarkingEmptyCells; soundEnabled }
+interface GameSettings { theme; showTimer; soundEnabled }
 interface PuzzleRecord { completedAt: string; bestSeconds?: number }  // 用過提示則無最佳時間
-interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; requireMarkingEmptyCells?; updatedAt }
+interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; updatedAt }
 ```
 
 ## 5. 狀態管理原則

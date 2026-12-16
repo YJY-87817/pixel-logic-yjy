@@ -5,9 +5,7 @@ import { encodeShareCode, truncateTitle } from '@/algorithms/shareCode'
 import GameBoard from '@/components/GameBoard.vue'
 import { useNonogram } from '@/composables/useNonogram'
 import { useProgress } from '@/composables/useProgress'
-import { useSettings } from '@/composables/useSettings'
 import { parsePuzzleSource } from '@/data/puzzleLoader'
-import { getPuzzleById } from '@/data/puzzles'
 import router, { routes } from '@/router'
 import GameView from '@/views/GameView.vue'
 
@@ -35,42 +33,6 @@ describe('router scrolling', () => {
     const route = router.resolve('/levels') as unknown as Parameters<typeof behavior>[0]
     expect(behavior(route, route, null)).toEqual({ top: 0 })
     expect(behavior(route, route, { left: 0, top: 300 })).toEqual({ left: 0, top: 300 })
-  })
-})
-
-describe('win rule per game', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
-
-  it('keeps the rule a saved game started with when the setting changes', async () => {
-    const w = await mountAt(GameView, '/play/p01', { id: 'p01' })
-    await tap(w, 1, 0)
-    w.unmount()
-
-    useSettings().updateSettings({ requireMarkingEmptyCells: true })
-    const resumed = await mountAt(GameView, '/play/p01', { id: 'p01' })
-    expect(resumed.text()).not.toContain('需標記空白格')
-    for (const [r, row] of getPuzzleById('p01')!.solution.entries()) {
-      for (const [c, filled] of row.entries()) {
-        if (filled && !resumed.get(`[data-row="${r}"][data-col="${c}"]`).classes('filled')) {
-          await tap(resumed, r, c)
-        }
-      }
-    }
-    // Solved without marking empty cells: the old rule still applies.
-    expect(resumed.find('#result-title').exists()).toBe(true)
-  })
-
-  it('stores the mark-all rule with games that start with it', async () => {
-    useSettings().updateSettings({ requireMarkingEmptyCells: true })
-    const w = await mountAt(GameView, '/play/p01', { id: 'p01' })
-    expect(w.text()).toContain('需標記空白格')
-    await tap(w, 1, 0)
-    expect(useProgress().progress.value.p01?.requireMarkingEmptyCells).toBe(true)
-    useSettings().updateSettings({ requireMarkingEmptyCells: false })
-    w.unmount()
-    const resumed = await mountAt(GameView, '/play/p01', { id: 'p01' })
-    expect(resumed.text()).toContain('需標記空白格')
   })
 })
 

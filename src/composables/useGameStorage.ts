@@ -41,9 +41,6 @@ function parseSettings(raw: unknown): Partial<GameSettings> {
   }
   if (typeof raw.soundEnabled === 'boolean') settings.soundEnabled = raw.soundEnabled
   if (typeof raw.showTimer === 'boolean') settings.showTimer = raw.showTimer
-  if (typeof raw.requireMarkingEmptyCells === 'boolean') {
-    settings.requireMarkingEmptyCells = raw.requireMarkingEmptyCells
-  }
   return settings
 }
 
@@ -61,9 +58,7 @@ function parseProgress(raw: unknown): SavedProgress | null {
     !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
     !isSeconds(raw.elapsedSeconds) ||
     typeof raw.updatedAt !== 'string' ||
-    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed)) ||
-    (raw.requireMarkingEmptyCells !== undefined &&
-      typeof raw.requireMarkingEmptyCells !== 'boolean')
+    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed))
   ) {
     return null
   }
@@ -71,7 +66,6 @@ function parseProgress(raw: unknown): SavedProgress | null {
     cells: [...(raw.cells as string[])],
     elapsedSeconds: Math.floor(raw.elapsedSeconds),
     ...(raw.hintsUsed ? { hintsUsed: Math.floor(raw.hintsUsed as number) } : {}),
-    ...(raw.requireMarkingEmptyCells === true ? { requireMarkingEmptyCells: true } : {}),
     updatedAt: raw.updatedAt,
   }
 }
