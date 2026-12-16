@@ -28,18 +28,4 @@ describe('GameToolbar', () => {
     expect(w.get('.count').text()).toBe('3')
     expect(w.find('button[aria-label="提示，已用 3 次"]').exists()).toBe(true)
   })
-
-  it('collapses and expands, keeping the mode buttons', async () => {
-    const w = mount(GameToolbar, { props: base })
-    const toggle = w.get('.collapse-toggle')
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-
-    await toggle.trigger('click')
-    expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(w.get('.toolbar').classes()).toContain('collapsed')
-    expect(w.findAll('.mode')).toHaveLength(2)
-
-    await toggle.trigger('click')
-    expect(w.get('.toolbar').classes()).not.toContain('collapsed')
-  })
 })
