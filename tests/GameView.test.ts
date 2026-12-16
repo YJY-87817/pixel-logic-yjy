@@ -120,7 +120,7 @@ describe('GameView', () => {
 
   it('allows puzzles of every board size without unlocking earlier levels', async () => {
     const w = await mountGame('p03')
-    expect(w.get('h1').text()).toBe('關卡 2009')
+    expect(w.get('h1').text()).toBe('關卡 9')
     expect(w.find('[role="grid"]').exists()).toBe(true)
     expect(w.text()).not.toContain('尚未解鎖')
   })
