@@ -31,14 +31,9 @@ export interface Clues {
   columns: number[][]
 }
 
-export interface SolveOptions {
-  requireMarkingEmptyCells?: boolean
-}
-
 export interface GameSettings {
   theme: Theme
   showTimer: boolean
-  requireMarkingEmptyCells: boolean
   /** Synthesized sound effects; off by default. */
   soundEnabled: boolean
 }
@@ -57,8 +52,6 @@ export interface SavedProgress {
   elapsedSeconds: number
   /** Hints used so far in this game. */
   hintsUsed?: number
-  /** Win rule this game started with; a settings change only affects new games. */
-  requireMarkingEmptyCells?: boolean
   /** ISO 8601 time of the last save. */
   updatedAt: string
 }

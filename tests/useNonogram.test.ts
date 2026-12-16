@@ -96,22 +96,14 @@ describe('useNonogram', () => {
     expect(game.board.value[0]![0]).toBe('filled')
   })
 
-  it('honours requireMarkingEmptyCells', () => {
-    const game = useNonogram(puzzle, { requireMarkingEmptyCells: true })
-    game.applyAction(0, 0, 'fill')
-    game.applyAction(1, 1, 'fill')
-    expect(game.completed.value).toBe(false)
-    game.applyAction(0, 1, 'mark')
-    game.applyAction(1, 0, 'mark')
-    expect(game.completed.value).toBe(true)
-  })
-
   describe('drag strokes', () => {
     const wide = parsePuzzleSource({
       id: 'w',
       title: 'W',
-      rows: ['#####', '.....', '.....'],
+      rows: ['#####', '#...#', '#####'],
     })
+    // Its empty rows are locked from the start, so filling row 0 solves it.
+    const single = parsePuzzleSource({ id: 's', title: 'S', rows: ['#####', '.....', '.....'] })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
       game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
 
@@ -159,17 +151,17 @@ describe('useNonogram', () => {
       game.startStroke(1, 1, 'fill')
       game.continueStroke(1, 3)
       game.endStroke()
-      expect(row(game, 1)).toBe('#...#')
+      expect(row(game, 1)).toBe('#xxx#') // now solved, so the gaps are marked
     })
 
     it('completes during a stroke and ignores the rest of it', () => {
-      const game = useNonogram(wide)
+      const game = useNonogram(single)
       game.startStroke(0, 0, 'fill')
       game.continueStroke(0, 4)
       expect(game.completed.value).toBe(true)
       game.continueStroke(1, 4)
       game.endStroke()
-      expect(row(game, 1)).toBe('.....')
+      expect(row(game, 1)).toBe('xxxxx')
     })
 
     it('ignores moves without an active stroke', () => {
@@ -228,7 +220,7 @@ describe('useNonogram', () => {
       const game = useNonogram(puzzle, { onChange, onComplete })
       game.applyAction(0, 0, 'fill')
       expect(onChange).toHaveBeenCalledTimes(1)
-      game.startStroke(0, 1, 'mark')
+      game.startStroke(1, 1, 'mark')
       game.endStroke()
       expect(onChange).toHaveBeenCalledTimes(2)
       // A stroke that changes nothing does not report a change.
@@ -253,8 +245,10 @@ describe('useNonogram', () => {
     const wide = parsePuzzleSource({
       id: 'w',
       title: 'W',
-      rows: ['#####', '.....', '.....'],
+      rows: ['#####', '#...#', '#####'],
     })
+    // Its empty rows are locked from the start, so filling row 0 solves it.
+    const single = parsePuzzleSource({ id: 's', title: 'S', rows: ['#####', '.....', '.....'] })
     const row = (game: ReturnType<typeof useNonogram>, r: number) =>
       game.board.value[r]!.map((c) => (c === 'filled' ? '#' : c === 'marked' ? 'x' : '.')).join('')
 
@@ -302,15 +296,10 @@ describe('useNonogram', () => {
     })
 
     it('is disabled during a drag and after completion', () => {
-      const game = useNonogram(wide)
-      game.applyAction(1, 0, 'fill')
-      game.startStroke(2, 0, 'fill')
-      game.undo()
-      expect(row(game, 1)).toBe('#....')
-      game.endStroke()
-      game.undo()
-      game.undo()
+      const game = useNonogram(single)
       game.startStroke(0, 0, 'fill')
+      game.undo()
+      expect(row(game, 0)).toBe('#....')
       game.continueStroke(0, 4)
       game.endStroke()
       expect(game.completed.value).toBe(true)
@@ -344,7 +333,7 @@ describe('useNonogram', () => {
     })
 
     it('can be undone but keeps the count', () => {
-      const game = useNonogram(puzzle)
+      const game = useNonogram(parsePuzzleSource({ id: 'h', title: 'H', rows: ['##', '#.', '.#'] }))
       game.hint()
       game.undo()
       expect(game.board.value[0]![0]).toBe('unknown')
@@ -355,7 +344,7 @@ describe('useNonogram', () => {
     })
 
     it('clears the hint marker when the cell changes', () => {
-      const game = useNonogram(puzzle)
+      const game = useNonogram(parsePuzzleSource({ id: 'h', title: 'H', rows: ['##', '#.', '.#'] }))
       game.hint()
       game.applyAction(0, 0, 'mark')
       expect(game.hinted.value[0]![0]).toBe(false)

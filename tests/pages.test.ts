@@ -115,15 +115,13 @@ describe('LevelSelectView', () => {
 describe('SettingsView', () => {
   it('changes settings', async () => {
     const w = await mountPage(SettingsView, '/settings')
-    const [markAll, timer, sound] = w.findAll('input[type="checkbox"]')
-    await markAll!.setValue(true)
+    const [timer, sound] = w.findAll('input[type="checkbox"]')
     await timer!.setValue(false)
     await sound!.setValue(true)
     await w.get('input[value="contrast"]').setValue(true)
     expect(useSettings().settings.value).toEqual({
       theme: 'contrast',
       showTimer: false,
-      requireMarkingEmptyCells: true,
       soundEnabled: true,
     })
   })

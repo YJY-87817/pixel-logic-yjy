@@ -23,12 +23,6 @@ describe('correctStateFor', () => {
     expect(correctStateFor('unknown', false)).toBeNull()
     expect(correctStateFor('marked', false)).toBeNull()
   })
-
-  it('requires marks on empty cells when the option is on', () => {
-    const options = { requireMarkingEmptyCells: true }
-    expect(correctStateFor('unknown', false, options)).toBe('marked')
-    expect(correctStateFor('marked', false, options)).toBeNull()
-  })
 })
 
 describe('findHintCell', () => {
@@ -58,19 +52,6 @@ describe('findHintCell', () => {
 
   it('returns null when nothing is wrong', () => {
     expect(findHintCell(board('#x#', '.#.', '###'), solution, { row: 0, col: 0 })).toBeNull()
-  })
-
-  it('finds unmarked empty cells with the mark-all rule', () => {
-    expect(
-      findHintCell(
-        board('#x#', '.#.', '###'),
-        solution,
-        { row: 0, col: 0 },
-        {
-          requireMarkingEmptyCells: true,
-        },
-      ),
-    ).toEqual({ row: 1, col: 0, state: 'marked' })
   })
 })
 

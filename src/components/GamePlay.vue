@@ -68,13 +68,7 @@ function toggleMode() {
 }
 
 const saved = props.autosave ? progress.loadProgress(props.puzzle) : null
-// The win rule is fixed for a game: a saved game keeps the rule it started with, and a
-// settings change only affects new games.
-const requireMarkingEmptyCells = saved
-  ? saved.requireMarkingEmptyCells
-  : settings.value.requireMarkingEmptyCells
 const game = useNonogram(props.puzzle, {
-  requireMarkingEmptyCells,
   initialBoard: saved?.board,
   initialElapsedSeconds: saved?.elapsedSeconds,
   initialHintsUsed: saved?.hintsUsed,
@@ -89,10 +83,10 @@ function save() {
   if (!props.autosave || game.finished.value) return
   progress.saveProgress(
     props.puzzle.id,
-    game.board.value,
+    game.savedBoard(),
     game.elapsedSeconds.value,
     game.hintsUsed.value,
-    { requireMarkingEmptyCells, replacePrefix: props.replaceSavesWithPrefix },
+    { replacePrefix: props.replaceSavesWithPrefix },
   )
 }
 
@@ -148,13 +142,13 @@ onBeforeUnmount(() => {
 
 /** Inputs with a sound: the domain actions stay the same for every input. */
 function startStroke(row: number, col: number, action: CellAction) {
-  if (game.finished.value) return
+  if (game.finished.value || game.isLocked(row, col)) return
   sound.play(action === 'fill' ? 'fill' : 'mark')
   game.startStroke(row, col, action)
 }
 
 function applyAction(row: number, col: number, action: CellAction) {
-  if (game.finished.value) return
+  if (game.finished.value || game.isLocked(row, col)) return
   sound.play(action === 'fill' ? 'fill' : 'mark')
   game.applyAction(row, col, action)
 }
@@ -189,15 +183,13 @@ const heading = computed(() =>
     </header>
 
     <main class="game-main">
-      <p class="meta">
-        {{ meta }}
-        <template v-if="requireMarkingEmptyCells"> · 需標記空白格</template>
-      </p>
+      <p class="meta">{{ meta }}</p>
 
       <div class="board-card">
         <GameBoard
           :board="game.board.value"
           :hinted="game.hinted.value"
+          :locked="game.locked.value"
           :clues="game.clues"
           :cursor="game.cursor.value"
           :mode="game.mode.value"
@@ -250,7 +242,8 @@ const heading = computed(() =>
 
       <p class="hint">
         滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「■ 填滿／×
-        標記」按鈕切換，可拖曳；棋盤太大時用「✥ 移動」按鈕捲動。<br />
+        標記」按鈕切換，可拖曳；棋盤太大時用「✥
+        移動」按鈕捲動。整列或整欄填對後會鎖定，空白格自動標記。<br />
         鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
         重做。{{ autosave ? '進度會自動保存。' : '離開頁面不會保存進度。' }}
         <template v-if="solve && !game.finished.value">

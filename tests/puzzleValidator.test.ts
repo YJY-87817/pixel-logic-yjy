@@ -29,12 +29,6 @@ describe('isSolved', () => {
     expect(isSolved(board('x.', '.#'), solution)).toBe(false)
   })
 
-  it('requires empty cells to be marked when the option is on', () => {
-    const options = { requireMarkingEmptyCells: true }
-    expect(isSolved(board('#.', 'x#'), solution, options)).toBe(false)
-    expect(isSolved(board('#x', 'x#'), solution, options)).toBe(true)
-  })
-
   it('throws when board and solution sizes differ', () => {
     expect(() => isSolved(board('#.'), solution)).toThrow()
     expect(() => isSolved(board('#..', '.#.'), solution)).toThrow()

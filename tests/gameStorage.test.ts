@@ -14,7 +14,7 @@ describe('parseData', () => {
   it('accepts well-formed data and ignores removed mode data', () => {
     const data = {
       schemaVersion: 1,
-      settings: { theme: 'dark', showTimer: false, requireMarkingEmptyCells: true },
+      settings: { theme: 'dark', showTimer: false },
       records: { p01: record },
       progress: { p02: progress },
       lastPlayedId: 'p02',
@@ -82,7 +82,7 @@ describe('parseData', () => {
   it('drops only the invalid entries', () => {
     const { data } = parseData({
       schemaVersion: 1,
-      settings: { theme: 'pink', showTimer: 'yes', requireMarkingEmptyCells: false },
+      settings: { theme: 'pink', showTimer: 'yes', soundEnabled: false },
       records: { good: record, bad: { bestSeconds: -1, completedAt: 'x' }, worse: 3 },
       progress: {
         good: progress,
@@ -91,7 +91,7 @@ describe('parseData', () => {
       },
       lastPlayedId: 5,
     })
-    expect(data.settings).toEqual({ requireMarkingEmptyCells: false })
+    expect(data.settings).toEqual({ soundEnabled: false })
     expect(Object.keys(data.records)).toEqual(['good'])
     expect(Object.keys(data.progress)).toEqual(['good'])
     expect(data.lastPlayedId).toBeNull()

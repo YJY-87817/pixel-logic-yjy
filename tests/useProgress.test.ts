@@ -125,9 +125,9 @@ describe('useSettings', () => {
   it('applies defaults and saves only changed values', () => {
     const { settings, updateSettings } = useSettings()
     expect(settings.value.showTimer).toBe(true)
-    expect(settings.value.requireMarkingEmptyCells).toBe(false)
-    updateSettings({ requireMarkingEmptyCells: true })
-    expect(settings.value.requireMarkingEmptyCells).toBe(true)
-    expect(readStorage(localStorage).data.settings).toEqual({ requireMarkingEmptyCells: true })
+    expect(settings.value.soundEnabled).toBe(false)
+    updateSettings({ soundEnabled: true })
+    expect(settings.value.soundEnabled).toBe(true)
+    expect(readStorage(localStorage).data.settings).toEqual({ soundEnabled: true })
   })
 })

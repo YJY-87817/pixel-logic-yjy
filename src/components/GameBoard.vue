@@ -12,6 +12,8 @@ const props = withDefaults(
     board: readonly (readonly CellState[])[]
     /** Cells revealed by a hint; defaults to none. */
     hinted?: readonly (readonly boolean[])[]
+    /** Cells of solved lines, which can no longer change. */
+    locked?: readonly (readonly boolean[])[]
     /** Play the completion animation. */
     celebrate?: boolean
     /** Cells known to be empty (solution steps); shown with a small dot. */
@@ -237,6 +239,7 @@ async function focusCursor() {
             :thick-bottom="(r + 1) % 5 === 0 && r !== height - 1"
             :disabled="disabled"
             :hinted="hinted?.[r]?.[c] ?? false"
+            :locked="locked?.[r]?.[c] ?? false"
             :style="{ '--i': r + c }"
             :known-empty="knownEmpty?.[r]?.[c] ?? false"
           />

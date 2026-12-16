@@ -9,8 +9,6 @@ export interface RestoredGame {
   board: Board
   elapsedSeconds: number
   hintsUsed: number
-  /** Win rule the saved game started with. */
-  requireMarkingEmptyCells: boolean
 }
 
 export interface CompletionResult {
@@ -54,7 +52,6 @@ export function useProgress() {
       board,
       elapsedSeconds: saved.elapsedSeconds,
       hintsUsed: saved.hintsUsed ?? 0,
-      requireMarkingEmptyCells: saved.requireMarkingEmptyCells ?? false,
     }
   }
 
@@ -68,9 +65,9 @@ export function useProgress() {
     board: readonly (readonly CellState[])[],
     elapsedSeconds: number,
     hintsUsed = 0,
-    options: { replacePrefix?: string; requireMarkingEmptyCells?: boolean } = {},
+    options: { replacePrefix?: string } = {},
   ) {
-    const { replacePrefix, requireMarkingEmptyCells } = options
+    const { replacePrefix } = options
     if (replacePrefix) {
       for (const id of Object.keys(state.progress)) {
         if (id !== puzzleId && id.startsWith(replacePrefix)) delete state.progress[id]
@@ -84,7 +81,6 @@ export function useProgress() {
         cells: encodeBoard(board),
         elapsedSeconds: Math.floor(elapsedSeconds),
         ...(hintsUsed > 0 ? { hintsUsed } : {}),
-        ...(requireMarkingEmptyCells ? { requireMarkingEmptyCells: true } : {}),
         updatedAt: new Date().toISOString(),
       }
       if (puzzles.some((p) => p.id === puzzleId)) state.lastPlayedId = puzzleId
