@@ -126,10 +126,7 @@ describe('M key in move mode', () => {
     const w = await mountAt(GameView, '/play/p01', { id: 'p01' })
     w.findComponent(GameBoard).vm.$emit('oversized', true)
     await w.vm.$nextTick()
-    await w
-      .findAll('button')
-      .find((b) => b.text().includes('移動'))!
-      .trigger('click')
+    await w.get('button[aria-label="移動"]').trigger('click')
     expect(w.get('.cells').classes()).toContain('panning')
     await w.get('[data-row="0"][data-col="0"]').trigger('keydown', { key: 'm' })
     expect(w.get('.cells').classes()).not.toContain('panning')
