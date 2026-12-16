@@ -208,6 +208,8 @@ const collapsed = ref(false)
     grid-row: 1;
     grid-column: 3;
     min-height: 2.8rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
     color: var(--muted);
   }
 
@@ -223,8 +225,12 @@ const collapsed = ref(false)
     grid-auto-flow: column;
   }
 
+  /* Three modes plus the toggle must fit a 320px screen without overlapping. */
   .mode {
+    min-width: 0;
     min-height: 2.8rem;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
   }
 
   .history-group,
