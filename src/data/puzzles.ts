@@ -1,3 +1,4 @@
+import { shallowReactive } from 'vue'
 import type { PuzzleDefinition, PuzzleSource } from '@/types/game'
 import { loadPuzzles } from './puzzleLoader'
 
@@ -576,10 +577,11 @@ const bySize = (a: PuzzleDefinition, b: PuzzleDefinition) =>
 
 /**
  * All levels, ordered by board area, then height and width. Original IDs remain unchanged.
- * Starts with the hand-made puzzles only; `loadEtcherPuzzles()` adds the imported library
+ * Shallow-reactive, so computed values (completion totals, achievements) update when the
+ * library is added; the puzzles themselves are not wrapped. Starts with the hand-made puzzles only; `loadEtcherPuzzles()` adds the imported library
  * in place, so the large data file is a separate chunk that is not part of the entry bundle.
  */
-export const puzzles: PuzzleDefinition[] = loadPuzzles(PUZZLE_SOURCES).sort(bySize)
+export const puzzles: PuzzleDefinition[] = shallowReactive(loadPuzzles(PUZZLE_SOURCES).sort(bySize))
 
 /** The imported Etcher puzzles as authored (`#`/`.` rows), loaded on demand. */
 export async function loadEtcherSources(): Promise<readonly PuzzleSource[]> {

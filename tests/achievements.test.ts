@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { evaluateAchievements } from '@/algorithms/achievements'
 import AchievementToasts from '@/components/AchievementToasts.vue'
@@ -84,5 +84,22 @@ describe('achievement UI', () => {
     expect(w.text()).toContain('已解鎖 1 / 8')
     expect(w.findAll('.card.unlocked')).toHaveLength(1)
     expect(w.findAll('progress').length).toBeGreaterThan(0)
+  })
+})
+
+describe('library loading', () => {
+  it('updates computed values when the library is added after first use', async () => {
+    vi.resetModules()
+    const { computed } = await import('vue')
+    const fresh = await import('@/data/puzzles')
+    const { evaluateAchievements: evaluate } = await import('@/algorithms/achievements')
+    const target = computed(
+      () => evaluate(emptyData(), fresh.puzzles).find((a) => a.id === 'size-5-collector')!.target,
+    )
+    const total = computed(() => fresh.puzzles.length)
+    expect(total.value).toBeLessThan(100)
+    await fresh.loadEtcherPuzzles()
+    expect(total.value).toBe(9033)
+    expect(target.value).toBe(50)
   })
 })

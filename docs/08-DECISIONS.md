@@ -236,7 +236,7 @@ Phase 4：
 
 ### D-016：題庫延遲載入、成就目標與舊資料清理
 
-- 決策：9,000 題 Etcher 題庫改為獨立 chunk，由路由守衛 `loadEtcherPuzzles()` 在進入頁面前載入（設定頁除外）；載入失敗時內建 33 題仍可遊玩，下次導覽會重試。主 bundle 由約 3.2 MB 降至約 173 kB；Service Worker 仍預先快取全部檔案，離線可用。
+- 決策：9,000 題 Etcher 題庫改為獨立 chunk，由路由守衛 `loadEtcherPuzzles()` 在進入任何頁面前載入；`puzzles` 為 shallowReactive，載入後完成數與成就會自動重算；載入失敗時內建 33 題仍可遊玩，下次導覽會重試。主 bundle 由約 3.2 MB 降至約 173 kB；Service Worker 仍預先快取全部檔案，離線可用。
 - 成就目標改為固定數量，避免隨題庫變大而無法達成：`size-5-collector`、`size-10-collector` 各 50 題，`clear-500` 累計 500 題；`size-25-no-hint`、`big-board` 等維持不變。舊的 `easy-all`、`normal-all`、`all-clear`、`hard-no-hint` 與已移除玩法的成就紀錄於讀取時丟棄；成就由存檔重新計算，符合條件者會重新解鎖。
 - 讀取存檔時，`random-`、`daily-`、`endless-`、`timed-` 開頭的未完成進度一併丟棄。
 - 分享題只保留最近一筆未完成進度（`shared-` 前綴），避免 LocalStorage 無限成長。

@@ -32,10 +32,9 @@ const router = createRouter({
   scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
 })
 
-// The imported puzzle library is a separate chunk. Pages that list or look up levels wait for
-// it; if it cannot be fetched, the built-in puzzles stay playable and the next visit retries.
-router.beforeEach(async (to) => {
-  if (to.name === 'settings') return
+// The imported puzzle library is a separate chunk. Every page waits for it, because totals and
+// achievements count it; if it cannot be fetched, the built-in puzzles stay playable and the next visit retries.
+router.beforeEach(async () => {
   try {
     await loadEtcherPuzzles()
   } catch (error) {
