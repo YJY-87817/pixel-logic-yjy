@@ -33,6 +33,8 @@ const props = withDefaults(
     next?: { to: RouteLocationRaw; text: string }
     /** Keep unfinished games in storage. */
     autosave?: boolean
+    /** Keep only one saved game whose id starts with this prefix (shared puzzles). */
+    replaceSavesWithPrefix?: string
     /** Offer "play again" on the result. */
     allowRestart?: boolean
     /** Solution steps page for this puzzle; asks before spoiling an unfinished game. */
@@ -90,7 +92,7 @@ function save() {
     game.board.value,
     game.elapsedSeconds.value,
     game.hintsUsed.value,
-    { requireMarkingEmptyCells },
+    { requireMarkingEmptyCells, replacePrefix: props.replaceSavesWithPrefix },
   )
 }
 

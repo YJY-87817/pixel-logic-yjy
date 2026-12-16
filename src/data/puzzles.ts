@@ -1,6 +1,6 @@
+import { shallowReactive } from 'vue'
 import type { PuzzleDefinition, PuzzleSource } from '@/types/game'
 import { loadPuzzles } from './puzzleLoader'
-import etcherData from './etcherPuzzles.json'
 
 /**
  * Built-in puzzles, in play order (by size). `#` = filled, `.` = empty.
@@ -572,15 +572,38 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   },
 ]
 
-export const ETCHER_PUZZLE_SOURCES: readonly PuzzleSource[] = etcherData as PuzzleSource[]
+const bySize = (a: PuzzleDefinition, b: PuzzleDefinition) =>
+  a.width * a.height - b.width * b.height || a.height - b.height || a.width - b.width
 
-/** All levels are ordered by board area, then height and width. Original IDs remain unchanged. */
-export const puzzles: readonly PuzzleDefinition[] = loadPuzzles([
-  ...PUZZLE_SOURCES,
-  ...ETCHER_PUZZLE_SOURCES,
-]).sort(
-  (a, b) => a.width * a.height - b.width * b.height || a.height - b.height || a.width - b.width,
-)
+/**
+ * All levels, ordered by board area, then height and width. Original IDs remain unchanged.
+ * Shallow-reactive, so computed values (completion totals, achievements) update when the
+ * library is added; the puzzles themselves are not wrapped. Starts with the hand-made puzzles only; `loadEtcherPuzzles()` adds the imported library
+ * in place, so the large data file is a separate chunk that is not part of the entry bundle.
+ */
+export const puzzles: PuzzleDefinition[] = shallowReactive(loadPuzzles(PUZZLE_SOURCES).sort(bySize))
+
+/** The imported Etcher puzzles as authored (`#`/`.` rows), loaded on demand. */
+export async function loadEtcherSources(): Promise<readonly PuzzleSource[]> {
+  const module = await import('./etcherPuzzles.json')
+  return module.default as PuzzleSource[]
+}
+
+let etcherLoading: Promise<void> | null = null
+
+/** Add the imported library to `puzzles` once. A failed load can be retried. */
+export function loadEtcherPuzzles(): Promise<void> {
+  etcherLoading ??= loadEtcherSources()
+    .then((sources) => {
+      puzzles.push(...loadPuzzles(sources))
+      puzzles.sort(bySize)
+    })
+    .catch((error: unknown) => {
+      etcherLoading = null
+      throw error
+    })
+  return etcherLoading
+}
 
 export function getPuzzleById(id: string): PuzzleDefinition | undefined {
   return puzzles.find((p) => p.id === id)

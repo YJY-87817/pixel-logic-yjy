@@ -1,4 +1,14 @@
 export const SHARE_VERSION = 1
+
+/** A 32-bit FNV-1a hash of a share code; used as a stable id for saving a shared puzzle. */
+export function hashShareCode(code: string): number {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < code.length; i++) {
+    hash ^= code.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return hash >>> 0
+}
 export const MAX_SHARE_SIZE = 30
 export const MAX_TITLE_LENGTH = 30
 

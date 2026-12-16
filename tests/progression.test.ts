@@ -9,9 +9,9 @@ const saved = { cells: ['.'], elapsedSeconds: 3, updatedAt: '2026-01-01T00:00:00
 
 describe('getPuzzleStatus', () => {
   it('makes every puzzle available from the start', () => {
-    expect(getPuzzleStatus(puzzles[0]!, puzzles, {}, {})).toBe('new')
-    expect(getPuzzleStatus(puzzles[2]!, puzzles, {}, { p3: saved })).toBe('inProgress')
-    expect(getPuzzleStatus(puzzles[2]!, puzzles, { p3: done }, { p3: saved })).toBe('completed')
+    expect(getPuzzleStatus(puzzles[0]!, {}, {})).toBe('new')
+    expect(getPuzzleStatus(puzzles[2]!, {}, { p3: saved })).toBe('inProgress')
+    expect(getPuzzleStatus(puzzles[2]!, { p3: done }, { p3: saved })).toBe('completed')
   })
 })
 
