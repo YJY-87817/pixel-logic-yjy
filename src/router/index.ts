@@ -1,4 +1,3 @@
-import { loadEtcherPuzzles } from '@/data/puzzles'
 import { createRouter, createWebHistory } from 'vue-router'
 import AchievementsView from '@/views/AchievementsView.vue'
 import CustomPlayView from '@/views/CustomPlayView.vue'
@@ -30,16 +29,6 @@ const router = createRouter({
   routes,
   // New pages start at the top; back/forward returns to where the player was.
   scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
-})
-
-// The imported puzzle library is a separate chunk. Every page waits for it, because totals and
-// achievements count it; if it cannot be fetched, the built-in puzzles stay playable and the next visit retries.
-router.beforeEach(async () => {
-  try {
-    await loadEtcherPuzzles()
-  } catch (error) {
-    console.error('Could not load the puzzle library', error)
-  }
 })
 
 export default router

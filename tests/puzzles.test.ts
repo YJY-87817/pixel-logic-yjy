@@ -3,13 +3,7 @@ import { generateClues } from '@/algorithms/clueGenerator'
 import { solvePuzzle } from '@/algorithms/puzzleSolver'
 import { isSolved } from '@/algorithms/puzzleValidator'
 import { loadPuzzles, parsePuzzleSource } from '@/data/puzzleLoader'
-import {
-  getPuzzleById,
-  loadEtcherPuzzles,
-  loadEtcherSources,
-  PUZZLE_SOURCES,
-  puzzles,
-} from '@/data/puzzles'
+import { getPuzzleById, PUZZLE_SOURCES, puzzles } from '@/data/puzzles'
 import type { CellState, PuzzleSource } from '@/types/game'
 
 describe('parsePuzzleSource', () => {
@@ -49,7 +43,7 @@ describe('loadPuzzles', () => {
 
 describe('built-in puzzles', () => {
   it('has at least 5 puzzles covering 5x5, 10x10 and 15x15', () => {
-    expect(puzzles.length).toBe(9033)
+    expect(puzzles.length).toBe(38)
     const sizes = new Set(puzzles.map((p) => `${p.width}x${p.height}`))
     for (const size of ['5x5', '10x10', '15x15']) expect(sizes).toContain(size)
   })
@@ -73,27 +67,7 @@ describe('built-in puzzles', () => {
     }
   })
 
-  it('imports the Etcher dataset by board size without difficulty metadata', async () => {
-    const ETCHER_PUZZLE_SOURCES = await loadEtcherSources()
-    expect(ETCHER_PUZZLE_SOURCES).toHaveLength(9000)
-    const counts = new Map<number, number>()
-    for (const puzzle of ETCHER_PUZZLE_SOURCES) {
-      counts.set(puzzle.rows.length, (counts.get(puzzle.rows.length) ?? 0) + 1)
-      expect('difficulty' in puzzle).toBe(false)
-    }
-    expect([...counts.entries()].sort((a, b) => a[0] - b[0])).toEqual([
-      [5, 2000],
-      [10, 2000],
-      [15, 2000],
-      [20, 2000],
-      [25, 1000],
-    ])
-  })
-
-  it('loads the imported library once and keeps levels ordered by board size', async () => {
-    const count = puzzles.length
-    await loadEtcherPuzzles()
-    expect(puzzles).toHaveLength(count)
+  it('keeps levels ordered by board size', () => {
     const areas = puzzles.map((p) => p.width * p.height)
     expect(areas).toEqual([...areas].sort((a, b) => a - b))
   })

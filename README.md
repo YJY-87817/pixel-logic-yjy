@@ -8,7 +8,7 @@
 
 依照每列（左側）與每欄（上方）的數字提示，填滿對應長度的連續格子，完成隱藏圖案。關卡名稱會在完成後揭曉。
 
-- 內建 9,033 關（5×5 至 25×25），依棋盤尺寸分組；所有關卡一開始皆可遊玩。
+- 內建 38 關（5×5 至 25×25），依棋盤尺寸分組；所有關卡一開始皆可遊玩。
 - 進度會自動保存在瀏覽器中，可從首頁「繼續遊戲」接著玩；完成後記錄最佳時間。
 - 列或欄的填法與提示相符時，提示數字會變淡。使用提示仍算完成，但不計入最佳時間。
 - 「關卡編輯器」可畫出自己的關卡（5～25），即時檢查是否唯一解、試玩，並產生分享連結（題目編碼在網址中，不需要伺服器；非唯一解無法分享）。
@@ -86,10 +86,6 @@ tests/            Vitest 測試
 
 首次使用需在 GitHub repository 的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
 部署網址：`https://<帳號>.github.io/pixel-logic-yjy/`
-
-## 題庫來源與授權
-
-外部題目採用 [Etcher Nonograms Dataset](https://github.com/1sinox1/nonogram-dataset)，作者 1sinox1，授權為 [Creative Commons Attribution 4.0 International（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/)。本專案匯入其中 5×5 至 25×25 的 9,000 題，將原始 Hex 解答轉換為棋盤字串，並重新編排題目 ID 與標題；未匯入原始難度欄位。來源作者已提供唯一解與邏輯可解性的多重驗證。本專案以自己的結構驗證器檢查匯入資料，並以測試抽查各尺寸題目。
 
 ## 新增關卡
 

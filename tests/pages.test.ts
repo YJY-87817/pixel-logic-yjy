@@ -80,6 +80,7 @@ describe('LevelSelectView progress', () => {
 
 describe('LevelSelectView', () => {
   it('groups levels by board size and keeps every level available', async () => {
+    const count = (n: number) => puzzles.filter((p) => p.width === n && p.height === n).length
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual([
       '5x5',
@@ -89,13 +90,11 @@ describe('LevelSelectView', () => {
       '25x25',
     ])
     expect(w.get('h2').text()).toBe('5×5')
-    expect(w.findAll('a.level-card')).toHaveLength(50)
+    expect(w.findAll('a.level-card')).toHaveLength(count(5))
     expect(w.findAll('.level-card.locked')).toHaveLength(0)
     await w.get('[data-size="10x10"]').trigger('click')
     expect(w.get('h2').text()).toBe('10×10')
-    expect(w.findAll('a.level-card')).toHaveLength(50)
-    await w.get('button.page-button:last-child').trigger('click')
-    expect(w.text()).toContain('第 2 / 41 頁')
+    expect(w.findAll('a.level-card')).toHaveLength(count(10))
   })
 
   it('reveals title, thumbnail and best time only for completed puzzles', async () => {

@@ -116,26 +116,6 @@ const themes: { value: Theme; label: string }[] = [
         </div>
         <p v-if="cleared" class="done" role="status">已清除所有進度。</p>
       </section>
-
-      <section class="panel" aria-labelledby="credits">
-        <h2 id="credits">題庫來源</h2>
-        <p class="hint">
-          部分關卡來自
-          <a
-            href="https://github.com/1sinox1/nonogram-dataset"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Etcher Nonograms Dataset</a
-          >（作者 1sinox1），採用
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >CC BY 4.0</a
-          >
-          授權。本專案已將答案轉換為棋盤字串，並重新編排題目 ID 與標題，未移除或改動圖案。
-        </p>
-      </section>
     </main>
   </div>
 </template>
