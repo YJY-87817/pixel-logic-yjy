@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import type { InputMode } from '@/types/game'
 
 defineProps<{
@@ -18,13 +17,10 @@ defineEmits<{
   hint: []
   reset: []
 }>()
-
-/** Narrow screens only: hide everything but the mode buttons, to give the board more room. */
-const collapsed = ref(false)
 </script>
 
 <template>
-  <div class="toolbar" :class="{ collapsed }" role="group" aria-label="遊戲操作">
+  <div class="toolbar" role="group" aria-label="遊戲操作">
     <div class="toolbar-group mode-group" role="group" aria-label="操作模式">
       <span class="group-label">作答模式</span>
       <div class="modes">
@@ -64,17 +60,6 @@ const collapsed = ref(false)
         </button>
       </div>
     </div>
-
-    <button
-      type="button"
-      class="btn collapse-toggle"
-      :aria-label="collapsed ? '展開' : '收合'"
-      :title="collapsed ? '展開' : '收合'"
-      :aria-expanded="!collapsed"
-      @click="collapsed = !collapsed"
-    >
-      <span aria-hidden="true">{{ collapsed ? '▴' : '▾' }}</span>
-    </button>
 
     <div class="toolbar-group history-group" role="group" aria-label="步驟控制">
       <span class="group-label">步驟</span>
@@ -199,21 +184,15 @@ const collapsed = ref(false)
   color: var(--muted);
 }
 
-.collapse-toggle {
-  display: none;
-}
-
 @media (max-width: 640px) {
+  /* Every button on one row, so the sticky bar stays short and needs no collapsing. */
   .toolbar {
     position: sticky;
     bottom: max(0.4rem, env(safe-area-inset-bottom));
     z-index: 4;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    justify-content: stretch;
-    gap: 0.35rem;
-    padding: 0.4rem;
-    border-radius: 1rem;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    padding: 0.35rem;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     box-shadow: var(--shadow-floating);
     backdrop-filter: blur(14px);
@@ -223,56 +202,29 @@ const collapsed = ref(false)
     display: none;
   }
 
-  .mode-group {
-    grid-column: 1 / 3;
-  }
-
-  .collapse-toggle {
-    display: inline-flex;
-    grid-row: 1;
-    grid-column: 3;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
-    padding-inline: 0.5rem;
-    color: var(--muted);
-  }
-
-  .toolbar.collapsed .history-group,
-  .toolbar.collapsed .utility-group {
-    display: none;
-  }
-
-  /* One row for 填滿／標記（／移動）, so the sticky bar stays short on large boards. */
-  .modes {
-    display: grid;
-    grid-auto-columns: minmax(0, 3rem);
-    grid-auto-flow: column;
-  }
-
-  /* Three modes plus the toggle must fit a 320px screen without overlapping. */
-  .mode {
-    min-width: 0;
-    min-height: 2.25rem;
-    padding-inline: 0.25rem;
-    white-space: nowrap;
-  }
-
-  .history-group,
-  .utility-group {
-    min-width: 0;
-  }
-
-  .utility-group {
-    grid-column: 2 / -1;
-  }
-
+  .toolbar-group,
+  .modes,
   .history,
   .utilities {
     display: flex;
+    flex: none;
+    flex-direction: row;
+    gap: 0.2rem;
   }
 
-  .utilities {
-    justify-content: flex-end;
+  /* Up to seven buttons must fit a 320px screen without overlapping. */
+  .toolbar .btn {
+    width: clamp(2rem, calc((100vw - 5rem) / 7), 2.6rem);
+    min-width: 0;
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+
+  /* The hint button grows to fit its use count. */
+  .toolbar .hint-button {
+    width: auto;
+    min-width: clamp(2rem, calc((100vw - 5rem) / 7), 2.6rem);
+    padding-inline: 0.3rem;
   }
 }
 </style>
