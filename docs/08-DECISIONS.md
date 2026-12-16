@@ -248,3 +248,4 @@ Phase 4：
 - 決策：移除 9,000 題 Etcher 匯入題目（圖案多無意義），只保留 33 題手作關卡；本決策取代 D-014 的匯入項目與 D-016 的延遲載入、固定成就目標、CC BY 署名。
 - 成就 `size-5-collector`、`size-10-collector`、`clear-500` 沿用 ID，目標改為「該尺寸全部」與「全部內建關卡」。
 - 玩家存檔中的 `etcher-` 紀錄不刪除，統計時忽略。
+- 另加入 5 題 CC0-1.0 題目（`p34`–`p38`，作者 Andros Fenollosa，來源 https://github.com/emacsmirror/nonogram），內建關卡共 38 題；CC0 不要求署名，此處僅記錄來源。
