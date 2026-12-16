@@ -31,20 +31,24 @@ const collapsed = ref(false)
         <button
           type="button"
           class="btn mode"
+          aria-label="填滿"
+          title="填滿"
           :class="{ 'btn-primary': !panning && mode === 'fill' }"
           :aria-pressed="!panning && mode === 'fill'"
           @click="$emit('setMode', 'fill')"
         >
-          <span aria-hidden="true">■</span> 填滿
+          <span aria-hidden="true">■</span>
         </button>
         <button
           type="button"
           class="btn mode"
+          aria-label="標記"
+          title="標記（X）"
           :class="{ 'btn-primary': !panning && mode === 'mark' }"
           :aria-pressed="!panning && mode === 'mark'"
           @click="$emit('setMode', 'mark')"
         >
-          <span aria-hidden="true">×</span> 標記
+          <span aria-hidden="true">×</span>
         </button>
         <button
           v-if="canPan"
@@ -52,10 +56,11 @@ const collapsed = ref(false)
           class="btn mode"
           :class="{ 'btn-primary': panning }"
           :aria-pressed="!!panning"
-          title="拖曳時捲動棋盤，不會填格"
+          aria-label="移動"
+          title="移動：拖曳時捲動棋盤，不會填格"
           @click="$emit('togglePan')"
         >
-          <span aria-hidden="true">✥</span> 移動
+          <span aria-hidden="true">✥</span>
         </button>
       </div>
     </div>
@@ -63,10 +68,11 @@ const collapsed = ref(false)
     <button
       type="button"
       class="btn collapse-toggle"
+      :aria-label="collapsed ? '展開' : '收合'"
+      :title="collapsed ? '展開' : '收合'"
       :aria-expanded="!collapsed"
       @click="collapsed = !collapsed"
     >
-      {{ collapsed ? '展開' : '收合' }}
       <span aria-hidden="true">{{ collapsed ? '▴' : '▾' }}</span>
     </button>
 
@@ -99,12 +105,25 @@ const collapsed = ref(false)
     <div class="toolbar-group utility-group">
       <span class="group-label">其他</span>
       <div class="utilities">
-        <button type="button" class="btn hint-button" title="揭示一格（H）" @click="$emit('hint')">
+        <button
+          type="button"
+          class="btn hint-button"
+          :aria-label="hintsUsed > 0 ? `提示，已用 ${hintsUsed} 次` : '提示'"
+          title="提示：揭示一格（H）"
+          @click="$emit('hint')"
+        >
           <span aria-hidden="true">💡</span>
-          提示
-          <span v-if="hintsUsed > 0" class="count">已用 {{ hintsUsed }}</span>
+          <span v-if="hintsUsed > 0" class="count" aria-hidden="true">{{ hintsUsed }}</span>
         </button>
-        <button type="button" class="btn reset-button" @click="$emit('reset')">重置</button>
+        <button
+          type="button"
+          class="btn icon reset-button"
+          aria-label="重置"
+          title="重置"
+          @click="$emit('reset')"
+        >
+          <span aria-hidden="true">🗑</span>
+        </button>
       </div>
     </div>
   </div>
@@ -118,7 +137,7 @@ const collapsed = ref(false)
   justify-content: center;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.8rem 0.9rem;
+  padding: 0.5rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
@@ -148,12 +167,17 @@ const collapsed = ref(false)
 }
 
 .mode {
-  min-width: 5.1rem;
+  min-width: 3.2rem;
 }
 
 .icon {
-  min-width: 2.8rem;
-  font-size: 1.15rem;
+  min-width: 2.25rem;
+  font-size: 1rem;
+}
+
+.toolbar .btn {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
 }
 
 .hint-button {
@@ -187,8 +211,8 @@ const collapsed = ref(false)
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     justify-content: stretch;
-    gap: 0.55rem;
-    padding: 0.65rem;
+    gap: 0.35rem;
+    padding: 0.4rem;
     border-radius: 1rem;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     box-shadow: var(--shadow-floating);
@@ -207,9 +231,9 @@ const collapsed = ref(false)
     display: inline-flex;
     grid-row: 1;
     grid-column: 3;
-    min-height: 2.8rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
     padding-inline: 0.5rem;
-    white-space: nowrap;
     color: var(--muted);
   }
 
@@ -221,14 +245,14 @@ const collapsed = ref(false)
   /* One row for 填滿／標記（／移動）, so the sticky bar stays short on large boards. */
   .modes {
     display: grid;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 3rem);
     grid-auto-flow: column;
   }
 
   /* Three modes plus the toggle must fit a 320px screen without overlapping. */
   .mode {
     min-width: 0;
-    min-height: 2.8rem;
+    min-height: 2.25rem;
     padding-inline: 0.25rem;
     white-space: nowrap;
   }
@@ -249,10 +273,6 @@ const collapsed = ref(false)
 
   .utilities {
     justify-content: flex-end;
-  }
-
-  .count {
-    display: none;
   }
 }
 </style>

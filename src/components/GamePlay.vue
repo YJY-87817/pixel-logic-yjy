@@ -249,7 +249,8 @@ const heading = computed(() =>
       />
 
       <p class="hint">
-        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「填滿／標記」切換，可拖曳；棋盤太大時用「移動」捲動。<br />
+        滑鼠：左鍵依目前模式、右鍵標記，可按住拖曳。觸控：用「■ 填滿／×
+        標記」按鈕切換，可拖曳；棋盤太大時用「✥ 移動」按鈕捲動。<br />
         鍵盤：方向鍵移動、Space／Enter 填滿、X 標記、M 切換模式、H 提示、Ctrl／⌘+Z 復原、Ctrl／⌘+Y
         重做。{{ autosave ? '進度會自動保存。' : '離開頁面不會保存進度。' }}
         <template v-if="solve && !game.finished.value">

@@ -87,7 +87,7 @@ describe('GameView', () => {
     const w = await mountGame('p01')
     await tap(w, 2, 2)
     expect(useProgress().progress.value.p01).toBeDefined()
-    await button(w, '重置').trigger('click')
+    await w.get('button[aria-label="重置"]').trigger('click')
     expect(w.findAll('.cell.filled')).toHaveLength(0)
     expect(useProgress().progress.value.p01).toBeUndefined()
   })
@@ -166,9 +166,9 @@ describe('GameView', () => {
 
   it('reveals a cell with a hint, saves the count and skips the best time', async () => {
     const w = await mountGame('p01')
-    await button(w, '💡 提示').trigger('click')
+    await w.get('button[aria-label^="提示"]').trigger('click')
     expect(w.findAll('.hint-dot')).toHaveLength(1)
-    expect(w.text()).toContain('已用 1')
+    expect(w.get('.count').text()).toBe('1')
     expect(useProgress().progress.value.p01!.hintsUsed).toBe(1)
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' }))
