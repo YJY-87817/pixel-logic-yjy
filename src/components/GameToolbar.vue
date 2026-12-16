@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { InputMode } from '@/types/game'
 
 defineProps<{
@@ -17,10 +18,13 @@ defineEmits<{
   hint: []
   reset: []
 }>()
+
+/** Narrow screens only: hide everything but the mode buttons, to give the board more room. */
+const collapsed = ref(false)
 </script>
 
 <template>
-  <div class="toolbar" role="group" aria-label="遊戲操作">
+  <div class="toolbar" :class="{ collapsed }" role="group" aria-label="遊戲操作">
     <div class="toolbar-group mode-group" role="group" aria-label="操作模式">
       <span class="group-label">作答模式</span>
       <div class="modes">
@@ -55,6 +59,16 @@ defineEmits<{
         </button>
       </div>
     </div>
+
+    <button
+      type="button"
+      class="btn collapse-toggle"
+      :aria-expanded="!collapsed"
+      @click="collapsed = !collapsed"
+    >
+      {{ collapsed ? '展開' : '收合' }}
+      <span aria-hidden="true">{{ collapsed ? '▴' : '▾' }}</span>
+    </button>
 
     <div class="toolbar-group history-group" role="group" aria-label="步驟控制">
       <span class="group-label">步驟</span>
@@ -161,13 +175,17 @@ defineEmits<{
   color: var(--muted);
 }
 
+.collapse-toggle {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .toolbar {
     position: sticky;
     bottom: max(0.4rem, env(safe-area-inset-bottom));
     z-index: 4;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     justify-content: stretch;
     gap: 0.55rem;
     padding: 0.65rem;
@@ -182,7 +200,20 @@ defineEmits<{
   }
 
   .mode-group {
-    grid-column: 1 / -1;
+    grid-column: 1 / 3;
+  }
+
+  .collapse-toggle {
+    display: inline-flex;
+    grid-row: 1;
+    grid-column: 3;
+    min-height: 2.8rem;
+    color: var(--muted);
+  }
+
+  .toolbar.collapsed .history-group,
+  .toolbar.collapsed .utility-group {
+    display: none;
   }
 
   /* One row for 填滿／標記（／移動）, so the sticky bar stays short on large boards. */
@@ -199,6 +230,10 @@ defineEmits<{
   .history-group,
   .utility-group {
     min-width: 0;
+  }
+
+  .utility-group {
+    grid-column: 2 / -1;
   }
 
   .history,
