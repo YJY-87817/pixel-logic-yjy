@@ -42,10 +42,10 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has at least 5 puzzles covering 5x5, 10x10 and 15x15', () => {
-    expect(puzzles.length).toBe(100)
+  it('has 103 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(103)
     const sizes = new Set(puzzles.map((p) => `${p.width}x${p.height}`))
-    for (const size of ['5x5', '10x10', '15x15']) expect(sizes).toContain(size)
+    for (const size of ['5x5', '10x10', '15x15', '20x20', '25x25']) expect(sizes).toContain(size)
   })
 
   it.each(PUZZLE_SOURCES.map((s) => [s.id]))('%s has clues consistent with its solution', (id) => {
