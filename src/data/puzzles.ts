@@ -1973,7 +1973,6 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
       '.........................',
     ],
   },
-
 ]
 
 const bySize = (a: PuzzleDefinition, b: PuzzleDefinition) =>
