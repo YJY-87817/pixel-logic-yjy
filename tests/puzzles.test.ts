@@ -42,8 +42,8 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has 113 puzzles covering 5x5 through 25x25', () => {
-    expect(puzzles.length).toBe(113)
+  it('has 125 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(125)
     const sizes = new Set(puzzles.map((p) => `${p.width}x${p.height}`))
     for (const size of ['5x5', '10x10', '15x15', '20x20', '25x25']) expect(sizes).toContain(size)
   })
