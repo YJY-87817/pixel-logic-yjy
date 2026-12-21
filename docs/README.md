@@ -19,6 +19,7 @@
 | [06-ROADMAP.md](./06-ROADMAP.md) | 開發階段、交付物與完成定義 |
 | [07-CLAUDE-CODE-GUIDE.md](./07-CLAUDE-CODE-GUIDE.md) | Claude Code 工作規則與階段提示詞 |
 | [08-DECISIONS.md](./08-DECISIONS.md) | 已確認決策與待確認事項 |
+| [09-PUZZLE-SOURCES.md](./09-PUZZLE-SOURCES.md) | 外部關卡來源、授權及匯入紀錄 |
 
 ## 開發原則
 1. 先確認規則與資料模型，再製作 UI。

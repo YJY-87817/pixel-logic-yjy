@@ -42,10 +42,30 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has 125 puzzles covering 5x5 through 25x25', () => {
-    expect(puzzles.length).toBe(125)
+  it('has 135 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(135)
+    expect(
+      puzzles.every((p) => p.width >= 5 && p.width <= 25 && p.height >= 5 && p.height <= 25),
+    ).toBe(true)
     const sizes = new Set(puzzles.map((p) => `${p.width}x${p.height}`))
     for (const size of ['5x5', '10x10', '15x15', '20x20', '25x25']) expect(sizes).toContain(size)
+  })
+
+  it.each([
+    ['p06', '蝸牛', 15, 15],
+    ['p11', '船錨', 10, 10],
+    ['p17', '鯊魚', 20, 20],
+    ['p44', '閃電', 10, 10],
+    ['p45', '海龜', 10, 10],
+    ['p67', '小提琴', 20, 20],
+    ['p69', '狐狸頭', 20, 20],
+    ['p70', '雙峰山', 20, 20],
+    ['p75', '馬頭', 20, 20],
+    ['p130', '火焰', 7, 7],
+  ])('%s is the curated %s puzzle at the original size', (id, title, width, height) => {
+    const puzzle = getPuzzleById(id)
+    expect(puzzle).toBeDefined()
+    expect(puzzle).toMatchObject({ title, width, height })
   })
 
   it.each(PUZZLE_SOURCES.map((s) => [s.id]))('%s has clues consistent with its solution', (id) => {
@@ -83,6 +103,33 @@ describe('built-in puzzles', () => {
     }
     expect(bad).toEqual([])
   }, 120_000)
+
+  it('does not contain duplicate answer grids, including rotated or mirrored copies', () => {
+    const answers = new Map<string, string>()
+    const duplicates: string[] = []
+
+    for (const puzzle of puzzles) {
+      const source = puzzle.solution.map((row) => row.map((filled) => (filled ? '#' : '.')))
+      const variants: string[] = []
+
+      for (let mirrored = 0; mirrored < 2; mirrored++) {
+        let matrix = mirrored
+          ? source.map((row) => [...row].reverse())
+          : source.map((row) => [...row])
+        for (let rotation = 0; rotation < 4; rotation++) {
+          variants.push(matrix.map((row) => row.join('')).join('/'))
+          matrix = matrix[0]!.map((_, column) => matrix.map((row) => row[column]!).reverse())
+        }
+      }
+
+      const answer = variants.sort()[0]!
+      const previousId = answers.get(answer)
+      if (previousId) duplicates.push(`${previousId}, ${puzzle.id}`)
+      else answers.set(answer, puzzle.id)
+    }
+
+    expect(duplicates).toEqual([])
+  })
 
   it('returns undefined for an unknown id', () => {
     expect(getPuzzleById('nope')).toBeUndefined()
