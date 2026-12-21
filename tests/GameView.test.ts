@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useProgress } from '@/composables/useProgress'
 import { useSettings } from '@/composables/useSettings'
-import { getPuzzleById } from '@/data/puzzles'
+import { getPuzzleById, puzzles } from '@/data/puzzles'
 import { routes } from '@/router'
 import GameView from '@/views/GameView.vue'
 
@@ -120,7 +120,8 @@ describe('GameView', () => {
 
   it('allows puzzles of every board size without unlocking earlier levels', async () => {
     const w = await mountGame('p03')
-    expect(w.get('h1').text()).toBe('關卡 23')
+    const levelNumber = puzzles.findIndex((puzzle) => puzzle.id === 'p03') + 1
+    expect(w.get('h1').text()).toBe(`關卡 ${levelNumber}`)
     expect(w.find('[role="grid"]').exists()).toBe(true)
     expect(w.text()).not.toContain('尚未解鎖')
   })

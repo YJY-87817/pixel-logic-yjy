@@ -2,6 +2,30 @@
 
 本文件記錄從外部來源改作並收錄於 `src/data/puzzles.ts` 的關卡。遊戲程式的授權不代表題目素材的授權；請依各題下列的來源與條件使用。
 
+## 本專案原創 CC0-1.0 圖案
+
+以下 15 題是為 Pixel Logic 新繪的原創像素圖案，沒有取用或改作第三方題目或圖像；由本專案作者明確奉獻至公眾領域，依 [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) 發布。答案資料位於 [`src/data/puzzles.ts`](../src/data/puzzles.ts)，可依 CC0 條款複製、散布及改作。表中尺寸依「寬×高」記錄。
+
+| 專案 ID | 圖案 | 尺寸 | 作者／授權 | 來源 |
+| --- | --- | --- | --- | --- |
+| `p136` | 雪花 | 11×11 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p137` | 螃蟹 | 10×10 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p138` | 降落傘 | 11×11 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p139` | 遊戲手把 | 11×11 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p140` | 麥克風 | 9×9 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p141` | 雨靴 | 11×10 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p142` | 啞鈴 | 11×6 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p143` | 羽毛 | 10×10 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p144` | 直升機 | 11×10 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p145` | 潛水艇 | 14×9 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p146` | 孔雀 | 11×11 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p147` | 蠍子 | 12×12 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p148` | 草莓 | 9×9 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p149` | 澆花壺 | 12×10 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+| `p150` | 馬蹄鐵 | 9×9 | 本專案原創；CC0-1.0 | [`puzzles.ts`](../src/data/puzzles.ts) |
+
+匯入前已用專案既有 `generateClues` 與 `solvePuzzle` 驗證尺寸、線索一致及唯一解，並和現有題庫檢查精確、旋轉、鏡射重複；匯入後由 `tests/puzzles.test.ts` 對完整 150 題重做相同類型的檢查。
+
 ## emacsmirror/nonogram
 
 來源：[emacsmirror/nonogram](https://github.com/emacsmirror/nonogram)，題目檔為 Steven Simpson `.non` 格式；本專案將 `goal` 的 `1`／`0` 轉成 `#`／`.`。題庫說明指出，Andros Fenollosa 創作的題目標示為 CC0-1.0；其他列於 [CREDITS.md](https://github.com/emacsmirror/nonogram/blob/master/CREDITS.md) 的題目，其作者允許保留署名與著作權聲明後自由再散布。此處只記錄題目授權，不套用 repository 的 GPL-3.0 程式碼授權。

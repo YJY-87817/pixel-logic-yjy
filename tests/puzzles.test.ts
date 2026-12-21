@@ -42,8 +42,8 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has 135 puzzles covering 5x5 through 25x25', () => {
-    expect(puzzles.length).toBe(135)
+  it('has 150 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(150)
     expect(
       puzzles.every((p) => p.width >= 5 && p.width <= 25 && p.height >= 5 && p.height <= 25),
     ).toBe(true)
@@ -62,6 +62,21 @@ describe('built-in puzzles', () => {
     ['p70', '雙峰山', 20, 20],
     ['p75', '馬頭', 20, 20],
     ['p130', '火焰', 7, 7],
+    ['p136', '雪花', 11, 11],
+    ['p137', '螃蟹', 10, 10],
+    ['p138', '降落傘', 11, 11],
+    ['p139', '遊戲手把', 11, 11],
+    ['p140', '麥克風', 9, 9],
+    ['p141', '雨靴', 11, 10],
+    ['p142', '啞鈴', 11, 6],
+    ['p143', '羽毛', 10, 10],
+    ['p144', '直升機', 11, 10],
+    ['p145', '潛水艇', 14, 9],
+    ['p146', '孔雀', 11, 11],
+    ['p147', '蠍子', 12, 12],
+    ['p148', '草莓', 9, 9],
+    ['p149', '澆花壺', 12, 10],
+    ['p150', '馬蹄鐵', 9, 9],
   ])('%s is the curated %s puzzle at the original size', (id, title, width, height) => {
     const puzzle = getPuzzleById(id)
     expect(puzzle).toBeDefined()
