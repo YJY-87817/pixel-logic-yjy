@@ -84,6 +84,9 @@ describe('LevelSelectView', () => {
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual([
       '5x5',
+      '7x6',
+      '7x7',
+      '11x8',
       '10x10',
       '15x15',
       '20x20',

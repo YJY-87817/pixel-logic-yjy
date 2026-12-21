@@ -1,0 +1,54 @@
+# 關卡來源與授權
+
+本文件記錄從外部來源改作並收錄於 `src/data/puzzles.ts` 的關卡。遊戲程式的授權不代表題目素材的授權；請依各題下列的來源與條件使用。
+
+## emacsmirror/nonogram
+
+來源：[emacsmirror/nonogram](https://github.com/emacsmirror/nonogram)，題目檔為 Steven Simpson `.non` 格式；本專案將 `goal` 的 `1`／`0` 轉成 `#`／`.`。題庫說明指出，Andros Fenollosa 創作的題目標示為 CC0-1.0；其他列於 [CREDITS.md](https://github.com/emacsmirror/nonogram/blob/master/CREDITS.md) 的題目，其作者允許保留署名與著作權聲明後自由再散布。此處只記錄題目授權，不套用 repository 的 GPL-3.0 程式碼授權。
+
+| 專案 ID | 來源檔案／原題名 | 作者及授權 | 來源 |
+| --- | --- | --- | --- |
+| `p126` | `03-a.non` — A | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/03-a.non) |
+| `p127` | `06-heart.non` — Heart | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/06-heart.non) |
+| `p128` | `07-arrow.non` — Arrow | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/07-arrow.non) |
+| `p129` | `08-diamond.non` — Diamond | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/08-diamond.non) |
+| `p130` | `09-check.non` — Check | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/09-check.non) |
+| `p131` | `10-cat.non` — Cat | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/10-cat.non) |
+| `p132` | `13-invader.non` — Invader | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/13-invader.non) |
+| `p133` | `19-ring.non` — Ring | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/19-ring.non) |
+| `p134` | `22-big-heart.non` — Big heart | Andros Fenollosa；CC0-1.0 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/22-big-heart.non) |
+| `p135` | `23-scardy-cat.non` — Scardy Cat | Jan Wolter；保留原作者與著作權聲明後可自由再散布 | [題目檔](https://github.com/emacsmirror/nonogram/blob/master/puzzles/23-scardy-cat.non) |
+
+`p135` 的原始聲明為：`by "Jan Wolter"`、`copyright "&copy; Copyright 2004 by Jan Wolter"`；來源檔及 CREDITS 亦保留該歸屬。本專案以繁體中文標題呈現，並保留此來源紀錄。
+
+上述 10 題皆在 5×5 至 25×25 範圍內，且已由本專案 `solvePuzzle` 驗證唯一解。新增題目仍由 `tests/puzzles.test.ts` 的既有唯一解測試逐題驗證。
+
+## 篩選紀錄
+
+來源中符合尺寸的 19 題 CC0 素材，有 3 題被本專案 solver 判為多解；其餘唯一解題目中，`01-plus.non`、`02-t.non`、`04-house.non`、`05-bell.non`、`14-mushroom.non`、`15-mug.non`、`16-umbrella.non` 與現有關卡答案完全相同。故本次採用 9 題 CC0 新圖案，另加 1 題具明確再散布許可且圖案可辨識的 `Scardy Cat`。
+
+未收錄項目：
+
+- `18-edge.non` 是來源標示的「Nonrepresentational Test Pattern」，不符合可辨識圖案要求。
+- `11-dancer.non` 與 `21-skid.non` 雖有來源再散布許可且 solver 回報唯一解，但低解析圖案不易確認其所描繪內容；本次不自行推定。
+- `12-smiley.non`、`17-sailboat.non`、`20-rhombus.non` 的線索有多組解；`25-forever.non` 超過 solver 搜尋上限，均未納入。
+- 與現有答案相同的來源題目未重複匯入。
+
+## 原創圖案替換（2026-12-21）
+
+以下圖案為本專案原創像素圖，由本次工作繪製，沒有使用外部圖像或題目來源；保留原關卡 ID、尺寸及玩家進度資料。每題皆由專案 solver 驗證唯一解。
+
+| 關卡 | 原創圖案 | 尺寸 |
+| --- | --- | --- |
+| `p06` | 蝸牛 | 15×15 |
+| `p11` | 船錨 | 10×10 |
+| `p17` | 鯊魚 | 20×20 |
+| `p44` | 閃電 | 10×10 |
+| `p45` | 海龜 | 10×10 |
+| `p67` | 小提琴 | 20×20 |
+| `p69` | 狐狸頭 | 20×20 |
+| `p70` | 雙峰山 | 20×20 |
+| `p75` | 馬頭 | 20×20 |
+| `p130` | 火焰 | 7×7 |
+
+上方來源表與篩選紀錄保留原匯入時的授權及來源資訊，不代表已被原創圖案取代的舊答案仍在使用。特別是 `p130` 的 `09-check.non` 條目是先前版本的 CC0 來源紀錄；目前 `p130` 的火焰答案為原創圖案，與該來源無關。其他未列於本節的來源關卡仍維持原有來源與授權記錄。
