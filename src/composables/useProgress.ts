@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { decodeBoard, encodeBoard, isEmptyBoard } from '@/algorithms/boardCodec'
-import { getPuzzleStatus } from '@/algorithms/progression'
-import { puzzles } from '@/data/puzzles'
+import { getAnswerId, getPuzzleStatus } from '@/algorithms/progression'
+import { getPuzzleById, puzzles } from '@/data/puzzles'
 import type { Board, CellState, PuzzleDefinition, PuzzleStatus } from '@/types/game'
 import { useGameStorage } from './useGameStorage'
 
@@ -77,13 +77,15 @@ export function useProgress() {
     if (isEmptyBoard(board) && hintsUsed === 0) {
       delete state.progress[puzzleId]
     } else {
+      const builtIn = getPuzzleById(puzzleId)
       state.progress[puzzleId] = {
         cells: encodeBoard(board),
         elapsedSeconds: Math.floor(elapsedSeconds),
         ...(hintsUsed > 0 ? { hintsUsed } : {}),
+        ...(builtIn ? { answerId: getAnswerId(builtIn.solution) } : {}),
         updatedAt: new Date().toISOString(),
       }
-      if (puzzles.some((p) => p.id === puzzleId)) state.lastPlayedId = puzzleId
+      if (builtIn) state.lastPlayedId = puzzleId
     }
     persist()
   }
