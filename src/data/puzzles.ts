@@ -2833,6 +2833,22 @@ export const PUZZLE_SOURCES: readonly PuzzleSource[] = [
   },
 ]
 
+/**
+ * Puzzles whose answer was replaced under the same id. Saved games without an answer
+ * fingerprint are dropped for these. Add an id here whenever a published answer changes.
+ */
+export const REPLACED_PUZZLE_IDS: ReadonlySet<string> = new Set([
+  'p06',
+  'p11',
+  'p17',
+  'p44',
+  'p45',
+  'p67',
+  'p69',
+  'p70',
+  'p75',
+])
+
 const bySize = (a: PuzzleDefinition, b: PuzzleDefinition) =>
   a.width * a.height - b.width * b.height || a.height - b.height || a.width - b.width
 

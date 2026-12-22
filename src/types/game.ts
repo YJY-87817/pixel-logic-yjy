@@ -52,6 +52,8 @@ export interface SavedProgress {
   elapsedSeconds: number
   /** Hints used so far in this game. */
   hintsUsed?: number
+  /** Fingerprint of the built-in answer being played; missing in older saves and other puzzles. */
+  answerId?: string
   /** ISO 8601 time of the last save. */
   updatedAt: string
 }

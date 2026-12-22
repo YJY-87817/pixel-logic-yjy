@@ -1,4 +1,11 @@
-import type { PuzzleDefinition, PuzzleRecord, PuzzleStatus, SavedProgress } from '@/types/game'
+import type {
+  PuzzleDefinition,
+  PuzzleRecord,
+  PuzzleStatus,
+  SavedProgress,
+  Solution,
+} from '@/types/game'
+import { hashShareCode } from './shareCode'
 
 export type Records = Readonly<Record<string, PuzzleRecord>>
 export type ProgressMap = Readonly<Record<string, SavedProgress>>
@@ -11,6 +18,25 @@ export function getPuzzleStatus(
 ): PuzzleStatus {
   if (records[puzzle.id]) return 'completed'
   return progress[puzzle.id] ? 'inProgress' : 'new'
+}
+
+/** Short fingerprint of an answer, to notice when a puzzle's picture was replaced. */
+export function getAnswerId(solution: Solution): string {
+  const rows = solution.map((row) => row.map((filled) => (filled ? '#' : '.')).join(''))
+  return hashShareCode(rows.join('/')).toString(36)
+}
+
+/**
+ * Whether a saved game was played on the puzzle's current answer. Saves without a fingerprint
+ * are trusted unless the puzzle's answer was replaced before fingerprints were stored.
+ */
+export function isSaveForPuzzle(
+  save: SavedProgress,
+  puzzle: PuzzleDefinition,
+  replacedIds: ReadonlySet<string>,
+): boolean {
+  if (save.answerId === undefined) return !replacedIds.has(puzzle.id)
+  return save.answerId === getAnswerId(puzzle.solution)
 }
 
 /** First unfinished puzzle in board-size order; the first puzzle when everything is done. */

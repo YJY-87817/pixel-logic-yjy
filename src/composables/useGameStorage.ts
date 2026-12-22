@@ -1,5 +1,7 @@
 import { reactive, toRaw } from 'vue'
 import { ACHIEVEMENTS } from '@/algorithms/achievements'
+import { isSaveForPuzzle } from '@/algorithms/progression'
+import { getPuzzleById, REPLACED_PUZZLE_IDS } from '@/data/puzzles'
 import type {
   CustomPuzzle,
   GameData,
@@ -58,7 +60,8 @@ function parseProgress(raw: unknown): SavedProgress | null {
     !raw.cells.every((row) => typeof row === 'string' && /^[#x.]*$/.test(row)) ||
     !isSeconds(raw.elapsedSeconds) ||
     typeof raw.updatedAt !== 'string' ||
-    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed))
+    (raw.hintsUsed !== undefined && !isSeconds(raw.hintsUsed)) ||
+    (raw.answerId !== undefined && typeof raw.answerId !== 'string')
   ) {
     return null
   }
@@ -66,6 +69,7 @@ function parseProgress(raw: unknown): SavedProgress | null {
     cells: [...(raw.cells as string[])],
     elapsedSeconds: Math.floor(raw.elapsedSeconds),
     ...(raw.hintsUsed ? { hintsUsed: Math.floor(raw.hintsUsed as number) } : {}),
+    ...(raw.answerId !== undefined ? { answerId: raw.answerId as string } : {}),
     updatedAt: raw.updatedAt,
   }
 }
@@ -114,13 +118,19 @@ function parseEntries<T>(raw: unknown, parse: (v: unknown) => T | null): Record<
   return result
 }
 
+/** Saved-game ids that belonged to removed modes (random, daily, endless, timed). */
+const REMOVED_MODE_PREFIXES = ['random-', 'daily-', 'endless-', 'timed-']
+
+/** False for a saved game of a built-in puzzle whose answer has since been replaced. */
+function isForCurrentAnswer(id: string, save: SavedProgress): boolean {
+  const puzzle = getPuzzleById(id)
+  return !puzzle || isSaveForPuzzle(save, puzzle, REPLACED_PUZZLE_IDS)
+}
+
 /**
  * Validate stored data of unknown shape. Anything unusable falls back to empty data.
  * Level progress is kept; fields and saved games of removed game modes are ignored.
  */
-/** Saved-game ids that belonged to removed modes (random, daily, endless, timed). */
-const REMOVED_MODE_PREFIXES = ['random-', 'daily-', 'endless-', 'timed-']
-
 export function parseData(raw: unknown): ParsedData {
   if (!isObject(raw) || typeof raw.schemaVersion !== 'number') {
     return { data: emptyData(), writable: true }
@@ -133,7 +143,9 @@ export function parseData(raw: unknown): ParsedData {
       records: parseEntries(raw.records, parseRecord),
       progress: Object.fromEntries(
         Object.entries(parseEntries(raw.progress, parseProgress)).filter(
-          ([id]) => !REMOVED_MODE_PREFIXES.some((prefix) => id.startsWith(prefix)),
+          ([id, save]) =>
+            !REMOVED_MODE_PREFIXES.some((prefix) => id.startsWith(prefix)) &&
+            isForCurrentAnswer(id, save),
         ),
       ),
       lastPlayedId: typeof raw.lastPlayedId === 'string' ? raw.lastPlayedId : null,

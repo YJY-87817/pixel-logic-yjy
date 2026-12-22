@@ -81,7 +81,7 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; updatedAt
 |---|---|
 | `settings` | 只存玩家改過的設定，預設值由 `useSettings` 補上 |
 | `records` | 內建關卡完成時間與最佳時間 |
-| `progress` | 未完成棋盤（`#`／`x`／`.` 字串）、用時、提示次數、該局的勝利規則 |
+| `progress` | 未完成棋盤（`#`／`x`／`.` 字串）、用時、提示次數、內建關卡的答案指紋（`answerId`） |
 | `lastPlayedId` | 首頁「繼續遊戲」 |
 | `custom` | 編輯器的自訂關卡 |
 | `achievements` | 成就解鎖時間 |
@@ -89,6 +89,7 @@ interface SavedProgress { cells: string[]; elapsedSeconds; hintsUsed?; updatedAt
 規則：
 - 每個欄位、每一筆資料各自驗證；損壞或尺寸不符時只捨棄該筆。
 - 新欄位皆為向下相容的新增，不需遷移；遇到較新的 `schemaVersion` 時不覆寫。
+- 內建關卡的未完成進度若與目前答案的指紋不符，讀取時捨棄該筆（D-020）；完成紀錄保留。
 - 不儲存可由內建關卡或種子重新產生的答案資料。
 
 ## 7. 非功能需求

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { getAnswerId } from '@/algorithms/progression'
 import { readStorage, reloadGameStorage, STORAGE_KEY } from '@/composables/useGameStorage'
 import { useProgress } from '@/composables/useProgress'
 import { useSettings } from '@/composables/useSettings'
-import { getPuzzleById } from '@/data/puzzles'
+import { getPuzzleById, REPLACED_PUZZLE_IDS } from '@/data/puzzles'
 import type { Board } from '@/types/game'
 
 const p01 = getPuzzleById('p01')!
@@ -59,6 +60,62 @@ describe('useProgress', () => {
     expect(loadProgress(p01)).toBeNull()
     expect(progress.value.p01).toBeUndefined()
     expect(readStorage(localStorage).data.progress.p01).toBeUndefined()
+  })
+
+  describe('when the answer of a built-in puzzle was replaced', () => {
+    const record = { bestSeconds: 42, completedAt: '2026-12-01T00:00:00Z' }
+    /** Store a full-size saved game, as an earlier version of the game would have. */
+    function storeSave(id: string, extra: object = {}, records: object = {}) {
+      const { width, height } = getPuzzleById(id)!
+      const cells = Array.from({ length: height }, () => '#' + '.'.repeat(width - 1))
+      const save = { cells, elapsedSeconds: 9, updatedAt: '2026-12-01T00:00:00Z', ...extra }
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ schemaVersion: 1, records, progress: { [id]: save }, lastPlayedId: id }),
+      )
+      reloadGameStorage()
+    }
+
+    it.each([...REPLACED_PUZZLE_IDS])('drops an old save of %s', (id) => {
+      storeSave(id)
+      const { loadProgress, continuePuzzleId, statusOf } = useProgress()
+      const puzzle = getPuzzleById(id)!
+      expect(loadProgress(puzzle)).toBeNull()
+      expect(continuePuzzleId.value).toBeNull()
+      expect(statusOf(puzzle)).toBe('new')
+    })
+
+    it('keeps the completion record and best time', () => {
+      storeSave('p06', {}, { p06: record })
+      const { records, progress, statusOf } = useProgress()
+      expect(progress.value.p06).toBeUndefined()
+      expect(records.value.p06).toEqual(record)
+      expect(statusOf(getPuzzleById('p06')!)).toBe('completed')
+    })
+
+    it('keeps old saves of puzzles that did not change', () => {
+      storeSave('p01')
+      expect(useProgress().loadProgress(p01)?.elapsedSeconds).toBe(9)
+    })
+
+    it('keeps a new save of a replaced puzzle after a reload', () => {
+      const p06 = getPuzzleById('p06')!
+      const board: Board = p06.solution.map((row, r) =>
+        row.map((_, c) => (r === 0 && c === 0 ? 'filled' : 'unknown')),
+      )
+      useProgress().saveProgress('p06', board, 5)
+      reloadGameStorage()
+      expect(useProgress().loadProgress(p06)?.board).toEqual(board)
+    })
+
+    it('drops a save whose fingerprint belongs to another answer or is damaged', () => {
+      storeSave('p01', { answerId: getAnswerId(p03.solution) })
+      expect(useProgress().loadProgress(p01)).toBeNull()
+      storeSave('p01', { answerId: 5 })
+      expect(useProgress().loadProgress(p01)).toBeNull()
+      storeSave('p01', { answerId: getAnswerId(p01.solution) })
+      expect(useProgress().loadProgress(p01)).not.toBeNull()
+    })
   })
 
   it('records completions, keeps the best time and clears the save', () => {
