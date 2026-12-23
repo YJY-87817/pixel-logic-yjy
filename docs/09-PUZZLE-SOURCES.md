@@ -76,3 +76,52 @@
 | `p130` | 火焰 | 7×7 |
 
 上方來源表與篩選紀錄保留原匯入時的授權及來源資訊，不代表已被原創圖案取代的舊答案仍在使用。特別是 `p130` 的 `09-check.non` 條目是先前版本的 CC0 來源紀錄；目前 `p130` 的火焰答案為原創圖案，與該來源無關。其他未列於本節的來源關卡仍維持原有來源與授權記錄。
+
+## 原創圖案替換（2026-12-23）
+
+下列關卡改用本專案新繪的原創圖案（沒有使用外部圖像或題目來源），原因是圖案不易辨識或空白列過多。ID 與尺寸不變，每題經 solver 驗證唯一解，並列入 `REPLACED_PUZZLE_IDS`。
+
+`p29`、`p44`、`p45`、`p49`、`p53`、`p65`、`p72`、`p73`、`p75`、`p76`、`p78`、`p86`、`p92`、`p94`、`p95`、`p96`、`p97`、`p100`、`p110`、`p111`、`p113`、`p130`、`p139`。
+
+`p135` 的署名另顯示於遊戲的設定頁。
+
+## Pixelarticons（MIT）
+
+`p151`–`p160` 改作自 [Pixelarticons](https://github.com/halfmage/pixelarticons) 2.4.2 的圖示（不是數織題庫）：將 SVG 轉成黑白格並裁掉外圍空白。尺寸為「寬×高」，每題經 solver 驗證唯一解。
+
+| 專案 ID | 圖案 | 尺寸 | 來源檔案 |
+| --- | --- | --- | --- |
+| `p151` | 汽車 | 12×7 | `car.svg` |
+| `p152` | 禮物盒 | 20×20 | `gift.svg` |
+| `p153` | 床 | 10×8 | `bed.svg` |
+| `p154` | 旗子 | 8×10 | `flag.svg` |
+| `p155` | 油漆刷 | 7×10 | `brush.svg` |
+| `p156` | 卡車 | 12×8 | `truck.svg` |
+| `p157` | T恤 | 10×9 | `shirt.svg` |
+| `p158` | 印表機 | 10×10 | `printer.svg` |
+| `p159` | 錢包 | 10×9 | `wallet.svg` |
+| `p160` | 咖啡杯 | 10×8 | `coffee.svg` |
+
+```text
+MIT License
+
+Copyright (c) 2019 Gerrit Halfmann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
