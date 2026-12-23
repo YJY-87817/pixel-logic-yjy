@@ -101,6 +101,49 @@ const themes: { value: Theme; label: string }[] = [
         </div>
         <p v-if="cleared" class="done" role="status">已清除所有進度。</p>
       </section>
+
+      <section class="panel" aria-labelledby="credits">
+        <h2 id="credits">題目來源</h2>
+        <!-- Required by the licence of one puzzle; name no puzzle title or id, to avoid spoilers. -->
+        <p class="muted">
+          部分關卡取自
+          <a
+            href="https://github.com/emacsmirror/nonogram"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            emacsmirror/nonogram</a
+          >：Andros Fenollosa 的題目（CC0-1.0），以及一題 Jan Wolter 的作品（© Copyright 2004 by Jan
+          Wolter）。
+        </p>
+        <p class="muted">
+          部分關卡改作自
+          <a
+            href="https://github.com/halfmage/pixelarticons"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Pixelarticons</a
+          >（MIT License）。
+        </p>
+        <details class="muted">
+          <summary>MIT License 全文</summary>
+          <p lang="en">
+            MIT License Copyright (c) 2019 Gerrit Halfmann Permission is hereby granted, free of
+            charge, to any person obtaining a copy of this software and associated documentation
+            files (the "Software"), to deal in the Software without restriction, including without
+            limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+            and/or sell copies of the Software, and to permit persons to whom the Software is
+            furnished to do so, subject to the following conditions: The above copyright notice and
+            this permission notice shall be included in all copies or substantial portions of the
+            Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+            IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+            PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+            HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+            CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+            THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+          </p>
+        </details>
+      </section>
     </main>
   </div>
 </template>

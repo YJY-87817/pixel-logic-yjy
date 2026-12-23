@@ -42,8 +42,8 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has 150 puzzles covering 5x5 through 25x25', () => {
-    expect(puzzles.length).toBe(150)
+  it('has 160 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(160)
     expect(
       puzzles.every((p) => p.width >= 5 && p.width <= 25 && p.height >= 5 && p.height <= 25),
     ).toBe(true)
