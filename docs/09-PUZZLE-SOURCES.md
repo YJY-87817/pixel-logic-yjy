@@ -101,6 +101,25 @@
 | `p158` | 印表機 | 10×10 | `printer.svg` |
 | `p159` | 錢包 | 10×9 | `wallet.svg` |
 | `p160` | 咖啡杯 | 10×8 | `coffee.svg` |
+| `p164` | 電池 | 10×7 | `battery-full.svg` |
+| `p165` | 信用卡 | 10×8 | `credit-card.svg` |
+| `p166` | 房門 | 9×9 | `door-closed.svg` |
+| `p167` | 筆記型電腦 | 11×8 | `laptop.svg` |
+| `p168` | 日曆 | 9×10 | `calendar.svg` |
+| `p169` | 購物袋 | 9×10 | `shopping-bag.svg` |
+| `p170` | 工具組 | 9×10 | `tools-solid.svg` |
+| `p171` | 試管 | 10×20 | `test-tube.svg` |
+| `p172` | 墨鏡 | 20×15 | `sunglasses.svg` |
+| `p173` | 隨身碟 | 18×20 | `usb.svg` |
+| `p174` | 插頭 | 18×20 | `plug-solid.svg` |
+| `p175` | 地球儀 | 20×20 | `globe.svg` |
+| `p176` | 垃圾桶 | 20×20 | `trash.svg` |
+| `p177` | 指南針 | 20×20 | `compass-solid.svg` |
+| `p178` | 魔法棒 | 20×20 | `wand-solid.svg` |
+| `p179` | 鍵盤 | 22×18 | `keyboard-solid.svg` |
+| `p180` | 翻開的書 | 24×20 | `book-open.svg` |
+
+`p164`–`p180` 同樣改作自 Pixelarticons 2.4.2，可依 2×2 網格無失真還原的圖示（`p164`–`p170`）以 2×2 縮放，其餘（`p171`–`p180`）維持 1×1 並裁去外圍空白。每題皆經 solver 驗證唯一解，並與既有題庫檢查精確、旋轉、鏡射重複。
 
 ```text
 MIT License
@@ -125,3 +144,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## PogoPicross（CC0-1.0）
+
+`p161`–`p163` 取自 [PogostixWithAnX/PogoPicross](https://github.com/PogostixWithAnX/PogoPicross)（CC0-1.0 公眾領域貢獻）。原 repo FAQ 建議保留 CC0 授權並標註原作者，因此另於設定頁列出題目來源。尺寸為「寬×高」，每題皆經 solver 驗證唯一解，並與既有題庫檢查精確、旋轉、鏡射重複。
+
+| 專案 ID | 圖案 | 尺寸 | 來源檔案／原題名 |
+| --- | --- | --- | --- |
+| `p161` | 骷髏頭 | 5×5 | `Levels/standard/level2.json` — Skull |
+| `p162` | 史萊姆 | 7×5 | `Levels/standard/level11.json` — Tiny Slime |
+| `p163` | 彩虹 | 10×5 | `Levels/standard/level43.json` — 1 Bit Rainbow |
+

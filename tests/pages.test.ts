@@ -51,13 +51,13 @@ describe('HomeView', () => {
     const bar = w.get('[role="progressbar"]')
     expect(bar.attributes('aria-valuenow')).toBe('1')
     expect(bar.attributes('aria-valuemin')).toBe('0')
-    expect(bar.attributes('aria-valuemax')).toBe('160')
+    expect(bar.attributes('aria-valuemax')).toBe('180')
   })
 
   it('describes the level list with the real number of puzzles', async () => {
     const w = await mountPage(HomeView, '/')
     const copy = w.get('a[href="/levels"] .menu-copy')
-    expect(copy.attributes('data-description')).toBe('依棋盤尺寸探索 160 道題目')
+    expect(copy.attributes('data-description')).toBe('依棋盤尺寸探索 180 道題目')
   })
 
   it('names the brand lockup for assistive technology', async () => {
@@ -73,8 +73,8 @@ describe('LevelSelectView progress', () => {
     useProgress().recordCompletion('p01', 10)
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
-    expect(w.get('[role="progressbar"]').attributes('aria-valuemax')).toBe('160')
-    expect(w.text()).toContain('已完成 1 / 160 關')
+    expect(w.get('[role="progressbar"]').attributes('aria-valuemax')).toBe('180')
+    expect(w.text()).toContain('已完成 1 / 180 關')
     const size5 = puzzles.filter((p) => p.width === 5 && p.height === 5).length
     expect(w.text()).toContain(`1 / ${size5} 完成`)
   })
@@ -86,9 +86,12 @@ describe('LevelSelectView', () => {
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual([
       '5x5',
+      '7x5',
       '7x6',
       '7x7',
+      '10x5',
       '11x6',
+      '10x7',
       '7x10',
       '10x8',
       '8x10',
@@ -96,6 +99,7 @@ describe('LevelSelectView', () => {
       '12x7',
       '11x8',
       '10x9',
+      '9x10',
       '12x8',
       '10x10',
       '11x10',
@@ -103,8 +107,13 @@ describe('LevelSelectView', () => {
       '11x11',
       '14x9',
       '12x12',
+      '10x20',
       '15x15',
+      '20x15',
+      '18x20',
+      '22x18',
       '20x20',
+      '24x20',
       '25x25',
     ])
     expect(w.get('h2').text()).toBe('5×5')

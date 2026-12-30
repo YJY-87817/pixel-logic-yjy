@@ -117,6 +117,15 @@ const themes: { value: Theme; label: string }[] = [
           Wolter）。
         </p>
         <p class="muted">
+          部分關卡取自
+          <a
+            href="https://github.com/PogostixWithAnX/PogoPicross"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PogoPicross</a
+          >（CC0-1.0）。
+        </p>
+        <p class="muted">
           部分關卡改作自
           <a
             href="https://github.com/halfmage/pixelarticons"
