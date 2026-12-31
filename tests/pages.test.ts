@@ -51,13 +51,13 @@ describe('HomeView', () => {
     const bar = w.get('[role="progressbar"]')
     expect(bar.attributes('aria-valuenow')).toBe('1')
     expect(bar.attributes('aria-valuemin')).toBe('0')
-    expect(bar.attributes('aria-valuemax')).toBe('180')
+    expect(bar.attributes('aria-valuemax')).toBe('200')
   })
 
   it('describes the level list with the real number of puzzles', async () => {
     const w = await mountPage(HomeView, '/')
     const copy = w.get('a[href="/levels"] .menu-copy')
-    expect(copy.attributes('data-description')).toBe('依棋盤尺寸探索 180 道題目')
+    expect(copy.attributes('data-description')).toBe('依棋盤尺寸探索 200 道題目')
   })
 
   it('names the brand lockup for assistive technology', async () => {
@@ -73,8 +73,8 @@ describe('LevelSelectView progress', () => {
     useProgress().recordCompletion('p01', 10)
     const w = await mountPage(LevelSelectView, '/levels')
     expect(w.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
-    expect(w.get('[role="progressbar"]').attributes('aria-valuemax')).toBe('180')
-    expect(w.text()).toContain('已完成 1 / 180 關')
+    expect(w.get('[role="progressbar"]').attributes('aria-valuemax')).toBe('200')
+    expect(w.text()).toContain('已完成 1 / 200 關')
     const size5 = puzzles.filter((p) => p.width === 5 && p.height === 5).length
     expect(w.text()).toContain(`1 / ${size5} 完成`)
   })
