@@ -42,8 +42,8 @@ describe('loadPuzzles', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('has 180 puzzles covering 5x5 through 25x25', () => {
-    expect(puzzles.length).toBe(180)
+  it('has 200 puzzles covering 5x5 through 25x25', () => {
+    expect(puzzles.length).toBe(200)
     expect(
       puzzles.every((p) => p.width >= 5 && p.width <= 25 && p.height >= 5 && p.height <= 25),
     ).toBe(true)
@@ -77,6 +77,26 @@ describe('built-in puzzles', () => {
     ['p148', '草莓', 9, 9],
     ['p149', '澆花壺', 12, 10],
     ['p150', '馬蹄鐵', 9, 9],
+    ['p181', '鎖頭', 9, 10],
+    ['p182', '冰棒', 8, 12],
+    ['p183', '骰子', 10, 10],
+    ['p184', '蠟燭', 9, 14],
+    ['p185', '櫻桃', 13, 12],
+    ['p186', '鴨子', 14, 12],
+    ['p187', '兔子', 11, 14],
+    ['p188', '熊貓', 13, 12],
+    ['p189', '南瓜燈', 15, 12],
+    ['p190', '電視機', 13, 12],
+    ['p191', '鬧鐘', 15, 15],
+    ['p192', '放大鏡', 14, 15],
+    ['p193', '盆栽', 11, 14],
+    ['p194', '風車', 17, 19],
+    ['p195', '槌子', 13, 13],
+    ['p196', '檯燈', 13, 15],
+    ['p197', '椅子', 10, 13],
+    ['p198', '小豬', 15, 13],
+    ['p199', '巫師帽', 17, 14],
+    ['p200', '長頸鹿', 14, 21],
   ])('%s is the curated %s puzzle at its documented size', (id, title, width, height) => {
     const puzzle = getPuzzleById(id)
     expect(puzzle).toBeDefined()
