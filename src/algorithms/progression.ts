@@ -20,6 +20,19 @@ export function getPuzzleStatus(
   return progress[puzzle.id] ? 'inProgress' : 'new'
 }
 
+const SIZE_BAND_STEP = 5
+
+/** Size range a board belongs to, by its longer side: "5" (up to 5), "6-10", "11-15" and so on. */
+export function getSizeBand(puzzle: Pick<PuzzleDefinition, 'width' | 'height'>): {
+  id: string
+  label: string
+} {
+  const upper = Math.ceil(Math.max(puzzle.width, puzzle.height) / SIZE_BAND_STEP) * SIZE_BAND_STEP
+  if (upper <= SIZE_BAND_STEP) return { id: '5', label: '5 以下' }
+  const lower = upper - SIZE_BAND_STEP + 1
+  return { id: `${lower}-${upper}`, label: `${lower}–${upper}` }
+}
+
 /** Short fingerprint of an answer, to notice when a puzzle's picture was replaced. */
 export function getAnswerId(solution: Solution): string {
   const rows = solution.map((row) => row.map((filled) => (filled ? '#' : '.')).join(''))

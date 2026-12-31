@@ -15,14 +15,17 @@ export function clearAchievementToasts() {
   toasts.value = []
 }
 
-/** Achievements derived from saved data, with the time each was first unlocked. */
+/**
+ * Achievements derived from saved data, with the time each was first unlocked. Once unlocked,
+ * an achievement stays unlocked, even if a later change to the puzzles moves its goal.
+ */
 export function useAchievements() {
   const { state, persist } = useGameStorage()
 
   const achievements = computed<Achievement[]>(() =>
     evaluateAchievements(state, puzzles).map((a) => ({
       ...a,
-      ...(state.achievements[a.id] ? { unlockedAt: state.achievements[a.id] } : {}),
+      ...(state.achievements[a.id] ? { unlocked: true, unlockedAt: state.achievements[a.id] } : {}),
     })),
   )
   const unlockedCount = computed(() => achievements.value.filter((a) => a.unlocked).length)

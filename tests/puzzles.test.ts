@@ -54,19 +54,19 @@ describe('built-in puzzles', () => {
   it.each([
     ['p06', '蝸牛', 15, 15],
     ['p11', '船錨', 10, 10],
-    ['p17', '鯊魚', 20, 20],
+    ['p17', '鯊魚', 20, 16],
     ['p44', '閃電', 10, 10],
     ['p45', '海龜', 10, 10],
     ['p67', '小提琴', 20, 20],
     ['p69', '狐狸頭', 20, 20],
     ['p70', '雙峰山', 20, 20],
-    ['p75', '馬頭', 20, 20],
+    ['p75', '馬頭', 18, 19],
     ['p130', '火焰', 7, 7],
     ['p136', '雪花', 11, 11],
     ['p137', '螃蟹', 10, 10],
     ['p138', '降落傘', 11, 11],
     ['p139', '遊戲手把', 11, 11],
-    ['p140', '麥克風', 9, 9],
+    ['p140', '麥克風', 7, 9],
     ['p141', '雨靴', 11, 10],
     ['p142', '啞鈴', 11, 6],
     ['p143', '羽毛', 10, 10],
@@ -77,7 +77,7 @@ describe('built-in puzzles', () => {
     ['p148', '草莓', 9, 9],
     ['p149', '澆花壺', 12, 10],
     ['p150', '馬蹄鐵', 9, 9],
-  ])('%s is the curated %s puzzle at the original size', (id, title, width, height) => {
+  ])('%s is the curated %s puzzle at its documented size', (id, title, width, height) => {
     const puzzle = getPuzzleById(id)
     expect(puzzle).toBeDefined()
     expect(puzzle).toMatchObject({ title, width, height })
@@ -93,6 +93,17 @@ describe('built-in puzzles', () => {
     expect(sum(clues.rows)).toBe(filled)
     expect(sum(clues.columns)).toBe(filled)
     expect(filled).toBeGreaterThan(0)
+  })
+
+  it('has at most one blank line around each picture', () => {
+    const padded = puzzles.filter((p) => {
+      const rows = p.solution.map((row) => row.some(Boolean))
+      const columns = p.solution[0]!.map((_, c) => p.solution.some((row) => row[c]))
+      const outer = (lines: boolean[]) =>
+        lines.indexOf(true) + (lines.length - 1 - lines.lastIndexOf(true))
+      return outer(rows) + outer(columns) > 1
+    })
+    expect(padded.map((p) => p.id)).toEqual([])
   })
 
   it('accepts its own solution as solved', () => {

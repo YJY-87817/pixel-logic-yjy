@@ -81,47 +81,29 @@ describe('LevelSelectView progress', () => {
 })
 
 describe('LevelSelectView', () => {
-  it('groups levels by board size and keeps every level available', async () => {
-    const count = (n: number) => puzzles.filter((p) => p.width === n && p.height === n).length
+  it('groups levels by the longer side and keeps every level available', async () => {
+    const count = (min: number, max: number) =>
+      puzzles.filter((p) => {
+        const side = Math.max(p.width, p.height)
+        return side >= min && side <= max
+      }).length
     const w = await mountPage(LevelSelectView, '/levels')
-    expect(w.findAll('.size-option').map((button) => button.attributes('data-size'))).toEqual([
-      '5x5',
-      '7x5',
-      '7x6',
-      '7x7',
-      '10x5',
-      '11x6',
-      '10x7',
-      '7x10',
-      '10x8',
-      '8x10',
-      '9x9',
-      '12x7',
-      '11x8',
-      '10x9',
-      '9x10',
-      '12x8',
-      '10x10',
-      '11x10',
-      '12x10',
-      '11x11',
-      '14x9',
-      '12x12',
-      '10x20',
-      '15x15',
-      '20x15',
-      '18x20',
-      '22x18',
-      '20x20',
-      '24x20',
-      '25x25',
+    const options = w.findAll('.size-option')
+    expect(options.map((o) => o.attributes('data-size'))).toEqual([
+      '5',
+      '6-10',
+      '11-15',
+      '16-20',
+      '21-25',
     ])
-    expect(w.get('h2').text()).toBe('5×5')
-    expect(w.findAll('a.level-card')).toHaveLength(count(5))
+    const totals = options.map((o) => parseInt(o.get('span').text()))
+    expect(totals.reduce((a, b) => a + b, 0)).toBe(puzzles.length)
+    expect(w.get('h2').text()).toBe('邊長 5 以下')
+    expect(w.findAll('a.level-card')).toHaveLength(count(1, 5))
     expect(w.findAll('.level-card.locked')).toHaveLength(0)
-    await w.get('[data-size="10x10"]').trigger('click')
-    expect(w.get('h2').text()).toBe('10×10')
-    expect(w.findAll('a.level-card')).toHaveLength(count(10))
+    await w.get('[data-size="6-10"]').trigger('click')
+    expect(w.get('h2').text()).toBe('邊長 6–10')
+    expect(w.findAll('a.level-card')).toHaveLength(Math.min(count(6, 10), 50))
   })
 
   it('reveals title, thumbnail and best time only for completed puzzles', async () => {

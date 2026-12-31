@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { evaluateAchievements } from '@/algorithms/achievements'
 import AchievementToasts from '@/components/AchievementToasts.vue'
 import { useAchievements } from '@/composables/useAchievements'
-import { emptyData, readStorage } from '@/composables/useGameStorage'
+import { emptyData, readStorage, useGameStorage } from '@/composables/useGameStorage'
 import { useProgress } from '@/composables/useProgress'
 import { puzzles } from '@/data/puzzles'
 import { routes } from '@/router'
@@ -51,6 +51,22 @@ describe('useAchievements', () => {
       'first-clear',
       'speed-5',
     ])
+  })
+
+  it('keeps an unlocked achievement when its goal is no longer met', () => {
+    // p103 was 25x25 when it was solved and has since been cropped.
+    useProgress().recordCompletion('p103', 900)
+    const { state } = useGameStorage()
+    state.achievements['size-25-no-hint'] = '2026-12-01T00:00:00Z'
+    const { achievements, sync } = useAchievements()
+    const find = (id: string) => achievements.value.find((a) => a.id === id)!
+    expect(byId(state)['size-25-no-hint']!.unlocked).toBe(false)
+    expect(find('size-25-no-hint')).toMatchObject({
+      unlocked: true,
+      unlockedAt: '2026-12-01T00:00:00Z',
+    })
+    expect(find('big-board').unlocked).toBe(false)
+    expect(sync().map((a) => a.id)).toEqual(['first-clear'])
   })
 
   it('is reset with all progress', () => {

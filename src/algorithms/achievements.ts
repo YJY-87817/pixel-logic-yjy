@@ -71,7 +71,7 @@ export const ACHIEVEMENTS: readonly Definition[] = [
     id: 'big-board',
     icon: '🗺',
     title: '大棋盤征服者',
-    description: '完成一個 25×25 關卡。',
+    description: '完成一個寬 25 格的關卡。',
     progress: (d, p) => [
       Math.min(
         completed(

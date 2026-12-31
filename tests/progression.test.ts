@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { findNextPuzzle, findStartPuzzle, getPuzzleStatus } from '@/algorithms/progression'
+import {
+  findNextPuzzle,
+  findStartPuzzle,
+  getPuzzleStatus,
+  getSizeBand,
+} from '@/algorithms/progression'
 import { parsePuzzleSource } from '@/data/puzzleLoader'
 
 const make = (id: string) => parsePuzzleSource({ id, title: id, rows: ['#'] })
@@ -12,6 +17,23 @@ describe('getPuzzleStatus', () => {
     expect(getPuzzleStatus(puzzles[0]!, {}, {})).toBe('new')
     expect(getPuzzleStatus(puzzles[2]!, {}, { p3: saved })).toBe('inProgress')
     expect(getPuzzleStatus(puzzles[2]!, { p3: done }, { p3: saved })).toBe('completed')
+  })
+})
+
+describe('getSizeBand', () => {
+  it.each([
+    [1, 1, '5'],
+    [5, 5, '5'],
+    [6, 5, '6-10'],
+    [5, 10, '6-10'],
+    [11, 6, '11-15'],
+    [15, 15, '11-15'],
+    [10, 20, '16-20'],
+    [21, 24, '21-25'],
+    [25, 25, '21-25'],
+    [30, 5, '26-30'],
+  ])('puts a %i x %i board in %s by its longer side', (width, height, id) => {
+    expect(getSizeBand({ width, height }).id).toBe(id)
   })
 })
 
