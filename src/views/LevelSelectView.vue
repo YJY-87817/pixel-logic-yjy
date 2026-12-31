@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { getSizeBand } from '@/algorithms/progression'
 import LevelCard from '@/components/LevelCard.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useProgress } from '@/composables/useProgress'
@@ -25,12 +26,12 @@ const groups = computed(() => {
   >()
 
   puzzles.forEach((puzzle, index) => {
-    const id = puzzle.width + 'x' + puzzle.height
+    const { id, label } = getSizeBand(puzzle)
     let group = grouped.get(id)
     if (!group) {
       group = {
         id,
-        size: puzzle.width + '×' + puzzle.height,
+        size: label,
         items: [],
         completed: 0,
       }
@@ -45,7 +46,7 @@ const groups = computed(() => {
   return Array.from(grouped.values())
 })
 
-const selectedSize = ref('5x5')
+const selectedSize = ref('5')
 const currentPage = ref(1)
 const activeGroup = computed(
   () => groups.value.find((group) => group.id === selectedSize.value) ?? groups.value[0],
@@ -111,7 +112,7 @@ function nextPage() {
         </div>
       </section>
 
-      <nav class="size-selector" aria-label="依棋盤尺寸篩選">
+      <nav class="size-selector" aria-label="依棋盤較長邊的格數篩選">
         <button
           v-for="group in groups"
           :key="group.id"
@@ -132,7 +133,7 @@ function nextPage() {
         <div class="section-heading">
           <div>
             <span class="eyebrow">BOARD SIZE</span>
-            <h2 :id="'group-' + activeGroup.id">{{ activeGroup.size }}</h2>
+            <h2 :id="'group-' + activeGroup.id">邊長 {{ activeGroup.size }}</h2>
           </div>
           <span class="section-progress">
             {{ activeGroup.completed }} / {{ activeGroup.items.length }} 完成
